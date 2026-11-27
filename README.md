@@ -37,6 +37,11 @@ This repository serves as a **living, evolving knowledge base** that is updated 
 │   ├── 24-drawn-documentary-motion-and-lib3d-engine.md # Anti-AI-slop drawn cutaways, perspective 3D camera & lib3d pipeline
 │   ├── 25-documentary-client-notes-and-lib3d-lessons.md # Owner's 30+ review notes → fixes, taste rules, lib3d pitfalls, 16GB render & Premiere MCP
 │   └── 26-threejs-documentary-stage-and-physical-logic-audit.md # three.js stage + physical-logic audit (grips, contacts, landings), subagent QA, Brink's-Mat taste rules
+├── threejs-stories/                         # three.js animated joke Reels: agent rules, character bible, asset/API registry,
+│   │                                         # story formulas, engine patterns, episode log + full studio code snapshot
+│   ├── README.md  AGENT_RULES.md  ASSET_FIRST_RULE.md  CHARACTERS.md  APIS_AND_ASSETS.md
+│   ├── STORY_FORMULAS.md  TECHNICAL_PATTERNS.md  EPISODE_LOG.md
+│   └── studio/                               # engine/, sets/, props, tools (still/scan/render-chunks), 3 story pages, 29 GLBs
 ├── expressions/
 │   ├── apple_text_drop_selector.js           # Apple kinetic text drop Expression Selector
 │   ├── depth_rack_focus.js                   # Dynamic 3D camera auto-focus tracking expression
