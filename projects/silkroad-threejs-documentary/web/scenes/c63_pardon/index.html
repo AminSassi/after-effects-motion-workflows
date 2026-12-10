@@ -1,0 +1,83 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>C63 The pardon</title>
+<link rel="stylesheet" href="../../lib/mg.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"}}</script>
+</head><body><div id="ov"></div>
+<script type="module">
+// CHUNK 63 · 15:30–15:45 · "...in office, Trump signed a full and unconditional pardon. Ross Ulbricht had served about 11 years of a sentence that was supposed
+// to last until the day he died. Four months later, he walked onto the main stage of the Bitcoin 2025 conference in Las"
+// 1.15 signed · 2.63 full and unconditional · 4.37 pardon · 5.63 had served · 6.67 about 11 years · 8.67 supposed to last · 9.79 the day he died · 11.71 four months later · 12.89 walked onto · 13.81 Bitcoin 2025
+import { THREE, createStage, seg, E, lerp, clamp, hash, loadFonts, P, photoCanvas, sheet, labelStrip, standee, rig, drift, setOpacity, tungsten, paperCanvas, canvasTex } from "../../lib/paper.js";
+import { deskSet, drop } from "../../lib/kit2.js";
+import { signature, M } from "../../lib/kit3.js";
+
+await loadFonts();
+const st = await createStage({ duration: 15, offset: 930, dof: { focus: 6, aperture: 0.0012, maxblur: 0.007 }, bloom: { strength: 0.25, radius: 0.5, threshold: 0.86 }, grain: 0.06, envIntensity: 0.12, exposure: 0.9 });
+const { camera } = st; const { scene, lamp, flat, place } = deskSet(st, { seed: 631, w: 50, h: 30, lamp: { pos: [-3.0, 7.5, 4.0], target: [-3.0, 0.5, 0.5], power: 150, angle: 0.6 } });
+const lamp2 = tungsten(scene, { pos: [3.4, 7.5, 4.5], target: [3.4, 0.8, 0.4], power: 220, angle: 0.6, penumbra: 0.9, fill: 0 });
+
+// the pardon document, flat on the desk, signed by a fountain pen
+const dc = paperCanvas(1100, 1400, { base: "#f2ecdc", seed: 632, fibers: 260 }); { const g = dc.getContext("2d"); g.fillStyle = "#1b1714"; g.textAlign = "center";
+  g.font = "700 64px PF"; g.fillText("FULL AND UNCONDITIONAL", 550, 200); g.fillText("PARDON", 550, 290); g.font = "500 44px MONO"; g.fillText("ROSS WILLIAM ULBRICHT", 550, 420);
+  g.fillStyle = "rgba(27,23,20,0.3)"; for (let i = 0; i < 9; i++) g.fillRect(140, 520 + i * 52, 820 - hash(i + 632) * 200, 14);
+  g.fillStyle = "#1b1714"; g.font = "500 38px MONO"; g.fillText("JANUARY 21, 2025", 550, 1080); g.fillRect(300, 1260, 500, 3); }
+const doc = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.8), new THREE.MeshStandardMaterial({ map: canvasTex(dc), roughness: 0.85 })); doc.receiveShadow = true;
+const docG = new THREE.Group(); doc.rotation.x = -Math.PI / 2; docG.add(doc); docG.position.set(-3.0, 0.02, 0.6); scene.add(docG);
+const pts = []; for (let i = 0; i <= 26; i++) { const u = i / 26; pts.push([-0.6 + u * 1.2, Math.sin(u * 19) * 0.09 * (1 - u * 0.4) + Math.sin(u * 7) * 0.05 + (u < 0.15 ? u * 0.6 : 0.09)]); }
+const sig = signature(pts); sig.ink.rotation.x = -Math.PI / 2; sig.ink.position.set(0, 0.012, 1.05); sig.ink.scale.setScalar(1.1); docG.add(sig.ink);
+const pen = sig.pen; pen.rotation.set(0.35, 0, -0.35); scene.add(pen);
+// prison bars that slide open, warm light behind
+const gate = new THREE.Group(); { const steel = M.steel(); for (let i = 0; i < 11; i++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 2.6, 10), steel); b.position.set(-1.0 + i * 0.2, 1.3, 0); b.castShadow = true; gate.add(b); }
+  [0.1, 2.5].forEach((y) => { const r = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.07, 0.07), steel); r.position.set(0, y, 0); gate.add(r); }); }
+const frame = new THREE.Group(); { const c = new THREE.MeshStandardMaterial({ color: 0x55504a, roughness: 0.9 }); [[-1.35, 1.4, 0.5, 2.8], [1.35, 1.4, 0.5, 2.8], [0, 2.95, 3.2, 0.3]].forEach(([x, y, w, h]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.4), c); m.position.set(x, y, -0.1); m.castShadow = true; frame.add(m); }); }
+const light = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.8), new THREE.MeshBasicMaterial({ color: 0xffe0a8, toneMapped: false })); light.position.set(0, 1.4, -0.32); frame.add(light);
+const spill = new THREE.PointLight(0xffd08a, 0, 9, 1.4); spill.position.set(0, 1.4, 0.6); frame.add(spill);
+frame.add(gate); frame.position.set(2.6, 0, -0.6); scene.add(frame);
+const pardonL = flat(sheet(labelStrip("JANUARY 21, 2025  ·  PARDONED", { font: "600 48px MONO" }), 2.8), -3.0, 2.5, 0, 0.035);
+// the sentence track: 11 years served out of "until the day he died"
+const track = new THREE.Mesh(new THREE.BoxGeometry(9.0, 0.06, 0.18), M.dark()); track.position.set(4.9, 0.05, 2.6); track.castShadow = true; scene.add(track);
+const fill = new THREE.Mesh(new THREE.BoxGeometry(1, 0.07, 0.19), M.brass()); fill.position.set(0.4, 0.06, 2.6); scene.add(fill);
+const ticks = []; for (let i = 0; i < 30; i++) { const tk = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.02, 0.26), M.paper ? M.paper() : M.brass()); tk.position.set(0.4 + i * 0.3, 0.09, 2.6); scene.add(tk); ticks.push(tk); }
+const served = flat(sheet(labelStrip("≈ 11 YEARS SERVED", { font: "700 50px MONO" }), 2.0), 1.95, 3.05, 0, 0.035);
+const life = flat(sheet(labelStrip("THE SENTENCE: UNTIL THE DAY HE DIED", { font: "italic 400 56px PF", color: "#9c2a22" }), 3.4), 6.6, 3.05, 0, 0.035);
+// Bitcoin 2025: Ross walks onto the stage
+const stage = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.4, 2.4), new THREE.MeshStandardMaterial({ color: 0x1b1816, roughness: 0.5 })); stage.position.set(11.5, 0.2, -0.6); stage.castShadow = stage.receiveShadow = true; scene.add(stage);
+const ledStrip = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.05, 0.02), new THREE.MeshBasicMaterial({ color: 0xff8a3a, toneMapped: false })); ledStrip.position.set(11.5, 0.33, 0.61); scene.add(ledStrip);
+const ross = standee(await photoCanvas(P("01_characters/Ross_Ulbricht_DPR/Ross_Ulbricht_03_Ross_Ulbricht_54558731027_jpg.jpg"), { crop: [0.24, 0.02, 0.48, 0.96], mode: "bw", px: 800, frame: "print", seed: 633, contrast: 1.1 }), 1.6);
+const rossG = place(ross, 9.6, -0.7, 0, 0.4);
+const stageSpot = tungsten(scene, { pos: [11.5, 8.0, 2.5], target: [11.5, 0.4, -0.6], power: 340, angle: 0.3, penumbra: 0.6, fill: 0 });
+const b25 = sheet(labelStrip("BITCOIN 2025  ·  LAS VEGAS  ·  MAIN STAGE", { font: "600 48px MONO" }), 3.6); b25.position.set(11.5, 3.1, -1.9); scene.add(b25);
+const four = flat(sheet(labelStrip("FOUR MONTHS LATER", { font: "500 46px MONO" }), 2.0), 11.5, 1.3, 0, 0.035);
+
+const cam = rig(camera, [
+  { t: 0.0, p: [-3.0, 3.6, 4.4], l: [-3.0, 0.0, 0.6], fov: 42 },
+  { t: 4.2, p: [-2.6, 3.2, 5.0], l: [-2.6, 0.2, 0.8], fov: 44 },
+  { t: 5.4, p: [1.4, 2.6, 6.4], l: [2.2, 1.2, 0.4], fov: 44 },
+  { t: 7.6, p: [2.6, 2.6, 7.2], l: [3.2, 0.6, 2.0], fov: 46 },
+  { t: 10.6, p: [5.2, 3.0, 8.2], l: [5.0, 0.4, 2.4], fov: 48 },
+  { t: 11.8, p: [10.6, 2.4, 6.8], l: [11.0, 1.2, -0.4], fov: 42 },
+  { t: 15.0, p: [11.4, 2.0, 5.6], l: [11.5, 1.4, -0.6], fov: 40 },
+], st);
+const wp = new THREE.Vector3();
+function update3d(t) {
+  cam(t); drift(camera, t, 0.006);
+  // pen lands, signs, lifts
+  const sk = E.sineInOut(seg(t, 1.2, 3.9)); sig.draw(sk); sig.ink.updateMatrixWorld(); wp.set(sig.curve.getPoint(clamp(sk)).x, sig.curve.getPoint(clamp(sk)).y, 0); sig.ink.localToWorld(wp);
+  const off = (1 - E.cubicOut(seg(t, 0.4, 1.2))) * 1.4 + E.cubicInOut(seg(t, 4.0, 4.8)) * 1.4;
+  pen.position.set(wp.x, wp.y + off + 0.02, wp.z); pen.visible = t < 5.0;
+  drop(pardonL, t, 4.3, { h: 0.3 });
+  // bars slide open, light floods
+  const op = E.cubicInOut(seg(t, 4.6, 5.8)); gate.position.x = op * 2.1; spill.intensity = 2 + op * 22; light.material.color.setScalar(0.3 + op * 0.9).multiply(new THREE.Color(0xffe0a8));
+  lamp2.setPower(op * 0.4);
+  // track: brass fills 11 "years" then the remaining run stays empty into the dark
+  const fk = E.cubicOut(seg(t, 6.0, 7.4)); const L = Math.max(0.001, fk * 3.3); fill.scale.x = L; fill.position.x = 0.4 + L / 2;
+  ticks.forEach((tk, i) => { tk.visible = t > 5.8 + i * 0.03; });
+  drop(served, t, 6.8, { h: 0.3 }); drop(life, t, 9.4, { h: 0.3 });
+  // stage
+  stageSpot.setPower(E.smooth(seg(t, 11.6, 12.4)) * 1); ledStrip.material.color.setScalar(t > 11.6 ? 1 : 0.2).multiply(new THREE.Color(0xff8a3a));
+  { const k = E.cubicInOut(seg(t, 12.7, 14.4)); rossG.position.x = lerp(9.2, 11.5, k); rossG.position.y = 0.4 + Math.abs(Math.sin(k * Math.PI * 4)) * 0.04 * (1 - k * 0.2); rossG.visible = t > 12.4; }
+  drop(four, t, 11.7, { h: 0.3 });
+  lamp.setPower(1 - 0.6 * E.smooth(seg(t, 5, 6.5)));
+}
+st.start(update3d);
+</script></body></html>

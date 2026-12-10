@@ -1,0 +1,65 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>C37 Open, logged in</title>
+<link rel="stylesheet" href="../../lib/mg.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"}}</script>
+</head><body><div id="ov"></div>
+<script type="module">
+// CHUNK 37 · 09:00–09:15 · "...closed, everything on it could be locked behind encryption forever. They needed to take it while it was open, and while he was logged in
+// as the Dread Pirate Roberts. On the afternoon of October 1st, 2013, agents spread out across the Glen Park neighborhood of"
+// 0.47 closed · 2.13 locked behind · 3.03 encryption forever · 4.65 needed to take · 6.09 open · 7.21 logged in as · 8.17 DPR · 10.03 afternoon · 10.95 October 1st 2013 · 13.37 spread out · 14.49 Glen Park
+import { THREE, createStage, seg, E, lerp, clamp, hash, loadFonts, P, photoCanvas, sheet, typer, pushPin, labelStrip, rig, drift, setOpacity } from "../../lib/paper.js";
+import { deskSet, drop, laptop } from "../../lib/kit2.js";
+
+await loadFonts();
+const st = await createStage({ duration: 15, offset: 540, dof: { focus: 6, aperture: 0.0016, maxblur: 0.008 }, bloom: { strength: 0.14, radius: 0.4, threshold: 0.85 }, grain: 0.06, envIntensity: 0.1, exposure: 0.88 });
+const { camera } = st; const { scene, lamp, flat, place } = deskSet(st, { seed: 191, w: 36, h: 24, lamp: { pos: [0.4, 7.0, 4.4], target: [0, 0, 0.4], power: 240, angle: 0.8 } });
+
+// laptop (screen painted live)
+let shown = -1;
+const lap = laptop({ w: 2.6, d: 1.75 }); const lapG = place(lap.group, 0, 0, -0.15);
+function paint(n) { if (n === shown) return; shown = n; lap.draw((g, w, h) => { g.fillStyle = "#07090a"; g.fillRect(0, 0, w, h);
+  if (n <= 0) return; g.fillStyle = "#11161a"; g.fillRect(0, 0, w, 70); g.fillStyle = "#8fa3ad"; g.font = "500 34px MONO"; g.fillText("SESSION  ·  ACTIVE", 40, 46);
+  const L = ["logged in as:", "Dread Pirate Roberts", "", "[ admin ]  unlocked"]; const cols = ["#8fa3ad", "#f0c46a", "#000", "#7fd69a"]; const fs = [52, 92, 24, 52];
+  let y = 220; L.forEach((s, i) => { const k = Math.min(s.length, Math.max(0, n - i * 22)); g.font = `500 ${fs[i]}px MONO`; g.fillStyle = cols[i]; g.fillText(s.slice(0, k), 80, y); y += fs[i] * 1.8; }); }); }
+paint(0);
+// padlock on the closed lid
+const lock = new THREE.Group(); { const steel = new THREE.MeshStandardMaterial({ color: 0xb9bcc0, metalness: 0.9, roughness: 0.28 }); const brass = new THREE.MeshStandardMaterial({ color: 0xb08a3e, metalness: 0.85, roughness: 0.32 });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.5, 0.26), brass); body.position.y = 0.25; body.castShadow = true; lock.add(body);
+  const sh = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.045, 16, 40, Math.PI), steel); sh.position.y = 0.5; sh.castShadow = true; lock.add(sh);
+  const key = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.02, 20), new THREE.MeshStandardMaterial({ color: 0x1a1a1a })); key.rotation.x = Math.PI / 2; key.position.set(0, 0.2, 0.135); lock.add(key); }
+const lockG = place(lock, 0.0, 0.3, 0.1, 0.14);
+const closed = flat(sheet(labelStrip("CLOSED  =  ENCRYPTED", { font: "500 50px MONO" }), 2.8), -0.1, 1.75, 0.03, 0.035);
+const open = flat(sheet(labelStrip("OPEN  +  LOGGED IN  =  READABLE", { font: "500 50px MONO", color: "#9c2a22" }), 3.6), -0.1, 1.75, 0.03, 0.04);
+// Glen Park
+const lib = flat(sheet(await photoCanvas(P("02_locations/Glen_Park_Library_and_San_Francisco/Glen_Park_Library_02_Glen_Park_Branch_Library_27459485380_jpg.jpg"), { crop: [0.0, 0.08, 1.0, 0.8], mode: "bw", px: 900, frame: "print", seed: 192 }), 2.6), 5.6, -0.4, -0.05);
+const date = typer(3.0, [{ text: "OCTOBER 1, 2013", t0: 10.9, cps: 18, font: "900 70px PF" }, { text: "the afternoon", t0: 10.0, cps: 24, font: "italic 400 52px PF" }], { cw: 1100, ch: 320, seed: 193 });
+const dateG = flat(date.mesh, 5.6, 3.8, 0.03, 0.04);
+const where = flat(sheet(labelStrip("GLEN PARK  ·  SAN FRANCISCO", { font: "500 46px MONO" }), 3.0), 5.6, 2.8, -0.02, 0.035);
+const lamp2 = (await import('../../lib/paper.js')).tungsten(scene, { pos: [5.6, 9.0, 4.0], target: [5.6, 0, 0.0], power: 300, angle: 0.75, penumbra: 0.9, fill: 0.0 });
+const agents = []; for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2 + 0.3, r = 2.0 + hash(i) * 0.4; const p = pushPin(0x1c1c1c, 2.4); p.rotation.x = -Math.PI / 2; p.position.set(5.6 + Math.cos(a) * r * 1.15, 0.04, -0.4 + Math.sin(a) * r * 0.95); p.t0 = 13.3 + i * 0.12; scene.add(p); agents.push(p); }
+
+const cam = rig(camera, [
+  { t: 0.0, p: [0.6, 3.6, 3.8], l: [0.0, 0.2, 0.3], fov: 40 },
+  { t: 3.4, p: [0.2, 3.2, 4.2], l: [0.0, 0.2, 0.6], fov: 40 },
+  { t: 5.4, p: [0.0, 2.4, 4.6], l: [0.0, 0.6, 0.2], fov: 40 },
+  { t: 8.6, p: [0.0, 1.9, 3.6], l: [0.0, 0.9, -0.4], fov: 38 },
+  { t: 10.6, p: [3.2, 5.6, 6.4], l: [4.6, 0, 0.2], fov: 44 },
+  { t: 13.2, p: [5.6, 6.2, 7.6], l: [5.6, 0, 1.0], fov: 44 },
+  { t: 15.0, p: [5.6, 6.4, 7.4], l: [5.6, 0, 0.9], fov: 42 },
+], st);
+function update3d(t) {
+  cam(t); drift(camera, t, 0.008); date.set(t);
+  drop(lockG, t, 0.4, { h: 0.9, dur: 0.5 }); drop(closed, t, 2.0, { h: 0.3 });
+  // lock lifts away, lid opens
+  if (t > 4.6) { const k = E.cubicInOut(seg(t, 4.6, 5.4)); lockG.position.y = 0.14 + k * 1.2; lockG.position.x = k * -1.8; setOpacity(lockG, 1 - k); }
+  setOpacity(closed, t < 5.6 ? 1 : 1 - seg(t, 5.6, 6.0)); { const k = seg(t, 6.0, 6.5); setOpacity(open, clamp(k * 3)); open.visible = t > 6.0; }
+  lap.open(E.cubicInOut(seg(t, 5.4, 6.6)));
+  paint(t < 6.4 ? 0 : t < 7.2 ? 1 : Math.floor((t - 7.2) * 26) + 1);
+  lap.screenMat.color.setScalar(lerp(0.2, 1, seg(t, 6.2, 6.8)));
+  drop(lib, t, 10.0, { h: 0.4 }); drop(dateG, t, 9.9, { h: 0.4 }); drop(where, t, 14.4, { h: 0.3 });
+  agents.forEach((p) => drop(p, t, p.t0, { h: 0.5, dur: 0.4 }));
+  lamp2.setPower(0.05 + 0.95 * E.smooth(seg(t, 9.4, 10.6)));
+  lamp.setPower(1 - 0.35 * E.smooth(seg(t, 6, 7)) + 0.35 * E.smooth(seg(t, 9.6, 10.6)));
+}
+st.start(update3d);
+</script></body></html>

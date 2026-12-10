@@ -1,0 +1,54 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>C13 Rules</title>
+<link rel="stylesheet" href="../../lib/mg.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"}}</script>
+</head><body><div id="ov"></div>
+<script type="module">
+// CHUNK 13 · 03:00–03:15 · "For the first time, buying heroin could feel as easy as ordering a book. Ross also wrote rules. No stolen credit cards, no child abuse material,
+// no contract killings. Weapons were pushed off the main site in early 2012 and moved"
+// 0.25 first time · 1.45 buying heroin · 2.71 as easy as · 3.65 a book · 4.85 Ross also wrote rules · 6.81 stolen credit cards · 8.31 child abuse material · 9.91 contract killings · 11.97 weapons · 12.99 main site · 13.81 early 2012
+import { THREE, createStage, seg, E, lerp, clamp, loadFonts, P, photoCanvas, sheet, typer, bookStack, paperCanvas, enableShadows, tungsten, desk, labelStrip, rig, drift, settle, setOpacity } from "../../lib/paper.js";
+
+await loadFonts();
+const st = await createStage({ duration: 15, offset: 180, dof: { focus: 6, aperture: 0.0016, maxblur: 0.008 }, bloom: { strength: 0.1, radius: 0.4, threshold: 0.97 }, grain: 0.055, envIntensity: 0.1, exposure: 0.88 });
+const { scene, camera } = st; enableShadows(st); scene.background = new THREE.Color(0x0d0a08);
+desk(scene, { base: "#5b4632", seed: 21, w: 24, h: 16 });
+const lamp = tungsten(scene, { pos: [0.5, 8, 4.5], target: [0, 0, 0.5], power: 270, angle: 0.8, penumbra: 0.9, fill: 0.14 });
+const flat = (m, x, z, ry = 0, y = 0.012) => { const g = new THREE.Group(); m.rotation.x = -Math.PI / 2; g.add(m); g.position.set(x, y, z); g.rotation.y = ry; scene.add(g); return g; };
+
+// "as easy as ordering a book": the real listing page on the left, a used book on the right, same size, same light
+const listing = sheet(await photoCanvas(P("03_documents_and_exhibits/Silk_Road_UI_and_Logos/WikiArticle_SilkRoad_02_Silk_Road_Marketplace_Item_Screen_jpg.jpg"), { mode: "color", px: 1000, frame: "print", seed: 8 }), 2.6);
+const listG = flat(listing, -1.7, -0.2, 0.06, 0.02);
+const book = bookStack(3, 5, { w: 1.9, d: 1.35 }); book.position.set(1.8, 0, -0.2); book.rotation.y = -0.1; scene.add(book);
+const bLbl = flat(sheet(labelStrip("ONE CLICK  ·  ONE PARCEL", { font: "400 50px TW" }), 2.0), 0, 1.4, 0, 0.02);
+// the rules: typed sheet; each rule gets a thin crimson rule-line in the margin as it is read
+const rules = typer(3.6, [
+  { text: "SITE RULES", t0: 4.7, cps: 22, font: "900 74px PF" },
+  { text: "No stolen credit cards.", t0: 6.7, cps: 30, font: "400 56px TW" },
+  { text: "No child abuse material.", t0: 8.2, cps: 30, font: "400 56px TW" },
+  { text: "No contract killings.", t0: 9.8, cps: 30, font: "400 56px TW" },
+], { cw: 1200, ch: 600, seed: 77, header: "WRITTEN BY THE SITE'S OWNER" });
+const rulesG = flat(rules.mesh, 0, 4.2, -0.02, 0.03);
+// weapons: a typed index card that gets lifted off the rules sheet and carried away to the edge
+const wcard = typer(2.0, [{ text: "WEAPONS", t0: 11.9, cps: 22, font: "900 70px PF" }, { text: "moved off the main site", t0: 12.9, cps: 30, font: "italic 400 44px PF" }, { text: "early 2012", t0: 13.7, cps: 24, font: "500 46px MONO", color: "#9c2a22" }], { cw: 900, ch: 520, seed: 91 });
+const wG = flat(wcard.mesh, 2.6, 4.6, 0.1, 0.05);
+
+const cam = rig(camera, [
+  { t: 0.0, p: [-1.8, 2.4, 2.6], l: [-1.6, 0, -0.2], fov: 34 },
+  { t: 3.4, p: [0, 2.5, 3.0], l: [0, 0.1, -0.2], fov: 42 },
+  { t: 5.2, p: [0, 4.4, 5.4], l: [0, 0, 2.2], fov: 36 },
+  { t: 6.6, p: [-0.4, 3.2, 6.6], l: [-0.2, 0, 4.1], fov: 32 },
+  { t: 10.6, p: [0.4, 3.2, 6.8], l: [0.2, 0, 4.2], fov: 33 },
+  { t: 12.4, p: [2.0, 2.8, 7.0], l: [1.6, 0, 4.6], fov: 34 },
+  { t: 15.0, p: [4.6, 2.6, 7.0], l: [4.6, 0.2, 4.8], fov: 32 },
+], st);
+function drop(g, t, t0, { dur = 0.6, h = 0.6 } = {}) { const s = settle(t, t0, dur); setOpacity(g, clamp(s.k * 4)); g.position.y = (g.userData.y0 ??= g.position.y) + s.lift * h; }
+function update3d(t) {
+  cam(t); drift(camera, t, 0.008); rules.set(t); wcard.set(t);
+  drop(listG, t, 0.0); drop(book, t, 2.9, { h: 0.9 }); drop(bLbl, t, 3.6, { h: 0.4 });
+  drop(rulesG, t, 4.5, { h: 0.6 }); drop(wG, t, 11.8, { h: 0.6 });
+  // weapons card slides off to the right edge of the desk at "pushed off"
+  const off = E.cubicInOut(seg(t, 12.6, 14.4)); wG.position.x = lerp(2.6, 4.8, off); wG.rotation.y = 0.1 + off * 0.18;
+}
+st.start(update3d);
+</script></body></html>

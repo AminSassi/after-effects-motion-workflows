@@ -1,0 +1,298 @@
+{
+ "total": 470.1666666666667,
+ "clips": [
+  {
+   "track": "A1",
+   "file": "00_project_files/SilkroadVO.mp3",
+   "src_in": 690.0,
+   "src_out": 840.0,
+   "at": 0.0
+  },
+  {
+   "track": "A1",
+   "file": "00_project_files/SilkroadVO.mp3",
+   "src_in": 840.0,
+   "src_out": 864.5,
+   "at": 171.6
+  },
+  {
+   "track": "A1",
+   "file": "00_project_files/SilkroadVO.mp3",
+   "src_in": 864.5,
+   "src_out": 926.9,
+   "at": 228.03333333333333
+  },
+  {
+   "track": "A1",
+   "file": "00_project_files/SilkroadVO.mp3",
+   "src_in": 926.9,
+   "src_out": 953.9,
+   "at": 312.93333333333334
+  },
+  {
+   "track": "A1",
+   "file": "00_project_files/SilkroadVO.mp3",
+   "src_in": 953.9,
+   "src_out": 1038.17,
+   "at": 385.9
+  },
+  {
+   "track": "V1",
+   "file": "06_motion_graphics_renders/footage_f1_tv_cbs_sentence.mp4",
+   "src_in": 0,
+   "src_out": 21.6,
+   "at": 150.0,
+   "note": "CBS Mornings \u00b7 May 2015 sentencing report"
+  },
+  {
+   "track": "A2",
+   "file": "06_motion_graphics/assets/footage/F1_cbs_sentence.mp4",
+   "src_in": 0,
+   "src_out": 19.8,
+   "at": 151.0,
+   "audio_only": true
+  },
+  {
+   "track": "V1",
+   "file": "06_motion_graphics_renders/footage_f2_tv_curtis_green.mp4",
+   "src_in": 0,
+   "src_out": 31.9333,
+   "at": 196.1,
+   "note": "Curtis Green \u00b7 Free Ross interview"
+  },
+  {
+   "track": "A2",
+   "file": "06_motion_graphics/assets/footage/F2_curtis_green.mp4",
+   "src_in": 0,
+   "src_out": 30.133333,
+   "at": 197.1,
+   "audio_only": true
+  },
+  {
+   "track": "V1",
+   "file": "06_motion_graphics_renders/footage_f3_tv_trump_lnc.mp4",
+   "src_in": 0,
+   "src_out": 22.5,
+   "at": 290.43333333333334,
+   "note": "Trump at the Libertarian National Convention \u00b7 May 2024"
+  },
+  {
+   "track": "A2",
+   "file": "06_motion_graphics/assets/footage/F3_trump_lnc.mp4",
+   "src_in": 0,
+   "src_out": 20.7,
+   "at": 291.43333333333334,
+   "audio_only": true
+  },
+  {
+   "track": "V1",
+   "file": "06_motion_graphics_renders/footage_f4_tv_ross_bitcoin2025.mp4",
+   "src_in": 0,
+   "src_out": 45.9667,
+   "at": 339.93333333333334,
+   "note": "Ross Ulbricht \u00b7 Bitcoin 2025, Las Vegas"
+  },
+  {
+   "track": "A2",
+   "file": "06_motion_graphics/assets/footage/F4_ross_bitcoin2025.mp4",
+   "src_in": 0,
+   "src_out": 44.166667,
+   "at": 340.93333333333334,
+   "audio_only": true
+  },
+  {
+   "track": "V1",
+   "file": "06_motion_graphics_renders/chunk_47_11m30s-11m45s_seven_counts.mp4",
+   "src_in": 0.0,
+   "src_out": 15.0,
+   "at": 0.0,
+   "chunk": 47
+  },
+  {
+   "track": "V1",
+   "file": "06_motion_graphics_renders/chunk_48_11m45s-12m00s_maryland_case.mp4",
+   "src_in": 0.0,
+   "src_out": 15.0,
+   "at": 15.0,
+   "chunk": 48
+  },
+  {
+   "track": "V1",
+   "file": "06_motion_graphics_renders/chunk_50_12m15s-12m30s_force_schemes.mp4",
+   "src_in": 0.0,
+   "src_out": 15.0,
+   "at": 45.0,
+   "chunk": 50
+  },
+  {
+   "track": "V1",
+   "file": "06_motion_graphics_renders/chunk_51_PENDING.mp4",
+   "src_in": 0.0,
+   "src_out": 15.0,
+   "at": 60.0,
+   "chunk": 51
+  },
+  {
+   "track": "V1",
+   "file": "06_motion_graphics_renders/chunk_52_PENDING.mp4",
+   "src_in": 0.0,
+   "src_out": 15.0,
+   "at": 75.0,
+   "chunk": 52
+  },
+  {
+   "track": "V1",
+   "file": "06_motion_graphics_renders/chunk_53_PENDING.mp4",
+   "src_in": 0.0,
+   "src_out": 15.0,
+   "at": 90.0,
+   "chunk": 53
+  },
+  {
+   "track": "V1",
+   "file": "06_motion_graphics_renders/chunk_56_PENDING.mp4",
+   "src_in": 0.0,
+   "src_out": 15.0,
+   "at": 135.0,
+   "chunk": 56
+  },
+  {
+   "track": "V1",
+   "file": "06_motion_graphics_renders/chunk_57_PENDING.mp4",
+   "src_in": 0.0,
+   "src_out": 15.0,
+   "at": 171.6,
+   "chunk": 57
+  },
+  {
+   "track": "V1",
+   "file": "06_motion_graphics_renders/chunk_58_PENDING.mp4",
+   "src_in": 0.0,
+   "src_out": 9.5,
+   "at": 186.6,
+   "chunk": 58
+  },
+  {
+   "track": "V1",
+   "file": "06_motion_graphics_renders/chunk_58_PENDING.mp4",
+   "src_in": 9.5,
+   "src_out": 15.0,
+   "at": 228.03333333333333,
+   "chunk": 58
+  },
+  {
+   "track": "V1",
+   "file": "06_motion_graphics_renders/chunk_59_PENDING.mp4",
+   "src_in": 0.0,
+   "src_out": 15.0,
+   "at": 233.53333333333333,
+   "chunk": 59
+  },
+  {
+   "track": "V1",
+   "file": "06_motion_graphics_renders/chunk_60_PENDING.mp4",
+   "src_in": 0.0,
+   "src_out": 15.0,
+   "at": 248.53333333333333,
+   "chunk": 60
+  },
+  {
+   "track": "V1",
+   "file": "06_motion_graphics_renders/chunk_62_PENDING.mp4",
+   "src_in": 0.0,
+   "src_out": 11.9,
+   "at": 278.53333333333336,
+   "chunk": 62
+  },
+  {
+   "track": "V1",
+   "file": "06_motion_graphics_renders/chunk_62_PENDING.mp4",
+   "src_in": 11.9,
+   "src_out": 15.0,
+   "at": 312.93333333333334,
+   "chunk": 62
+  },
+  {
+   "track": "V1",
+   "file": "06_motion_graphics_renders/chunk_63_PENDING.mp4",
+   "src_in": 0.0,
+   "src_out": 15.0,
+   "at": 316.03333333333336,
+   "chunk": 63
+  },
+  {
+   "track": "V1",
+   "file": "06_motion_graphics_renders/chunk_65_PENDING.mp4",
+   "src_in": 0.0,
+   "src_out": 15.0,
+   "at": 392.0,
+   "chunk": 65
+  },
+  {
+   "track": "V1",
+   "file": "06_motion_graphics_renders/chunk_66_PENDING.mp4",
+   "src_in": 0.0,
+   "src_out": 15.0,
+   "at": 407.0,
+   "chunk": 66
+  },
+  {
+   "track": "V1",
+   "file": "06_motion_graphics_renders/chunk_68_PENDING.mp4",
+   "src_in": 0.0,
+   "src_out": 15.0,
+   "at": 437.0,
+   "chunk": 68
+  },
+  {
+   "track": "V1",
+   "file": "06_motion_graphics_renders/chunk_70_PENDING.mp4",
+   "src_in": 0.0,
+   "src_out": 3.17,
+   "at": 467.0,
+   "chunk": 70
+  }
+ ],
+ "ai_gaps": [
+  {
+   "chunk": 49,
+   "at": 30.0,
+   "dur": 15.0
+  },
+  {
+   "chunk": 54,
+   "at": 105.0,
+   "dur": 15.0
+  },
+  {
+   "chunk": 55,
+   "at": 120.0,
+   "dur": 15.0
+  },
+  {
+   "chunk": 61,
+   "at": 263.53333333333336,
+   "dur": 15.0
+  },
+  {
+   "chunk": 64,
+   "at": 331.03333333333336,
+   "dur": 8.9
+  },
+  {
+   "chunk": 64,
+   "at": 385.9,
+   "dur": 6.1
+  },
+  {
+   "chunk": 67,
+   "at": 422.0,
+   "dur": 15.0
+  },
+  {
+   "chunk": 69,
+   "at": 452.0,
+   "dur": 15.0
+  }
+ ]
+}

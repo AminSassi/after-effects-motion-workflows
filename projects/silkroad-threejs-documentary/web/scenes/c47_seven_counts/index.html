@@ -1,0 +1,53 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>C47 Seven counts</title>
+<link rel="stylesheet" href="../../lib/mg.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"}}</script>
+</head><body><div id="ov"></div>
+<script type="module">
+// CHUNK 47 · 11:30–11:45 · "Narcotics trafficking, running a continuing criminal enterprise, conspiracy to commit computer hacking, money laundering, trafficking in
+// fraudulent identity documents. Notice what is missing. He was never charged with murder for hire in that New York trial."
+// 1.19 narcotics · 2.91 CCE · 5.07 hacking · 6.69 laundering · 8.35 fraudulent IDs · 10.47 notice what is missing · 12.09 never charged · 13.19 murder for hire · 14.07 NY trial
+import { THREE, createStage, seg, E, lerp, clamp, loadFonts, sheet, labelStrip, rig, drift, setOpacity, typer } from "../../lib/paper.js";
+import { deskSet, drop } from "../../lib/kit2.js";
+import { cabinet } from "../../lib/kit3.js";
+
+await loadFonts();
+const st = await createStage({ duration: 15, offset: 690, dof: { focus: 6, aperture: 0.0016, maxblur: 0.008 }, bloom: { strength: 0.14, radius: 0.45, threshold: 0.92 }, grain: 0.06, envIntensity: 0.12, exposure: 0.9 });
+const { camera } = st; const { scene, lamp, flat, place } = deskSet(st, { seed: 471, w: 36, h: 24, lamp: { pos: [1.5, 8.5, 6.0], target: [0, 1.6, 0], power: 300, angle: 0.7 } });
+
+const cab = cabinet({ cols: 2, rows: 4, seed: 472 }); place(cab.group, 0, 0, 0);
+const labels = ["NARCOTICS TRAFFICKING", "NARCOTICS · VIA THE INTERNET", "NARCOTICS CONSPIRACY", "CONTINUING CRIMINAL ENTERPRISE", "COMPUTER HACKING CONSPIRACY", "MONEY LAUNDERING CONSPIRACY", "FRAUDULENT ID DOCUMENTS"];
+const times = [1.2, 1.75, 2.3, 2.95, 5.1, 6.7, 8.35];
+cab.drawers.forEach((d, i) => { if (i < 7) d.fill(8 + (i % 3)); d.setLabel(i < 7 ? `COUNT ${i + 1}` : "", { color: "#5a4a40", font: "600 60px MONO" }); });
+const head = flat(sheet(labelStrip("UNITED STATES v. ULBRICHT  ·  SEVEN COUNTS", { font: "500 48px MONO" }), 4.4), 0, 2.4, 0, 0.035);
+const verdict = flat(sheet(labelStrip("GUILTY ON ALL SEVEN", { font: "900 60px PF", color: "#9c2a22" }), 2.8), -2.6, 1.8, 0.08, 0.04);
+const missing = typer(3.6, [{ text: "NOT CHARGED IN NEW YORK:", t0: 12.1, cps: 30, font: "500 48px MONO", color: "#5a4a40" }, { text: "murder for hire", t0: 13.15, cps: 18, font: "900 96px PF", color: "#9c2a22" }], { cw: 1200, ch: 380, seed: 473 });
+const missingG = flat(missing.mesh, 3.75, 0.5, -0.12, 0.04);
+// dust that puffs out of the empty drawer
+const N = 90, pos = new Float32Array(N * 3), dg = new THREE.BufferGeometry(); dg.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+const dust = new THREE.Points(dg, new THREE.PointsMaterial({ color: 0xe8d8b8, size: 0.03, transparent: true, opacity: 0, depthWrite: false })); scene.add(dust);
+const empty = cab.drawers[7];
+
+const cam = rig(camera, [
+  { t: 0.0, p: [0.0, 2.4, 8.4], l: [0, 1.7, 0], fov: 40 },
+  { t: 4.0, p: [-1.6, 2.6, 7.2], l: [0, 1.8, 0.6], fov: 40 },
+  { t: 8.8, p: [1.4, 2.2, 7.0], l: [0, 1.5, 0.6], fov: 40 },
+  { t: 10.4, p: [1.4, 1.6, 5.4], l: [0.85, 0.6, 1.0], fov: 38 },
+  { t: 12.2, p: [1.9, 1.3, 4.0], l: [0.85, 0.45, 1.0], fov: 36 },
+  { t: 13.4, p: [3.2, 2.6, 5.2], l: [2.4, 0.4, 0.7], fov: 40 },
+  { t: 15.0, p: [3.7, 2.9, 5.4], l: [3.0, 0.3, 0.6], fov: 42 },
+], st);
+function update3d(t) {
+  cam(t); drift(camera, t, 0.006); missing.set(t);
+  cab.drawers.forEach((d, i) => { if (i < 7) { const k = E.cubicOut(seg(t, times[i], times[i] + 0.55)); d.open(k * 0.55 + Math.sin(seg(t, times[i] + 0.4, times[i] + 0.8) * Math.PI) * 0.03); d.setLabel(k > 0.2 ? labels[i] : `COUNT ${i + 1}`, { color: k > 0.2 ? "#1b1714" : "#5a4a40", font: "600 60px MONO", k: k > 0.2 ? clamp((k - 0.2) * 2) : 1 }); } });
+  // the eighth drawer: blank, then it slides out empty
+  const ek = E.cubicInOut(seg(t, 10.6, 11.6)); empty.open(ek * 0.8); empty.setLabel(t > 13.2 ? "MURDER FOR HIRE" : "", { color: "#9c2a22", font: "700 60px MONO", k: clamp((t - 13.2) * 1.6) });
+  const wp = new THREE.Vector3(); empty.group.getWorldPosition(wp);
+  const dk = seg(t, 11.0, 14.5); dust.material.opacity = 0.6 * Math.sin(dk * Math.PI);
+  for (let i = 0; i < N; i++) { const a = i * 2.4, r = 0.15 + (i % 7) * 0.06; pos[i * 3] = wp.x + Math.cos(a) * r * (0.4 + dk * 2); pos[i * 3 + 1] = wp.y + 0.1 + dk * (0.3 + (i % 5) * 0.12) + Math.sin(t * 2 + i) * 0.03; pos[i * 3 + 2] = wp.z + 0.6 + Math.sin(a) * r * dk * 1.5; }
+  dg.attributes.position.needsUpdate = true;
+  drop(head, t, 0.2, { h: 0.3 }); drop(verdict, t, 8.9, { h: 0.3 }); drop(missingG, t, 12.0, { h: 0.3 });
+  lamp.setPower(1 - 0.35 * E.smooth(seg(t, 10.2, 11.2)));
+}
+st.start(update3d);
+</script></body></html>

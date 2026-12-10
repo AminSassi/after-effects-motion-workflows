@@ -1,0 +1,66 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>C60 The stash · year after year</title>
+<link rel="stylesheet" href="../../lib/mg.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"}}</script>
+</head><body><div id="ov"></div>
+<script type="module">
+// CHUNK 60 · 14:45–15:00 · "...48 million dollars, an average of around 334 dollars per coin. Within a few years, that same stash would have been worth billions.
+// Year after year, Ross sat in a federal prison. Outside, his mother, Lyn"
+// 0.63 48 million · 2.69 average 334 · 4.43 per coin · 5.79 within a few years · 8.17 worth billions · 9.95 year after year · 11.77 federal prison · 13.55 outside his mother
+import { THREE, createStage, seg, E, lerp, clamp, hash, loadFonts, sheet, labelStrip, rig, drift, setOpacity, tungsten, canvasTex } from "../../lib/paper.js";
+import { deskSet, drop } from "../../lib/kit2.js";
+import { splitFlap, cell, M } from "../../lib/kit3.js";
+
+await loadFonts();
+const st = await createStage({ duration: 15, offset: 885, dof: { focus: 7, aperture: 0.0013, maxblur: 0.007 }, bloom: { strength: 0.22, radius: 0.5, threshold: 0.86 }, grain: 0.07, envIntensity: 0.12, exposure: 0.9 });
+const { camera } = st; const { scene, lamp, flat, place } = deskSet(st, { seed: 601, w: 50, h: 30, lamp: { pos: [0.0, 9.0, 4.5], target: [0.0, 1.5, 0], power: 320, angle: 0.65 } });
+
+// the counter
+const flap = splitFlap(11, { seed: 602 }); const flapG = place(flap.group, -2.2, 0.4, 0.15, 0.5);
+const avg = flat(sheet(labelStrip("≈ $334 PER COIN", { font: "600 52px MONO" }), 2.0), -2.2, 1.35, 0.1, 0.035);
+// a coin tower that grows far past the frame
+const N = 520; const coins = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.42, 0.42, 0.055, 40), new THREE.MeshStandardMaterial({ color: 0xd8a640, metalness: 0.9, roughness: 0.28, emissive: 0x3a2400, emissiveIntensity: 0.25 }), N);
+coins.castShadow = true; scene.add(coins); const dm = new THREE.Object3D(); const TX = 1.9, TZ = -0.2;
+const worth = flat(sheet(labelStrip("THE SAME STASH  ·  A FEW YEARS LATER", { font: "500 44px MONO" }), 3.2), 1.9, 1.6, -0.06, 0.035);
+const bil = sheet(labelStrip("WORTH BILLIONS", { font: "900 70px PF", color: "#9c2a22" }), 2.6); scene.add(bil);
+// the cell, off to the right
+const C = cell({ w: 5, h: 4, d: 3.6 }); C.group.position.set(10.5, 0, 0.5); scene.add(C.group);
+const tc = document.createElement("canvas"); tc.width = 1024; tc.height = 512; const tg = tc.getContext("2d"); const ttex = canvasTex(tc);
+const tally = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.85), new THREE.MeshBasicMaterial({ map: ttex, transparent: true, toneMapped: false })); tally.position.set(10.5 + 1.45, 1.55, 0.5 - 3.6 + 0.16); scene.add(tally);
+let lastN = -1; function drawTally(n) { if (n === lastN) return; lastN = n; tg.clearRect(0, 0, 1024, 512); tg.strokeStyle = "rgba(236,228,208,0.9)"; tg.lineWidth = 12; tg.lineCap = "round";
+  for (let i = 0; i < n; i++) { const grp = Math.floor(i / 5), j = i % 5; const gx = 40 + (grp % 4) * 245, gy = 30 + Math.floor(grp / 4) * 160; tg.beginPath();
+    if (j < 4) { tg.moveTo(gx + j * 44 + hash(i) * 6, gy); tg.lineTo(gx + j * 44 + hash(i + 3) * 8, gy + 125); } else { tg.moveTo(gx - 16, gy + 105); tg.lineTo(gx + 170, gy + 20); } tg.stroke(); } ttex.needsUpdate = true; }
+const sun = new THREE.SpotLight(0xffe2b0, 0, 16, 0.32, 0.5, 1.2); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); scene.add(sun); scene.add(sun.target);
+const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 1.1, 5.2, 24, 1, true), new THREE.MeshBasicMaterial({ color: 0xffe2b0, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })); scene.add(beam);
+const yrs = flat(sheet(labelStrip("YEAR AFTER YEAR  ·  FEDERAL PRISON", { font: "500 46px MONO" }), 3.2), 10.5, 1.9, 0, 0.035);
+
+const cam = rig(camera, [
+  { t: 0.0, p: [-2.2, 2.0, 5.6], l: [-2.2, 1.0, 0.4], fov: 46 },
+  { t: 3.6, p: [-1.4, 2.2, 5.8], l: [-1.6, 1.0, 0.6], fov: 40 },
+  { t: 5.8, p: [0.6, 1.8, 7.2], l: [1.4, 1.6, 0.0], fov: 44 },
+  { t: 8.8, p: [1.0, 2.6, 8.6], l: [1.7, 5.6, -0.2], fov: 50 },
+  { t: 9.9, p: [7.6, 2.4, 8.4], l: [10.0, 1.6, -0.6], fov: 46 },
+  { t: 13.2, p: [9.4, 2.2, 7.0], l: [10.0, 1.8, -1.0], fov: 44 },
+  { t: 15.0, p: [10.4, 2.0, 6.4], l: [10.2, 1.8, -1.2], fov: 42 },
+], st);
+function update3d(t) {
+  cam(t); drift(camera, t, 0.006);
+  drop(flapG, t, 0.0, { h: 0.4 }); { const v = Math.round(48 * E.expoOut(seg(t, 0.4, 1.8))); flap.set("$" + v + ",000,000", t); }
+  drop(avg, t, 2.7, { h: 0.3 });
+  // tower: first a modest stack, then it shoots up as the value grows
+  const base = Math.round(40 * E.cubicOut(seg(t, 2.8, 4.6)));
+  const extra = Math.round((N - 40) * Math.pow(seg(t, 6.0, 9.2), 1.6)); const count = Math.min(N, base + extra);
+  for (let i = 0; i < N; i++) { const on = i < count; dm.position.set(TX + (hash(i) - 0.5) * 0.03, 0.03 + i * 0.056, TZ + (hash(i + 7) - 0.5) * 0.03); dm.rotation.set(0, i * 0.3, 0); dm.scale.setScalar(on ? 1 : 0); dm.updateMatrix(); coins.setMatrixAt(i, dm.matrix); }
+  coins.instanceMatrix.needsUpdate = true;
+  drop(worth, t, 5.8, { h: 0.3 });
+  { const k = E.expoOut(seg(t, 8.1, 8.6)); bil.visible = k > 0; bil.scale.setScalar(Math.max(0.001, k)); bil.position.set(TX + 2.0, 4.4, TZ + 0.4); bil.lookAt(camera.position); }
+  // cell: tally marks accumulate, the sun sweeps across through the window
+  drawTally(Math.floor(clamp((t - 10.0) / 4.6) * 52));
+  const sw = seg(t, 9.8, 15.0); const wp = new THREE.Vector3(10.5, 2.85, 0.5 - 3.6 - 0.6);
+  sun.position.copy(wp).add(new THREE.Vector3(lerp(-2.5, 2.5, sw), 1.4, -0.8)); sun.target.position.set(10.5 + lerp(1.6, -1.8, sw), 0, 0.2); sun.intensity = t > 9.6 ? 260 : 0;
+  beam.visible = t > 9.6; beam.material.opacity = 0.035; { const a = sun.position.clone(), b = sun.target.position.clone(); beam.position.copy(a).lerp(b, 0.5); beam.lookAt(b); beam.rotateX(Math.PI / 2); beam.scale.y = a.distanceTo(b) / 5.2; }
+  drop(yrs, t, 11.6, { h: 0.3 });
+  lamp.setPower(t < 9.7 ? 1 : 0.18);
+}
+st.start(update3d);
+</script></body></html>

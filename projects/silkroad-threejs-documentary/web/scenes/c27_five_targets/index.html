@@ -1,0 +1,61 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>C27 Five targets</title>
+<link rel="stylesheet" href="../../lib/mg.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"}}</script>
+</head><body><div id="ov"></div>
+<script type="module">
+// CHUNK 27 · 06:30–06:45 · "...by hiring a supposed Hells Angels enforcer, known online as redandwhite, to kill him. And then to kill others connected to him.
+// In all, prosecutors alleged he paid hundreds of thousands of dollars for the murders of five people."
+// 0.85 hiring · 2.15 Hells Angels enforcer · 4.15 redandwhite · 5.21 to kill him · 6.65 and then · 7.59 others connected · 9.11 prosecutors alleged · 10.53 hundreds of · 11.89 thousands of dollars · 13.11 murders of five · 14.17 people
+import { THREE, createStage, seg, E, lerp, clamp, hash, loadFonts, sheet, typer, yarn, pushPin, enableShadows, tungsten, corkboard, labelStrip, rig, drift, setOpacity, coin } from "../../lib/paper.js";
+import { silhouette } from "../../lib/kit2.js";
+
+await loadFonts();
+const st = await createStage({ duration: 15, offset: 390, dof: { focus: 10, aperture: 0.0014, maxblur: 0.007 }, bloom: { strength: 0.1, radius: 0.4, threshold: 0.97 }, grain: 0.055, envIntensity: 0.1, exposure: 0.88 });
+const { scene, camera } = st; enableShadows(st); scene.background = new THREE.Color(0x0b0908);
+corkboard(scene, { w: 19, h: 11 });
+const lamp = tungsten(scene, { pos: [0.5, 5.0, 10], target: [0, 0.2, 0], power: 360, angle: 0.62, penumbra: 0.85, fill: 0.14 });
+
+const pinned = (mesh, x, y, rz = 0, pinCol = 0xb3121c, px = null) => { const g = new THREE.Group(); g.add(mesh); const h = mesh.userData.h || 1, w = mesh.userData.w || 1;
+  const pin = pushPin(pinCol, 1.2); pin.position.set(px === null ? 0 : px * (w / 2 - 0.02), h / 2 - 0.16, 0.02); g.add(pin); g.pin = pin; g.position.set(x, y, 0.02); g.rotation.z = rz; scene.add(g); return g; };
+const pinAt = (g) => { const v = new THREE.Vector3(); g.pin.getWorldPosition(v); v.z += 0.1; return v; };
+function pop(g, t, t0, dur = 0.45) { const k = seg(t, t0, t0 + dur); setOpacity(g, clamp(k * 3)); const s = 1 + (1 - E.expoOut(k)) * 0.12; g.scale.setScalar(s); g.position.z = 0.02 + (1 - E.expoOut(k)) * 0.5; }
+
+// the enforcer card (typed as the narration names him)
+const enf = typer(3.6, [{ text: "\"redandwhite\"", t0: 4.0, cps: 20, font: "900 84px PF" }, { text: "a supposed Hells Angels enforcer", t0: 2.0, cps: 30, font: "italic 400 50px PF" }], { cw: 1150, ch: 360, seed: 41 });
+const enfG = pinned(enf.mesh, -0.8, 0.5, 0.01, 0x1c1c1c, -1);
+const sideL = pushPin(0xb3121c, 1.2), sideR = pushPin(0xb3121c, 1.2); sideL.position.set(-1.75, 0.0, 0.02); sideR.position.set(1.75, 0.0, 0.02); enfG.add(sideL, sideR);
+// five anonymous targets (silhouettes: no identities shown)
+const T = [[4.8, 2.2, "FriendlyChemist", 5.15], [7.2, -1.6, "", 6.7], [-6.6, 2.6, "", 7.0], [-6.8, -1.9, "", 7.3], [-3.6, -3.6, "", 7.6]];
+const targets = T.map(([x, y, name, t0], i) => { const g = new THREE.Group(); const s = sheet(silhouette({ seed: 50 + i }), 1.35); g.add(s);
+  const lab = sheet(labelStrip(name || "connected to him", { font: name ? "400 50px TW" : "italic 400 44px PF", seed: 60 + i }), name ? 2.0 : 1.9); lab.position.y = -(s.userData.h / 2) - 0.32; g.add(lab);
+  const pg = pinned(g, x, y, (hash(i * 3.1) - 0.5) * 0.08); pg.pin.position.y = s.userData.h / 2 - 0.14; pg.t0 = t0; return pg; });
+const pinOf = (p) => { const v = new THREE.Vector3(); p.getWorldPosition(v); v.z += 0.1; return v; };
+const threads = targets.map((g, i) => { const y = yarn([pinOf(T[i][0] > 0 ? sideR : sideL), pinAt(g)], { sag: 0.35 + hash(i) * 0.3, r: 0.014 }); scene.add(y); return y; });
+// prosecutors' allegation strips
+const alleged = pinned(sheet(labelStrip("PROSECUTORS ALLEGED", { font: "500 46px MONO", color: "#9c2a22" }), 2.8), -0.8, 3.4, -0.01, 0x1c1c1c, -1);
+const five = pinned(sheet(labelStrip("MURDER-FOR-HIRE  ·  FIVE PEOPLE", { font: "400 56px TW" }), 4.0), -0.8, 2.55, 0.01, 0x1c1c1c, 1);
+// the payments: coins pinned in a growing cluster
+const coins = []; for (let i = 0; i < 16; i++) { const c = coin(0.3);  const a = i * 2.39996, r = 0.25 + Math.sqrt(i) * 0.33;
+  c.position.set(3.4 + Math.cos(a) * r * 1.25, -2.75 + Math.sin(a) * r * 0.75, 0.06 + i * 0.004); c.rotation.set(Math.PI / 2, Math.PI / 2 + (hash(i) - 0.5) * 0.7, 0); c.t0 = 10.5 + i * 0.12; scene.add(c); coins.push(c); }
+const paid = pinned(sheet(labelStrip("PAID  ·  HUNDREDS OF THOUSANDS OF DOLLARS", { font: "400 44px TW" }), 4.3), 3.4, -4.55, 0.0, 0x1c1c1c, -1);
+
+const cam = rig(camera, [
+  { t: 0.0, p: [-0.8, 0.6, 6.4], l: [-0.8, 0.5, 0], fov: 38 },
+  { t: 3.6, p: [-0.6, 0.8, 6.0], l: [-0.6, 0.6, 0], fov: 38 },
+  { t: 5.6, p: [1.6, 1.2, 8.6], l: [1.8, 1.0, 0], fov: 40 },
+  { t: 8.6, p: [0.0, 0.2, 14.0], l: [0.0, 0.0, 0], fov: 44 },
+  { t: 10.4, p: [1.2, -1.6, 9.4], l: [1.8, -1.6, 0], fov: 40 },
+  { t: 12.8, p: [1.8, -2.2, 8.4], l: [2.6, -2.6, 0], fov: 40 },
+  { t: 15.0, p: [0.0, 0.0, 15.2], l: [0.0, -0.2, 0], fov: 44 },
+], st);
+function update3d(t) {
+  cam(t); drift(camera, t, 0.008); enf.set(t);
+  pop(enfG, t, 0.8);
+  targets.forEach((g, i) => pop(g, t, g.t0)); threads.forEach((y, i) => y.draw(E.cubicInOut(seg(t, targets[i].t0 - 0.05, targets[i].t0 + 0.7))));
+  pop(alleged, t, 9.0); coins.forEach((c) => { const k = seg(t, c.t0, c.t0 + 0.35); setOpacity(c, clamp(k * 3)); c.scale.setScalar(0.6 + 0.4 * E.expoOut(k)); });
+  pop(paid, t, 11.8); pop(five, t, 13.0);
+  lamp.setPower(1 + 0.1 * E.smooth(seg(t, 8.5, 10)));
+}
+st.start(update3d);
+</script></body></html>

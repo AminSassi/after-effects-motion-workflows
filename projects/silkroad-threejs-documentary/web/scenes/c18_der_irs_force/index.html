@@ -1,0 +1,43 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>C18 Der-Yeghiayan, IRS, Force</title>
+<link rel="stylesheet" href="../../lib/mg.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"}}</script>
+</head><body><div id="ov"></div>
+<script type="module">
+// CHUNK 18 · 04:15–04:30 · "...Der-Yeghiayan quietly infiltrated the site for nearly two years. And the IRS had its own man on the case. They rarely shared what they found.
+// One of the Baltimore agents was a DEA veteran named Carl Mark Force IV."
+// 0.85 Der-Yeghiayan · 2.91 the site · 3.79 two years · 5.13 the IRS · 6.17 own man · 7.73 rarely shared · 10.03 one of the Baltimore agents · 10.83 DEA veteran · 12.15 Carl Mark Force IV
+import { THREE, createStage, seg, E, lerp, clamp, loadFonts, P, photoCanvas, sheet, labelStrip, rig, drift } from "../../lib/paper.js";
+import { buildAgencyMap, drop } from "../../lib/agency_map.js";
+
+await loadFonts();
+const st = await createStage({ duration: 15, offset: 255, dof: { focus: 10, aperture: 0.0012, maxblur: 0.007 }, bloom: { strength: 0.1, radius: 0.4, threshold: 0.97 }, grain: 0.055, envIntensity: 0.1, exposure: 0.88 });
+const { camera, scene } = st;
+const S = await buildAgencyMap(st); const { city } = S;
+// Carl Force print (real photo) with typed tag, lands south-west of the Baltimore card
+const fP = city.bal.clone().add(new THREE.Vector3(0.6, 0, 5.8));
+const force = S.flat(sheet(await photoCanvas(P("01_characters/Carl_Force_DEA/Force_and_Bridges_Forbes_labelled_pair.jpg"), { crop: [0.539, 0.158, 0.386, 0.682], mode: "bw", px: 800, frame: "print", seed: 14, contrast: 1.1 }), 1.8), fP, 0.06, 0.04);
+const fTag = S.flat(sheet(labelStrip("CARL MARK FORCE IV  ·  DEA VETERAN", { font: "400 50px TW" }), 3.2), fP.clone().add(new THREE.Vector3(2.7, 0, 0.5)), 0.02, 0.04);
+const V = (p, dx = 0, dy = 0, dz = 0) => [p.x + dx, p.y + dy, p.z + dz];
+const cam = rig(camera, [
+  { t: 0.0, p: V(city.chi, -0.8, 6.3, 5.1), l: V(city.chi, -1.5, 0, -1.7), fov: 37 },
+  { t: 1.6, p: V(city.chi, -2.8, 5.4, 6.6), l: V(city.chi, -3.0, 0, 2.0), fov: 36 },
+  { t: 4.4, p: V(city.chi, -2.2, 5.0, 6.8), l: V(city.chi, -2.8, 0, 2.4), fov: 35 },
+  { t: 6.4, p: V(city.ny, 5.6, 5.6, 6.6), l: V(city.ny, 4.4, 0, 1.8), fov: 36 },
+  { t: 8.8, p: [0, 21, 10], l: [0, 0, 0.6], fov: 42 },
+  { t: 11.6, p: V(fP, 1.6, 5.2, 3.0), l: V(fP, 1.6, 0, 0.2), fov: 36 },
+  { t: 15.0, p: V(fP, 1.7, 4.7, 2.5), l: V(fP, 1.7, 0, 0.25), fov: 34 },
+], st);
+function update3d(t) {
+  cam(t); drift(camera, t, 0.01); S.jared.set(t);
+  S.panes.forEach((p) => { p.scale.y = 1; p.visible = true; });
+  [S.cards.bal, S.cards.ny, S.cards.chi, S.sFBI].forEach((g) => { g.visible = true; });
+  drop(S.silG, t, 0.8, { h: 0.7 }); drop(S.jaredG, t, 0.9, { h: 0.5 });
+  drop(S.sIRS, t, 5.1, { h: 0.7 }); drop(S.irsCard, t, 5.6, { h: 0.5 });
+  // rarely shared: the glass between them goes smoky
+  const sm = E.smooth(seg(t, 7.7, 8.8)); S.glassM.opacity = lerp(0.32, 0.78, sm); S.glassM.color.setRGB(lerp(0.66, 0.16, sm), lerp(0.72, 0.15, sm), lerp(0.74, 0.15, sm));
+  S.lamp.setPower(1 - 0.15 * sm);
+  drop(force, t, 10.0, { h: 0.9 }); drop(fTag, t, 12.1, { h: 0.5 });
+}
+st.start(update3d);
+</script></body></html>

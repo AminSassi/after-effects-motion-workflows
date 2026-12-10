@@ -1,0 +1,69 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>C25 Proof · remember the theft</title>
+<link rel="stylesheet" href="../../lib/mg.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"}}</script>
+</head><body><div id="ov"></div>
+<script type="module">
+// CHUNK 25 · 06:00–06:15 · "...and photographed him. The fake death photos were sent to the Dread Pirate Roberts as proof. Remember that theft.
+// Remember who had access to Green's account. We will come back to it because it changes everything. Curtis Green was not"
+// 1.05 photographed · 2.41 fake death photos · 3.47 sent to · 4.23 DPR · 5.45 proof · 6.37 remember that theft · 8.05 who had access · 9.27 Green's account · 10.53 come back · 12.33 changes everything · 14.13 Curtis Green
+import { THREE, createStage, seg, E, lerp, clamp, loadFonts, sheet, typer, yarn, pushPin, paperCanvas, labelStrip, rig, drift, setOpacity, coin } from "../../lib/paper.js";
+import { deskSet, drop, envelope, counterStandee } from "../../lib/kit2.js";
+
+await loadFonts();
+const st = await createStage({ duration: 15, offset: 360, dof: { focus: 6, aperture: 0.0016, maxblur: 0.008 }, bloom: { strength: 0.1, radius: 0.4, threshold: 0.95 }, grain: 0.06, envIntensity: 0.08, exposure: 0.88 });
+const { camera } = st; const { scene, lamp, flat, place } = deskSet(st, { seed: 81, w: 34, h: 22, lamp: { pos: [-1.5, 7.5, 4.0], target: [-1.5, 0, 0.2], power: 230 } });
+
+// the Polaroid: never shows the staged image — a developing grey haze with a pencilled margin note
+function polaroid() { const c = paperCanvas(880, 1040, { base: "#f2efe8", seed: 12, fibers: 120, blotch: 0.02 }); const g = c.getContext("2d");
+  const gr = g.createRadialGradient(440, 420, 40, 440, 420, 420); gr.addColorStop(0, "#5d5a55"); gr.addColorStop(1, "#1c1b1a"); g.fillStyle = gr; g.fillRect(60, 60, 760, 760);
+  g.fillStyle = "rgba(40,34,30,0.75)"; g.font = "italic 400 52px PF"; g.textAlign = "center"; g.fillText("staged  ·  January 2013", 440, 930); return c; }
+const pol = flat(sheet(polaroid(), 1.6), -3.0, 0.4, 0.12, 0.04);
+const fake = flat(sheet(labelStrip("THE FAKE DEATH PHOTOS", { font: "400 48px TW" }), 2.4), -3.0, 2.0, 0.05, 0.035);
+const env = place(envelope([{ text: "TO:", font: "500 44px MONO", color: "#9c2a22" }, { text: "THE DREAD PIRATE ROBERTS", font: "400 54px TW" }], { w: 2.9 }), -0.1, 0.5, -0.06, 0.0);
+const proof = typer(2.0, [{ text: "sent as proof", t0: 5.4, cps: 24, font: "italic 400 64px PF" }], { cw: 800, ch: 200, seed: 14 });
+const proofG = flat(proof.mesh, -0.2, 2.2, -0.04, 0.04);
+
+// callback set (right): the $350,000 standee, the admin card and its key
+import('../../lib/paper.js');
+const lamp2 = (await import('../../lib/paper.js')).tungsten(scene, { pos: [5.6, 7.5, 5.5], target: [5.6, 0, 1.4], power: 230, angle: 0.75, penumbra: 0.9, fill: 0.0 });
+const big = counterStandee(3.0, { sub: "IN BITCOIN  ·  JANUARY 2013", seed: 23 }); big.set("$350,000");
+const bigG = place(big.group, 5.2, -1.4, -0.25);
+const admin = typer(2.8, [{ text: "ADMIN ACCESS", t0: -9, font: "900 62px PF" }, { text: "account: \"Flush\"", t0: -9, font: "500 52px MONO" }, { text: "Curtis Green", t0: -9, font: "italic 400 52px PF", color: "#5a4a40" }], { cw: 1000, ch: 400, seed: 31 });
+const adminG = flat(admin.mesh, 5.6, 1.6, -0.05, 0.04);
+const key = new THREE.Group(); { const m = new THREE.MeshStandardMaterial({ color: 0xc89b3c, metalness: 0.9, roughness: 0.3 });
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.04, 12, 32), m); ring.rotation.x = Math.PI / 2; key.add(ring);
+  const sh = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.04, 0.06), m); sh.position.x = 0.42; key.add(sh); const b = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.04, 0.14), m); b.position.set(0.62, 0, 0.08); key.add(b);
+  key.position.set(4.3, 0.03, 2.75); key.rotation.y = 0.4; key.traverse((o) => (o.castShadow = true)); scene.add(key); }
+// grease-pencil loop around the admin card (draws on)
+const loopPts = []; for (let i = 0; i <= 64; i++) { const a = -2.2 + (i / 64) * (Math.PI * 2 + 0.5); loopPts.push(new THREE.Vector3(5.6 + Math.cos(a) * 1.85 + Math.sin(i * 0.7) * 0.03, 0.07, 1.6 + Math.sin(a) * 0.95)); }
+const loop = yarn(loopPts, { r: 0.022, color: 0xc0141c }); scene.add(loop);
+const ask = typer(2.9, [{ text: "REMEMBER", t0: 8.0, cps: 22, font: "500 46px MONO", color: "#9c2a22" }, { text: "who had access", t0: 8.2, cps: 26, font: "400 60px TW" }, { text: "to Green's account?", t0: 9.25, cps: 26, font: "400 60px TW", mark: true }], { cw: 1000, ch: 420, seed: 37 });
+const askG = flat(ask.mesh, 6.0, 4.0, 0.04, 0.04);
+
+const cam = rig(camera, [
+  { t: 0.0, p: [-2.8, 4.4, 4.6], l: [-2.8, 0, 0.6], fov: 40 },
+  { t: 2.4, p: [-2.4, 4.6, 5.0], l: [-2.2, 0, 1.0], fov: 40 },
+  { t: 4.6, p: [-1.4, 4.4, 5.4], l: [-1.3, 0, 1.2], fov: 40 },
+  { t: 6.6, p: [2.4, 5.6, 7.0], l: [4.2, 0, 0.6], fov: 44 },
+  { t: 9.0, p: [5.4, 5.4, 7.6], l: [5.6, 0, 2.2], fov: 42 },
+  { t: 12.4, p: [5.6, 4.6, 7.0], l: [5.8, 0, 2.6], fov: 38 },
+  { t: 15.0, p: [5.7, 4.0, 6.4], l: [5.8, 0, 2.6], fov: 36 },
+], st);
+function update3d(t) {
+  cam(t); drift(camera, t, 0.008); proof.set(t); ask.set(t);
+  // camera flash on "photographed"
+  const fl = Math.exp(-Math.max(0, t - 1.05) * 9) * (t >= 1.05 ? 1 : 0);
+  lamp.setPower(1 + fl * 5 + 0.25 * E.smooth(seg(t, 6.4, 8.0))); st.bloomPass.strength = 0.1 + fl * 0.6;
+  drop(pol, t, 1.1, { h: 0.5 }); drop(fake, t, 2.35, { h: 0.3 });
+  drop(env, t, 3.4, { h: 0.4 });
+  // polaroid slides onto the envelope after "sent to"
+  const sk = E.cubicInOut(seg(t, 3.9, 4.9)); pol.position.x = lerp(-3.0, -1.35, sk); pol.position.z = lerp(0.4, 0.45, sk); pol.rotation.y = lerp(0.12, -0.08, sk); if (sk > 0) pol.position.y = 0.04 + Math.sin(sk * Math.PI) * 0.25 + sk * 0.04;
+  drop(proofG, t, 5.35, { h: 0.3 });
+  lamp2.setPower(0.05 + 0.95 * E.smooth(seg(t, 5.8, 7.2)));
+  drop(bigG, t, 6.2, { h: 0.4 }); drop(adminG, t, 6.5, { h: 0.4 }); drop(key, t, 6.7, { h: 0.3 });
+  loop.draw(E.cubicInOut(seg(t, 7.0, 8.4))); loop.visible = t > 7.0;
+  drop(askG, t, 7.9, { h: 0.4 });
+}
+st.start(update3d);
+</script></body></html>

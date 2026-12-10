@@ -1,0 +1,38 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>C17 Agencies split</title>
+<link rel="stylesheet" href="../../lib/mg.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"}}</script>
+</head><body><div id="ov"></div>
+<script type="module">
+// CHUNK 17 · 04:00–04:15 · "The problem was they did not circle together. In Baltimore, a multi-agency task force led by Homeland Security Investigations went after the site.
+// In New York, the FBI ran its own operation. In Chicago, a Homeland Security agent named Jared"
+// 0.63 the problem · 1.89 not circle together · 3.25 In Baltimore · 5.21 task force · 6.59 HSI · 8.45 went after · 9.87 In New York · 10.85 FBI · 12.03 operation · 13.11 In Chicago · 14.37 agent named Jared
+import { THREE, createStage, seg, E, lerp, clamp, loadFonts, rig, drift } from "../../lib/paper.js";
+import { buildAgencyMap, drop } from "../../lib/agency_map.js";
+
+await loadFonts();
+const st = await createStage({ duration: 15, offset: 240, dof: { focus: 10, aperture: 0.0012, maxblur: 0.007 }, bloom: { strength: 0.1, radius: 0.4, threshold: 0.97 }, grain: 0.055, envIntensity: 0.1, exposure: 0.88 });
+const { camera } = st;
+const S = await buildAgencyMap(st); const { city } = S;
+const V = (p, dx = 0, dy = 0, dz = 0) => [p.x + dx, p.y + dy, p.z + dz];
+const cam = rig(camera, [
+  { t: 0.0, p: [0, 22, 12], l: [0, 0, 0], fov: 40 },
+  { t: 2.8, p: [-2, 13, 11], l: [0, 0.6, 0], fov: 40 },
+  { t: 4.6, p: V(city.bal, 1.5, 5.6, 7.6), l: V(city.bal, 0.6, 0, 1.6), fov: 36 },
+  { t: 8.6, p: V(city.bal, 2.4, 5.0, 7.4), l: V(city.bal, 1.0, 0, 1.4), fov: 36 },
+  { t: 10.4, p: V(city.ny, 3.8, 5.6, 4.6), l: V(city.ny, 3.4, 0, -0.8), fov: 38 },
+  { t: 12.2, p: V(city.ny, 2.6, 5.2, 4.6), l: V(city.ny, 3.2, 0, -0.9), fov: 38 },
+  { t: 14.3, p: V(city.chi, -0.6, 6.6, 5.4), l: V(city.chi, -1.4, 0, -1.6), fov: 38 },
+  { t: 15.0, p: V(city.chi, -0.8, 6.3, 5.1), l: V(city.chi, -1.5, 0, -1.7), fov: 37 },
+], st);
+function update3d(t) {
+  cam(t); drift(camera, t, 0.01);
+  for (const k of ["bal", "ny", "chi"]) S.pins[k].visible = true;
+  drop(S.pins.bal, t, 3.2, { h: 1.0 }); drop(S.pins.ny, t, 9.8, { h: 1.0 }); drop(S.pins.chi, t, 13.0, { h: 1.0 });
+  // partitions rise between them at "did not circle together"
+  S.panes.forEach((p, i) => { const k = E.expoOut(seg(t, 1.9 + i * 0.3, 3.0 + i * 0.3)); p.scale.y = Math.max(0.001, k); p.visible = k > 0.001; });
+  drop(S.cards.bal, t, 5.0, { h: 0.7 }); drop(S.cards.ny, t, 10.8, { h: 0.7 }); drop(S.sFBI, t, 11.2, { h: 0.6 }); drop(S.cards.chi, t, 13.8, { h: 0.7 });
+  [S.sIRS, S.irsCard, S.silG, S.jaredG].forEach((g) => (g.visible = false));
+}
+st.start(update3d);
+</script></body></html>

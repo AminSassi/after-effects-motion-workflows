@@ -1,0 +1,51 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>C57 Supreme Court · dismissed</title>
+<link rel="stylesheet" href="../../lib/mg.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"}}</script>
+</head><body><div id="ov"></div>
+<script type="module">
+// CHUNK 57 · 14:00–14:15 · "...conviction. In June 2018, the Supreme Court refused to hear the case. One month later, prosecutors in Maryland moved to drop
+// the murder-for-hire case involving Curtis Green. It was dismissed with prejudice, meaning it could never be brought again."
+// 1.31 conviction · 2.25 June 2018 · 3.77 refused · 5.25 hear the case · 6.49 one month later · 7.95 Maryland · 9.15 drop · 11.97 dismissed with prejudice · 14.43 never brought again
+import { THREE, createStage, seg, E, lerp, clamp, hash, loadFonts, sheet, labelStrip, rig, drift, setOpacity, tungsten } from "../../lib/paper.js";
+import { deskSet, drop, folder } from "../../lib/kit2.js";
+import { courthouse, shredder, M } from "../../lib/kit3.js";
+
+await loadFonts();
+const st = await createStage({ duration: 15, offset: 840, dof: { focus: 6.5, aperture: 0.0015, maxblur: 0.008 }, bloom: { strength: 0.2, radius: 0.5, threshold: 0.88 }, grain: 0.06, envIntensity: 0.14, exposure: 0.9 });
+st.renderer.localClippingEnabled = true;
+const { camera } = st; const { scene, lamp, flat, place } = deskSet(st, { seed: 571, w: 44, h: 26, lamp: { pos: [-3.2, 8.0, 4.5], target: [-3.2, 1.0, 0], power: 300, angle: 0.62 } });
+const lamp2 = tungsten(scene, { pos: [3.8, 8.0, 5.0], target: [3.8, 1.0, 0.4], power: 260, angle: 0.6, penumbra: 0.9, fill: 0 });
+
+const sc = courthouse({ name: "SUPREME COURT OF THE UNITED STATES", seed: 572, w: 3.8, cols: 8 }); place(sc.group, -3.2, -1.4, 0);
+const upheld = flat(sheet(labelStrip("CONVICTION UPHELD", { font: "600 48px MONO" }), 2.0), -3.2, 2.9, -0.02, 0.035);
+const petition = place(folder("PETITION  ·  ULBRICHT", { seed: 573, w: 1.3 }), -3.2, 2.0, 0, 0.05);
+const refused = flat(sheet(labelStrip("JUNE 2018  ·  REFUSED TO HEAR THE CASE", { font: "500 44px MONO", color: "#9c2a22" }), 3.4), -3.2, 3.65, 0.0, 0.035);
+const later = flat(sheet(labelStrip("ONE MONTH LATER  ·  MARYLAND", { font: "500 46px MONO" }), 2.8), 3.6, 1.35, 0.0, 0.035);
+const shr = shredder({ seed: 574, text: "MURDER-FOR-HIRE\nCASE · MARYLAND\nre: Curtis Green" }); const shrG = place(shr.group, 3.6, -0.6, -0.05, 0, 0.8);
+const dism = flat(sheet(labelStrip("DISMISSED WITH PREJUDICE", { font: "900 58px PF", color: "#9c2a22" }), 2.9), 3.6, 2.1, 0.02, 0.04);
+const never = flat(sheet(labelStrip("IT CAN NEVER BE BROUGHT AGAIN", { font: "italic 400 54px PF" }), 2.9), 3.6, 2.85, -0.02, 0.035);
+
+const cam = rig(camera, [
+  { t: 0.0, p: [-3.2, 2.4, 7.2], l: [-3.2, 1.2, 0.0], fov: 40 },
+  { t: 3.4, p: [-2.6, 1.6, 6.0], l: [-3.2, 1.0, 0.6], fov: 40 },
+  { t: 5.6, p: [-2.8, 3.0, 8.2], l: [-3.2, 0.8, 1.6], fov: 42 },
+  { t: 7.4, p: [2.6, 3.0, 8.0], l: [3.4, 1.2, 0.8], fov: 42 },
+  { t: 11.6, p: [3.8, 2.8, 7.2], l: [3.6, 1.4, 0.2], fov: 40 },
+  { t: 15.0, p: [3.4, 3.4, 8.4], l: [3.6, 1.1, 0.8], fov: 42 },
+], st);
+function update3d(t) {
+  cam(t); drift(camera, t, 0.006);
+  sc.doors(1 - E.cubicInOut(seg(t, 3.75, 4.4)));
+  drop(upheld, t, 0.4, { h: 0.3 });
+  // petition slides up the steps toward the doors, hits them as they close, slides back
+  drop(petition, t, 2.0, { h: 0.5 }); { const go = E.cubicInOut(seg(t, 2.6, 4.2)), back = E.cubicOut(seg(t, 4.3, 5.2));
+    petition.position.z = lerp(2.0, 0.75, go) + back * 0.9; petition.position.y = 0.05 + Math.sin(go * Math.PI) * 0.25 * (1 - back) + Math.sin(back * Math.PI) * 0.2; petition.rotation.y = back * 0.35; }
+  drop(refused, t, 4.4, { h: 0.3 });
+  drop(later, t, 6.4, { h: 0.3 }); drop(shrG, t, 8.0, { h: 0.7 });
+  shr.shred(E.sineInOut(seg(t, 11.9, 13.9)), t);
+  drop(dism, t, 12.0, { h: 0.3 }); drop(never, t, 14.3, { h: 0.3 });
+  lamp.setPower(1 - 0.5 * E.smooth(seg(t, 6, 7.5))); lamp2.setPower(0.15 + 0.85 * E.smooth(seg(t, 6.2, 7.4)));
+}
+st.start(update3d);
+</script></body></html>

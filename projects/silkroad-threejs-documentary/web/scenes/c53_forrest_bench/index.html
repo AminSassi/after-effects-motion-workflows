@@ -1,0 +1,87 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>C53 Kept from the jury · Judge Forrest</title>
+<link rel="stylesheet" href="../../lib/mg.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"}}</script>
+</head><body><div id="ov"></div>
+<script type="module">
+// CHUNK 53 · 13:00–13:15 · "Ross's lawyers argued that this corruption had been kept from the jury and that it poisoned the entire case. It made no difference.
+// On May 29th, 2015, Ross stood before Judge Katherine Forrest for sentencing. The court heard from"
+// 1.79 lawyers argued · 2.99 corruption · 3.95 kept from the jury · 4.83 poisoned · 5.91 entire case · 7.23 no difference · 9.07 May 29 2015 · 11.23 stood before · 12.25 Forrest · 14.55 court heard
+import { THREE, createStage, seg, E, lerp, clamp, hash, loadFonts, P, photoCanvas, sheet, labelStrip, standee, rig, drift, setOpacity, tungsten } from "../../lib/paper.js";
+import { deskSet, drop, folder } from "../../lib/kit2.js";
+import { splitFlap, crowd, M } from "../../lib/kit3.js";
+
+await loadFonts();
+const st = await createStage({ duration: 15, offset: 780, dof: { focus: 6.5, aperture: 0.0015, maxblur: 0.008 }, bloom: { strength: 0.18, radius: 0.45, threshold: 0.9 }, grain: 0.06, envIntensity: 0.14, exposure: 0.9 });
+const { camera } = st; const { scene, lamp, flat, place } = deskSet(st, { seed: 531, w: 44, h: 26, lamp: { pos: [-3.6, 7.5, 4.5], target: [-3.6, 0.8, 0], power: 280, angle: 0.62 } });
+const lamp2 = tungsten(scene, { pos: [4.4, 7.5, 4.5], target: [4.4, 0.8, 0], power: 260, angle: 0.6, penumbra: 0.9, fill: 0 });
+const wood = M.wood();
+
+// jury box with a curtain that slides shut
+const jury = new THREE.Group(); { const front = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.5, 0.1), wood); front.position.set(0, 0.25, 0.7); jury.add(front);
+  [-1, 1].forEach((s) => { const w = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.5, 1.4), wood); w.position.set(s * 1.5, 0.25, 0); jury.add(w); });
+  const c = crowd(12, { w: 2.6, d: 0.9, seed: 9 }); c.group.scale.setScalar(0.52); jury.add(c.group); jury.traverse((o) => o.isMesh && (o.castShadow = true)); }
+const juryG = place(jury, -3.6, -0.4, 0);
+const jLab = flat(sheet(labelStrip("THE JURY", { font: "600 46px MONO" }), 1.2), -3.6, 0.75, 0, 0.035);
+const curtGeo = new THREE.PlaneGeometry(3.1, 1.6, 60, 1); curtGeo.translate(1.55, 0.8, 0);
+const curtMat = new THREE.MeshStandardMaterial({ color: 0x5a1414, roughness: 0.85, side: THREE.DoubleSide });
+const curtain = new THREE.Mesh(curtGeo, curtMat); curtain.castShadow = true; curtain.position.set(-5.15, 0, 0.48); scene.add(curtain);
+const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 3.3, 10), M.dark()); rod.rotation.z = Math.PI / 2; rod.position.set(-3.6, 1.62, 0.48); scene.add(rod);
+const base = curtGeo.attributes.position.array.slice();
+const corr = place(folder("THE AGENTS' CORRUPTION", { seed: 532, w: 1.7 }), -1.2, 0.9, 0, 0.05);
+const kept = flat(sheet(labelStrip("KEPT FROM THE JURY?", { font: "italic 400 58px PF" }), 2.2), -3.6, 2.0, 0.02, 0.035);
+// the poisoned glass
+const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.32, 1.1, 40, 1, true), new THREE.MeshStandardMaterial({ color: 0xdfe8ea, transparent: true, opacity: 0.22, roughness: 0.05, metalness: 0.1, side: THREE.DoubleSide, depthWrite: false }));
+const water = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.3, 0.85, 40), new THREE.MeshStandardMaterial({ color: 0x9fb4b8, transparent: true, opacity: 0.45, roughness: 0.1 }));
+const glassG = new THREE.Group(); glass.position.y = 0.55; water.position.y = 0.45; glassG.add(glass, water); const glassP = place(glassG, 0.4, 0.2, 0);
+const caseFile = place(folder("UNITED STATES v. ULBRICHT", { seed: 533, w: 1.8 }), 0.4, 1.4, 0.04, 0.02);
+const drop1 = new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 12), new THREE.MeshStandardMaterial({ color: 0x050505, roughness: 0.2 })); drop1.scale.y = 1.4; scene.add(drop1);
+const pois = flat(sheet(labelStrip("\"IT POISONED THE ENTIRE CASE\"", { font: "500 44px MONO", color: "#9c2a22" }), 2.8), 0.4, 2.55, 0, 0.035);
+const nodiff = flat(sheet(labelStrip("IT MADE NO DIFFERENCE", { font: "900 56px PF" }), 2.4), 0.4, 3.35, 0.02, 0.035);
+// the bench + judge
+const bench = new THREE.Group(); { const b = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.3, 1.0), wood); b.position.y = 0.65; bench.add(b);
+  const top = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.08, 1.2), wood); top.position.y = 1.34; bench.add(top);
+  const panel = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.9, 0.02), new THREE.MeshStandardMaterial({ color: 0x4a2c18, roughness: 0.5 })); panel.position.set(0, 0.65, 0.51); bench.add(panel);
+  const np = sheet(labelStrip("JUDGE KATHERINE FORREST", { font: "600 48px MONO" }), 2.4); np.position.set(0, 0.7, 0.525); bench.add(np); bench.traverse((o) => o.isMesh && (o.castShadow = true)); }
+const benchG = place(bench, 4.6, -0.2, -0.1);
+const judge = standee(await photoCanvas(P("01_characters/Judge_Katherine_Forrest_and_Trial_Figures/Judge_Katherine_Forrest_labelled_RR.jpg"), { crop: [0.31, 0.16, 0.39, 0.68], mode: "bw", px: 800, frame: "print", seed: 534, contrast: 1.1 }), 1.5);
+judge.position.set(0, 1.38, -0.2); bench.add(judge);
+// gavel
+const gavel = new THREE.Group(); { const h = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.9, 12), wood); h.rotation.z = Math.PI / 2; h.position.x = 0.45; gavel.add(h);
+  const hd = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.42, 20), wood); hd.position.x = 0.9; gavel.add(hd); gavel.traverse((o) => o.isMesh && (o.castShadow = true)); }
+const gPiv = new THREE.Group(); gPiv.position.set(0.5, 1.5, 0.35); gPiv.add(gavel); bench.add(gPiv); gavel.rotation.y = Math.PI;
+const block = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.08, 24), wood); block.position.set(-0.4, 1.42, 0.35); bench.add(block);
+const flap = splitFlap(11, { seed: 535 }); flap.group.scale.setScalar(0.62); flap.group.position.set(4.6, 3.55, -1.0); scene.add(flap.group); const flapG = flap.group;
+const sent = flat(sheet(labelStrip("FOR SENTENCING", { font: "500 46px MONO" }), 1.8), 4.6, 1.15, 0, 0.035);
+
+const cam = rig(camera, [
+  { t: 0.0, p: [-2.6, 2.6, 6.4], l: [-2.6, 0.8, 0.4], fov: 42 },
+  { t: 3.8, p: [-3.4, 2.4, 6.2], l: [-3.4, 0.8, 0.8], fov: 40 },
+  { t: 4.9, p: [0.4, 2.6, 5.6], l: [0.4, 0.8, 1.2], fov: 40 },
+  { t: 7.0, p: [1.4, 3.0, 7.0], l: [1.6, 0.9, 1.2], fov: 44 },
+  { t: 9.2, p: [4.6, 3.2, 7.2], l: [4.6, 2.2, 0.0], fov: 42 },
+  { t: 12.0, p: [4.8, 2.6, 6.0], l: [4.6, 2.0, 0.0], fov: 40 },
+  { t: 15.0, p: [4.2, 3.0, 7.8], l: [4.5, 1.9, 0.2], fov: 44 },
+], st);
+const ink = new THREE.Color(0x0b0b0c), clear = new THREE.Color(0x9fb4b8);
+function update3d(t) {
+  cam(t); drift(camera, t, 0.006);
+  drop(juryG, t, 0.0, { h: 0.4 }); drop(jLab, t, 0.4, { h: 0.3 }); 
+  drop(corr, t, 2.8, { h: 0.5 });
+  // curtain slides shut across the jury, cloth folds flatten as it closes
+  const ck = E.cubicInOut(seg(t, 3.9, 4.9)); curtain.scale.x = Math.max(0.02, ck); curtain.visible = ck > 0.01;
+  const pos = curtGeo.attributes.position; for (let i = 0; i < pos.count; i++) { const x = base[i * 3]; pos.setZ(i, Math.sin(x * 9 + t * 1.5) * 0.06 * (1.2 - ck * 0.6)); } pos.needsUpdate = true; curtGeo.computeVertexNormals();
+  drop(kept, t, 4.1, { h: 0.3 });
+  drop(glassP, t, 4.4, { h: 0.4 }); drop(caseFile, t, 4.3, { h: 0.3 });
+  { const k = seg(t, 4.85, 5.35); drop1.visible = k > 0 && k < 1; drop1.position.set(0.4, lerp(2.6, 0.95, k * k), 0.2); }
+  const ik = E.cubicOut(seg(t, 5.3, 6.6)); water.material.color.copy(clear).lerp(ink, ik); water.material.opacity = 0.45 + ik * 0.5;
+  drop(pois, t, 5.9, { h: 0.3 });
+  drop(benchG, t, 6.6, { h: 0.6 });
+  { const up = E.cubicOut(seg(t, 6.9, 7.2)), dn = E.expoIn(seg(t, 7.2, 7.35)); gPiv.rotation.z = (up - dn) * 0.9; }
+  drop(nodiff, t, 7.4, { h: 0.3 });
+  { const k = E.expoOut(seg(t, 8.9, 9.3)); flapG.visible = k > 0; flapG.position.y = 3.55 + (1 - k) * 1.5; } flap.set(t < 9.0 ? "" : "MAY 29 2015".slice(0, Math.ceil(clamp((t - 9.0) / 0.9) * 11)), t);
+  drop(sent, t, 12.9, { h: 0.3 });
+  lamp.setPower(1 - 0.6 * E.smooth(seg(t, 7, 9))); lamp2.setPower(0.15 + 0.85 * E.smooth(seg(t, 6.4, 7.2)));
+}
+st.start(update3d);
+</script></body></html>

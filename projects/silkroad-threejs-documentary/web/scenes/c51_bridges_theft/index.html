@@ -1,0 +1,78 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>C51 Bridges' theft</title>
+<link rel="stylesheet" href="../../lib/mg.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"}}</script>
+</head><body><div id="ov"></div>
+<script type="module">
+// CHUNK 51 · 12:30–12:45 · "Bridges admitted that he had used Curtis Green's administrator access to steal around 20,000 Bitcoins from Silk Road accounts.
+// The theft that convinced the Dread Pirate Roberts that Green had betrayed him. The theft that led to the order to have Green killed."
+// 1.33 Bridges admitted · 2.57 Curtis Green's · 3.71 admin access to steal · 5.47 20,000 bitcoins · 7.25 from SR accounts · 8.81 the theft that convinced · 11.15 Green betrayed · 13.01 the theft that led · 14.85 killed
+import { THREE, createStage, seg, E, lerp, clamp, hash, loadFonts, P, photoCanvas, sheet, labelStrip, standee, rig, drift, setOpacity, tungsten } from "../../lib/paper.js";
+import { deskSet, drop } from "../../lib/kit2.js";
+import { domino, M } from "../../lib/kit3.js";
+
+await loadFonts();
+const st = await createStage({ duration: 15, offset: 750, dof: { focus: 6.5, aperture: 0.0015, maxblur: 0.008 }, bloom: { strength: 0.2, radius: 0.5, threshold: 0.86 }, grain: 0.06, envIntensity: 0.14, exposure: 0.9 });
+const { camera } = st; const { scene, lamp, flat, place } = deskSet(st, { seed: 511, w: 44, h: 26, lamp: { pos: [-1.0, 8.0, 4.5], target: [-1.0, 0.8, 0], power: 300, angle: 0.65 } });
+const lamp2 = tungsten(scene, { pos: [6.0, 8.0, 5.0], target: [6.0, 1.0, 0.5], power: 260, angle: 0.55, penumbra: 0.9, fill: 0 });
+
+// the vault (Silk Road accounts)
+const steel = new THREE.MeshStandardMaterial({ color: 0x4a4d52, metalness: 0.8, roughness: 0.35 });
+const vault = new THREE.Group(); scene.add(vault); vault.position.set(-1.0, 0, -0.4);
+[[0, 1.2, -1.0, 3.2, 2.4, 0.15], [-1.55, 1.2, 0, 0.15, 2.4, 2.0], [1.55, 1.2, 0, 0.15, 2.4, 2.0], [0, 2.45, 0, 3.25, 0.12, 2.1], [0, 0.06, 0, 3.2, 0.12, 2.0]].forEach(([x, y, z, sx, sy, sz]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), steel); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; vault.add(m); });
+const doorPiv = new THREE.Group(); doorPiv.position.set(-1.55, 1.2, 1.0); vault.add(doorPiv);
+const door = new THREE.Mesh(new THREE.BoxGeometry(3.1, 2.3, 0.14), steel); door.position.set(1.55, 0, 0.07); door.castShadow = true; doorPiv.add(door);
+const wheel = new THREE.Group(); wheel.position.set(1.55, 0.1, 0.2); doorPiv.add(wheel);
+{ const r = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.04, 10, 40), M.brass()); wheel.add(r); for (let i = 0; i < 3; i++) { const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.84, 8), M.brass()); sp.rotation.z = i * Math.PI / 3; wheel.add(sp); } }
+const plate = sheet(labelStrip("SILK ROAD ACCOUNTS", { font: "600 46px MONO" }), 2.2); plate.position.set(1.55, 0.85, 0.075); doorPiv.add(plate);
+const hole = new THREE.Mesh(new THREE.CircleGeometry(0.07, 20), new THREE.MeshBasicMaterial({ color: 0x050505 })); hole.position.set(2.6, -0.4, 0.145); doorPiv.add(hole);
+// coins inside: instanced stacks
+const CN = 220; const coinGeo = new THREE.CylinderGeometry(0.13, 0.13, 0.035, 24); const coinMat = new THREE.MeshStandardMaterial({ color: 0xd8a640, metalness: 0.9, roughness: 0.28, emissive: 0x3a2400, emissiveIntensity: 0.3 });
+const coins = new THREE.InstancedMesh(coinGeo, coinMat, CN); coins.castShadow = true; scene.add(coins);
+const home = []; for (let i = 0; i < CN; i++) { const col = i % 22, lay = Math.floor(i / 22); home.push(new THREE.Vector3(-1.0 + ((col % 11) - 5) * 0.27, 0.14 + lay * 0.04 + (col >= 11 ? 0 : 0), -0.4 + (col >= 11 ? 0.35 : -0.25))); }
+const dst = new THREE.Vector3(7.3, 0.5, 0.2); const dm = new THREE.Object3D();
+// Green's admin key
+const key = new THREE.Group(); { const b = M.brass(); const bow = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.035, 10, 24), b); bow.position.x = -0.32; key.add(bow); const sh = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.5, 10), b); sh.rotation.z = Math.PI / 2; key.add(sh);
+  const bit = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.12, 0.03), b); bit.position.set(0.2, -0.07, 0); key.add(bit); key.traverse((o) => o.isMesh && (o.castShadow = true)); }
+const tag = sheet(labelStrip("CURTIS GREEN  ·  ADMIN ACCESS", { font: "500 42px MONO" }), 1.6); tag.position.set(-0.55, -0.32, 0); key.add(tag);
+scene.add(key);
+// Shaun Bridges + his sack
+const bridges = standee(await photoCanvas(P("01_characters/Shaun_Bridges_USSS/Shaun_Bridges_Forbes_mugshot_01.jpg"), { crop: [0.31, 0.16, 0.38, 0.68], mode: "bw", px: 800, frame: "print", seed: 512, contrast: 1.15 }), 1.7);
+const bridgesG = place(bridges, 5.8, -0.4, -0.15);
+const bLab = flat(sheet(labelStrip("SHAUN BRIDGES  ·  SECRET SERVICE", { font: "500 44px MONO" }), 2.6), 5.8, 0.9, -0.04, 0.035);
+const sack = new THREE.Mesh(new THREE.SphereGeometry(0.5, 24, 16), new THREE.MeshStandardMaterial({ color: 0x8a7354, roughness: 1 })); sack.scale.set(1, 0.85, 1); sack.position.copy(dst).setY(0.42); sack.castShadow = true; scene.add(sack);
+const amt = flat(sheet(labelStrip("≈ 20,000 BITCOIN  ·  STOLEN", { font: "900 58px PF", color: "#9c2a22" }), 3.0), 3.2, 2.5, 0.02, 0.04);
+// dominoes: theft -> belief -> order
+const dA = domino("THE\nTHEFT", { seed: 513, w: 1.0 }), dB = domino("DPR BELIEVES\nGREEN\nBETRAYED HIM", { seed: 514, w: 1.0 }), dC = domino("THE ORDER\nTO KILL\nGREEN", { seed: 515, w: 1.0 });
+const dGs = [dA, dB, dC].map((d, i) => place(d.group, -1.9 + i * 2.3, 4.1, 0));
+
+const cam = rig(camera, [
+  { t: 0.0, p: [5.4, 2.4, 6.2], l: [6.2, 1.1, -0.2], fov: 40 },
+  { t: 2.4, p: [1.2, 2.4, 6.0], l: [0.4, 1.0, 0.6], fov: 42 },
+  { t: 4.6, p: [0.6, 1.8, 4.6], l: [-0.6, 0.8, 0.4], fov: 40 },
+  { t: 7.6, p: [2.2, 3.8, 7.6], l: [2.2, 0.6, 0.6], fov: 46 },
+  { t: 9.4, p: [0.6, 2.6, 8.8], l: [0.6, 1.0, 4.0], fov: 42 },
+  { t: 12.6, p: [-0.2, 2.2, 8.6], l: [0.6, 0.9, 4.1], fov: 40 },
+  { t: 15.0, p: [1.4, 2.6, 9.8], l: [1.4, 0.7, 4.1], fov: 44 },
+], st);
+function update3d(t) {
+  cam(t); drift(camera, t, 0.006);
+  drop(bridgesG, t, 0.0, { h: 0.4 }); drop(bLab, t, 1.3, { h: 0.3 });
+  // key flies in, turns, door swings
+  const kp = E.cubicInOut(seg(t, 2.4, 3.6)); const wp = new THREE.Vector3(0.05, 0.8, 1.08); key.position.set(lerp(3.2, wp.x, kp), lerp(2.4, wp.y, kp), lerp(2.4, wp.z, kp));
+  key.rotation.set(0, Math.PI / 2 * kp, E.cubicInOut(seg(t, 3.7, 4.2)) * Math.PI / 2); setOpacity(key, 1 - seg(t, 4.3, 4.6)); key.visible = t > 2.3 && t < 4.6;
+  wheel.rotation.z = -E.cubicInOut(seg(t, 4.0, 4.6)) * Math.PI;
+  doorPiv.rotation.y = -E.cubicInOut(seg(t, 4.5, 5.6)) * 1.9;
+  // coins pour out to Bridges' sack
+  for (let i = 0; i < CN; i++) { const u = seg(t, 5.4 + (i / CN) * 2.2, 6.2 + (i / CN) * 2.2); const h = home[i]; if (u <= 0) dm.position.copy(h); else { dm.position.lerpVectors(h, dst, E.sineInOut(u)); dm.position.y += Math.sin(u * Math.PI) * (1.6 + hash(i) * 0.6); }
+    dm.rotation.set(u * 12 + i, u * 7, 0); dm.scale.setScalar(u >= 1 ? 0 : 1); dm.updateMatrix(); coins.setMatrixAt(i, dm.matrix); }
+  coins.instanceMatrix.needsUpdate = true; sack.scale.set(1 + seg(t, 5.8, 8.2) * 0.35, 0.85 + seg(t, 5.8, 8.2) * 0.3, 1 + seg(t, 5.8, 8.2) * 0.35);
+  drop(amt, t, 5.5, { h: 0.3 });
+  // dominoes appear, then topple in a chain
+  dGs.forEach((g, i) => drop(g, t, 8.7 + i * 1.1, { h: 0.6 }));
+  const fa = E.expoIn(seg(t, 13.0, 13.45)), fb = E.expoIn(seg(t, 13.45, 13.95)), fc = E.expoIn(seg(t, 13.95, 14.45));
+  const wob = Math.sin(seg(t, 13.95, 14.9) * Math.PI * 3) * (1 - seg(t, 13.95, 14.9)) * 6; dC.fall(wob); dB.fall(fb * 30 + wob * 0.4); dA.fall(fa * 40 + fb * 6);
+  lamp.setPower(1 - 0.3 * E.smooth(seg(t, 8.4, 9.4))); lamp2.setPower(0.2 + 0.8 * E.smooth(seg(t, 5, 6)));
+}
+st.start(update3d);
+</script></body></html>

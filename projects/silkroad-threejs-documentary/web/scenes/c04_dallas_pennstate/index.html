@@ -1,0 +1,55 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>C04 Dallas to Penn State</title>
+<link rel="stylesheet" href="../../lib/mg.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"}}</script>
+</head><body><div id="ov"></div>
+<script type="module">
+// CHUNK 04 · 00:45–01:00 · "He earned a scholarship to the University of Texas at Dallas and graduated in 2006 with a degree in physics.
+// Then he moved north to Penn State for a graduate degree in material science and engineering. But somewhere in those Pennsylvania years, Ross found"
+// 0.51 scholarship · 1.51 UT Dallas · 3.73 graduated 2006 · 5.57 physics · 6.99 moved north · 8.17 Penn State · 9.39 graduate degree · 10.33 materials · 12.27 But somewhere · 13.39 Pennsylvania years
+import { THREE, createStage, seg, E, lerp, clamp, loadFonts, P, photoCanvas, sheet, pushPin, enableShadows, tungsten, desk, labelStrip, rig, drift, settle, setOpacity, usMap, CITY } from "../../lib/paper.js";
+
+await loadFonts();
+const st = await createStage({ duration: 15, offset: 45, dof: { focus: 8, aperture: 0.0016, maxblur: 0.008 }, bloom: { strength: 0.1, radius: 0.4, threshold: 0.97 }, grain: 0.055, envIntensity: 0.12, exposure: 0.9 });
+const { scene, camera } = st; enableShadows(st); scene.background = new THREE.Color(0x0d0a08);
+desk(scene, { base: "#5b4632", seed: 4 });
+const lamp = tungsten(scene, { pos: [0, 11, 5], target: [0, 0, 0], power: 520, angle: 0.8, penumbra: 0.9, fill: 0.17 });
+
+const MW = 12, map = await usMap({ seed: 31 }); const MH = MW * map.canvas.height / map.canvas.width;
+const mapM = sheet(map.canvas, MW, { depth: 0.01 }); mapM.rotation.x = -Math.PI / 2; mapM.position.y = 0.005; scene.add(mapM);
+const W = (lonlat, y = 0.02) => { const n = map.at(...lonlat); return new THREE.Vector3((n.x - 0.5) * MW, y, (n.y - 0.5) * MH); };
+const dal = W(CITY.dallas), psu = W(CITY.stateCollege), aus = W(CITY.austin);
+
+const flat = (m, p, rz = 0, y = 0.03) => { const g = new THREE.Group(); m.rotation.x = -Math.PI / 2; g.add(m); g.position.set(p.x, y, p.z); g.rotation.y = rz; scene.add(g); return g; };
+const utd = flat(sheet(await photoCanvas(P("02_locations/Austin_Texas_UTD_Penn_State/WikiArticle_UTDallas_02_Engineering_and_Computer_Science_Complex_University_of_Texas_at_Dallas.jpg"), { mode: "sepia", px: 900, frame: "print", seed: 5, contrast: 1.2 }), 2.4), dal.clone().add(new THREE.Vector3(-1.7, 0, -1.1)), 0.06);
+const utdL = flat(sheet(labelStrip("UT DALLAS  ·  B.S. PHYSICS  ·  2006", { font: "400 56px TW" }), 2.9), dal.clone().add(new THREE.Vector3(-1.75, 0, 0.12)), 0.04, 0.035);
+const psuP = flat(sheet(await photoCanvas(P("02_locations/Austin_Texas_UTD_Penn_State/Penn_State_03_OldMain_In_January_Penn_State_jpg.jpg"), { mode: "sepia", px: 900, frame: "print", seed: 6, contrast: 1.2 }), 2.3), psu.clone().add(new THREE.Vector3(-1.6, 0, 1.55)), -0.05);
+const psuL = flat(sheet(labelStrip("PENN STATE  ·  MATERIALS SCIENCE & ENGINEERING", { font: "400 56px TW" }), 3.6), psu.clone().add(new THREE.Vector3(-1.6, 0, 2.95)), -0.03, 0.035);
+const pins = [dal, psu, aus].map((p, i) => { const g = pushPin(i === 2 ? 0x222222 : 0xb3121c, 1.2); g.rotation.x = -Math.PI / 2; g.position.copy(p); scene.add(g); return g; });
+
+// dotted crimson route Dallas → State College (arc bowing north-west), dashes appear in order
+const ctrl = dal.clone().lerp(psu, 0.45).add(new THREE.Vector3(-0.6, 0, -1.4));
+const route = new THREE.QuadraticBezierCurve3(dal.clone().setY(0.03), ctrl.setY(0.03), psu.clone().setY(0.03));
+const dashes = []; const N = 42; const dashMat = new THREE.MeshStandardMaterial({ color: 0xb3121c, roughness: 0.6 });
+for (let i = 0; i < N; i++) { const u = (i + 0.5) / N, p = route.getPoint(u), tg = route.getTangent(u);
+  const d = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.012, 0.04), dashMat); d.position.copy(p); d.rotation.y = -Math.atan2(tg.z, tg.x); d.castShadow = true; scene.add(d); dashes.push(d); }
+
+const cam = rig(camera, [
+  { t: 0.0, p: [aus.x - 1.5, 1.6, aus.z + 3.2], l: [dal.x, 0, dal.z], fov: 32 },
+  { t: 3.2, p: [dal.x - 1.4, 3.6, dal.z + 3.8], l: [dal.x - 1.2, 0, dal.z - 0.2], fov: 32 },
+  { t: 6.6, p: [dal.x - 0.6, 3.0, dal.z + 3.0], l: [dal.x - 0.4, 0, dal.z], fov: 30 },
+  { t: 9.0, p: [ctrl.x + 0.4, 4.6, ctrl.z + 3.6], l: [ctrl.x + 1.4, 0, ctrl.z + 0.4], fov: 34 },
+  { t: 11.6, p: [psu.x - 2.4, 4.0, psu.z + 5.8], l: [psu.x - 1.6, 0, psu.z + 2.2], fov: 32 },
+  { t: 15.0, p: [psu.x - 1.8, 2.9, psu.z + 5.0], l: [psu.x - 1.5, 0, psu.z + 2.15], fov: 33 },
+], st);
+function drop(g, t, t0, { dur = 0.7, h = 1.2, spin = 0.25 } = {}) { const s = settle(t, t0, dur); setOpacity(g, clamp(s.k * 4)); g.position.y = (g.userData.y0 ??= g.position.y) + s.lift * h; g.rotation.y = (g.userData.r0 ??= g.rotation.y) + s.lift * spin; }
+function update3d(t) {
+  cam(t); drift(camera, t, 0.008);
+  lamp.setPower(lerp(1, 0.55, E.sineInOut(seg(t, 12.3, 15))));
+  drop(pins[2], t, 0.0, { h: 0 }); drop(pins[0], t, 1.3, { h: 0.6, spin: 0 });
+  drop(utd, t, 1.5); drop(utdL, t, 3.8);
+  dashes.forEach((d, i) => { d.visible = t > 6.99 + (i / N) * 2.6; });
+  drop(pins[1], t, 9.5, { h: 0.6, spin: 0 }); drop(psuP, t, 8.3, { h: 0.5 }); drop(psuL, t, 10.3);
+}
+st.start(update3d);
+</script></body></html>

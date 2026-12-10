@@ -1,0 +1,53 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>C44 The defense</title>
+<link rel="stylesheet" href="../../lib/mg.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"}}</script>
+</head><body><div id="ov"></div>
+<script type="module">
+// CHUNK 44 · 10:45–11:00 · "The defense admitted that Ross had created the Silk Road, but claimed he had handed it off to others early on. They argued that the real
+// Dread Pirate Roberts had lured him back at the last moment to take the fall. They even pointed a finger at Mark Karpeles, the head of the"
+// 2.21 defense admitted · 3.21 created · 4.15 but claimed · 5.31 handed it off · 7.63 argued · 8.49 real DPR · 9.77 lured him back · 11.57 take the fall · 12.71 pointed a finger · 13.53 Mark Karpeles
+import { THREE, createStage, seg, E, lerp, clamp, loadFonts, P, photoCanvas, sheet, typer, yarn, pushPin, enableShadows, tungsten, corkboard, labelStrip, rig, drift, setOpacity } from "../../lib/paper.js";
+
+await loadFonts();
+const st = await createStage({ duration: 15, offset: 645, dof: { focus: 8, aperture: 0.0014, maxblur: 0.007 }, bloom: { strength: 0.1, radius: 0.4, threshold: 0.95 }, grain: 0.055, envIntensity: 0.1, exposure: 0.88 });
+const { scene, camera } = st; enableShadows(st); scene.background = new THREE.Color(0x0b0908);
+corkboard(scene, { w: 17, h: 10 });
+const lamp = tungsten(scene, { pos: [0.0, 4.0, 9.5], target: [0, 0.2, 0], power: 360, angle: 0.6, penumbra: 0.85, fill: 0.14 });
+const on = (mesh, x, y, rz = 0, z = 0.02) => { const g = new THREE.Group(); g.add(mesh); g.position.set(x, y, z); g.rotation.z = rz; scene.add(g); return g; };
+const pinTo = (g, dx, dy, col = 0xb3121c) => { const p = pushPin(col, 1.2); p.position.set(dx, dy, 0.03); g.add(p); return p; };
+function pop(g, t, t0, dur = 0.45) { const k = seg(t, t0, t0 + dur); g.visible = k > 0; setOpacity(g, clamp(k * 3)); g.scale.setScalar(1 + (1 - E.expoOut(k)) * 0.12); g.position.z = (g.userData.z0 ??= g.position.z) + (1 - E.expoOut(k)) * 0.5; }
+const card = (lines, seed, w = 3.0) => typer(w, lines, { cw: 1100, ch: 520, seed });
+
+const head = on(sheet(labelStrip("THE DEFENSE'S STORY", { font: "900 70px PF" }), 4.0), -2.0, 3.4, -0.01); pinTo(head, -1.98, 0, 0x1c1c1c); pinTo(head, 1.98, 0, 0x1c1c1c);
+const A = card([{ text: "ADMITTED", t0: 2.2, cps: 22, font: "500 50px MONO", color: "#9c2a22" }, { text: "Ross created", t0: 3.2, cps: 22, font: "900 92px PF" }, { text: "the Silk Road", t0: 3.7, cps: 22, font: "900 92px PF" }], 251);
+const B = card([{ text: "CLAIMED", t0: 4.15, cps: 22, font: "500 50px MONO", color: "#9c2a22" }, { text: "handed it off", t0: 5.3, cps: 20, font: "900 92px PF" }, { text: "to others, early on", t0: 6.0, cps: 22, font: "italic 400 80px PF" }], 252);
+const C = card([{ text: "ARGUED", t0: 7.6, cps: 22, font: "500 50px MONO", color: "#9c2a22" }, { text: "the real DPR", t0: 8.5, cps: 20, font: "900 92px PF" }, { text: "lured him back", t0: 9.8, cps: 20, font: "italic 400 80px PF" }], 253);
+const Ag = on(A.mesh, -5.0, 1.0, 0.03), Bg = on(B.mesh, -1.2, -0.6, -0.02), Cg = on(C.mesh, 2.6, 1.0, 0.025);
+[Ag, Bg, Cg].forEach((g) => pinTo(g, 0, 0.56));
+// fall guy: silhouette of "the real DPR" casting Ross as the fall guy
+const fall = on(sheet(labelStrip("TO TAKE THE FALL", { font: "500 54px MONO", color: "#9c2a22" }), 2.8), 2.6, -1.2, -0.03); pinTo(fall, -1.38, 0, 0x1c1c1c);
+const y1 = yarn([new THREE.Vector3(-5.0, 1.56, 0.08), new THREE.Vector3(-3.0, 2.05, 0.1), new THREE.Vector3(-1.2, -0.04, 0.08)], { r: 0.02 }); scene.add(y1);
+const y2 = yarn([new THREE.Vector3(-1.2, -0.04, 0.08), new THREE.Vector3(0.9, 2.4, 0.1), new THREE.Vector3(2.6, 1.56, 0.08)], { r: 0.02 }); scene.add(y2);
+// the finger points at Karpelès
+const kp = on(sheet(await photoCanvas(P("01_characters/Mark_Karpeles_MtGox/Karpeles_and_suspects_labelled_grid.jpg"), { crop: [0.168, 0.04, 0.236, 0.415], mode: "bw", px: 700, frame: "print", seed: 254 }), 2.0), 6.6, 1.2, -0.03, 0.03); pinTo(kp, 0, 0.95);
+const kpl = on(sheet(labelStrip("MARK KARPELÈS  ·  MT. GOX", { font: "500 46px MONO" }), 2.8), 6.6, -0.45, 0.02); pinTo(kpl, -1.38, 0, 0x1c1c1c);
+const y3 = yarn([new THREE.Vector3(2.6, 1.56, 0.08), new THREE.Vector3(4.6, 2.7, 0.1), new THREE.Vector3(6.6, 2.15, 0.08)], { r: 0.02 }); scene.add(y3);
+
+const cam = rig(camera, [
+  { t: 0.0, p: [-2.0, 3.0, 7.4], l: [-2.0, 3.0, 0], fov: 36 },
+  { t: 2.4, p: [-3.6, 2.0, 8.0], l: [-3.8, 1.6, 0], fov: 38 },
+  { t: 4.6, p: [-2.8, 0.8, 8.2], l: [-2.4, 0.6, 0], fov: 40 },
+  { t: 7.4, p: [0.6, 1.0, 8.6], l: [0.8, 0.6, 0], fov: 42 },
+  { t: 11.2, p: [2.2, 0.4, 7.8], l: [2.4, 0.4, 0], fov: 40 },
+  { t: 13.0, p: [4.4, 1.0, 7.6], l: [5.0, 0.8, 0], fov: 40 },
+  { t: 15.0, p: [5.6, 1.0, 6.4], l: [5.8, 0.6, 0], fov: 38 },
+], st);
+function update3d(t) {
+  cam(t); drift(camera, t, 0.008); A.set(t); B.set(t); C.set(t);
+  pop(head, t, 0.3); pop(Ag, t, 2.1); pop(Bg, t, 4.05); pop(Cg, t, 7.5); pop(fall, t, 11.5);
+  y1.draw(E.cubicInOut(seg(t, 4.3, 5.1))); y2.draw(E.cubicInOut(seg(t, 7.7, 8.5)));
+  pop(kp, t, 13.4); pop(kpl, t, 13.6); y3.draw(E.cubicInOut(seg(t, 12.8, 13.6)));
+}
+st.start(update3d);
+</script></body></html>

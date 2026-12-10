@@ -1,0 +1,57 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>C32 The email address</title>
+<link rel="stylesheet" href="../../lib/mg.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"}}</script>
+</head><body><div id="ov"></div>
+<script type="module">
+// CHUNK 32 · 07:45–08:00 · "The anonymous amazon.com. He went through everything Altoid had ever written. In one later post, Altoid had asked for help finding a programmer
+// for a Bitcoin startup. At the bottom, he had left an email address so people could contact him. The address was rossulbricht"
+// 0.13 anonymous amazon · 1.69 went through everything · 3.01 ever written · 4.67 one later post · 6.73 finding a programmer · 7.87 Bitcoin startup · 9.45 at the bottom · 10.43 email · 12.21 contact him · 13.23 the address was
+import { THREE, createStage, seg, E, lerp, clamp, hash, loadFonts, sheet, typer, paperCanvas, labelStrip, rig, drift, setOpacity } from "../../lib/paper.js";
+import { deskSet, drop } from "../../lib/kit2.js";
+
+await loadFonts();
+const st = await createStage({ duration: 15, offset: 465, dof: { focus: 6, aperture: 0.0016, maxblur: 0.008 }, bloom: { strength: 0.1, radius: 0.4, threshold: 0.95 }, grain: 0.06, envIntensity: 0.1, exposure: 0.88 });
+const { camera } = st; const { scene, lamp, flat } = deskSet(st, { seed: 121, w: 34, h: 24, lamp: { pos: [0.3, 8.0, 4.0], target: [0.3, 0, 0.6], power: 280, angle: 0.9 } });
+
+// the first post (callback to chunk 31/11)
+const first = typer(3.0, [{ text: "altoid  ·  JANUARY 2011", t0: -9, font: "500 40px MONO", color: "#9c2a22" }, { text: "\"an anonymous amazon.com\"", t0: -9, font: "italic 400 58px PF" }], { cw: 1100, ch: 300, seed: 122 }); first.set(0);
+const firstG = flat(first.mesh, -4.2, 0.2, 0.06, 0.04);
+// his other posts, a pile that gets flipped through
+const months = ["FEB 2011", "MAR 2011", "APR 2011", "MAY 2011", "JUN 2011", "JUL 2011", "AUG 2011", "SEP 2011"];
+function postCanvas(i) { const w = 1100, h = 1400; const c = paperCanvas(w, h, { base: "#ece6d8", seed: 130 + i, fibers: 300, blotch: 0.04 }); const g = c.getContext("2d");
+  g.fillStyle = "#9c2a22"; g.font = "500 40px MONO"; g.fillText("altoid  ·  " + months[i], 70, 100); g.fillStyle = "rgba(40,30,25,0.3)"; g.fillRect(70, 130, w - 140, 3);
+  g.fillStyle = "rgba(60,50,44,0.28)"; for (let r = 0; r < 14; r++) g.fillRect(70, 200 + r * 70, (w - 140) * (0.55 + hash(i * 17 + r) * 0.45), 26); return c; }
+const pile = months.map((m, i) => { const s = sheet(postCanvas(i), 2.8, { depth: 0.008 }); s.rotation.x = -Math.PI / 2; const g = new THREE.Group(); g.add(s); g.position.set(0.4 + (hash(i) - 0.5) * 0.1, 0.05 + (8 - i) * 0.01, 0.6); g.rotation.y = (hash(i * 3) - 0.5) * 0.08; scene.add(g); return g; });
+// the October 2011 post at the bottom of the pile (wording summarised; the address is as he posted it)
+const post = typer(3.2, [
+  { text: "altoid  ·  OCTOBER 11, 2011", t0: -9, font: "500 40px MONO", color: "#9c2a22" },
+  { text: "looking for a lead developer", t0: 6.6, cps: 30, font: "400 54px TW" },
+  { text: "for a venture-backed", t0: 7.6, cps: 30, font: "400 54px TW" },
+  { text: "bitcoin startup", t0: 8.3, cps: 30, font: "400 54px TW" },
+  { text: "", t0: 0, font: "400 20px TW" },
+  { text: "contact:", t0: 10.3, cps: 26, font: "500 44px MONO", color: "#5a4a40" },
+  { text: "rossulbricht at gmail dot com", t0: 11.0, cps: 24, font: "500 54px MONO", mark: true },
+], { cw: 1100, ch: 860, seed: 140, lineH: 1.45 });
+const postG = flat(post.mesh, 0.4, 0.6, 0.0, 0.042);
+const tag = flat(sheet(labelStrip("ONE LATER POST", { font: "500 42px MONO", color: "#9c2a22" }), 2.0), 2.9, -1.0, -0.06, 0.035);
+
+const cam = rig(camera, [
+  { t: 0.0, p: [-4.2, 3.6, 3.4], l: [-4.2, 0, 0.2], fov: 38 },
+  { t: 1.6, p: [-2.6, 4.6, 4.6], l: [-1.4, 0, 0.4], fov: 42 },
+  { t: 4.6, p: [0.4, 5.4, 4.6], l: [0.4, 0, 0.4], fov: 42 },
+  { t: 7.0, p: [0.4, 4.4, 3.8], l: [0.4, 0, 0.2], fov: 40 },
+  { t: 9.6, p: [0.4, 3.6, 3.6], l: [0.4, 0, 0.7], fov: 38 },
+  { t: 12.4, p: [0.5, 2.8, 3.6], l: [0.4, 0, 1.3], fov: 34 },
+  { t: 15.0, p: [0.5, 2.4, 3.4], l: [0.4, 0, 1.4], fov: 32 },
+], st);
+function update3d(t) {
+  cam(t); drift(camera, t, 0.008); post.set(t);
+  drop(firstG, t, 0.0, { h: 0.3 });
+  // flip the pile: each page slides away left in turn
+  pile.forEach((g, i) => { const t0 = 1.7 + i * 0.36; const k = E.cubicInOut(seg(t, t0, t0 + 0.55)); g.position.x = lerp(0.4, -6.5, k) ; g.position.y = 0.05 + (8 - i) * 0.01 + Math.sin(k * Math.PI) * 0.35; g.rotation.z = -k * 0.35; setOpacity(g, 1 - seg(t, t0 + 0.35, t0 + 0.55)); });
+  drop(tag, t, 4.6, { h: 0.3 });
+  lamp.setPower(1 + 0.15 * E.smooth(seg(t, 9, 11)));
+}
+st.start(update3d);
+</script></body></html>

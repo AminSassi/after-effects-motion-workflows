@@ -1,0 +1,62 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>C23 The order</title>
+<link rel="stylesheet" href="../../lib/mg.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"}}</script>
+</head><body><div id="ov"></div>
+<script type="module">
+// CHUNK 23 · 05:30–05:45 · "...employee had flipped and robbed him. And, according to the chat logs prosecutors would later present, he turned to the one person he believed
+// could handle it. His trusted smuggler, Nob. He asked Nob to have Green tortured and then killed."
+// 0.31 flipped · 1.51 robbed him · 2.51 according to · 3.59 chat logs · 4.95 later present · 6.41 one person · 8.91 trusted smuggler, Nob · 11.33 asked Nob · 12.43 tortured · 13.95 then killed
+import { THREE, createStage, seg, E, lerp, clamp, loadFonts, P, photoCanvas, sheet, typer, yarn, pushPin, paperCanvas, enableShadows, tungsten, desk, labelStrip, rig, drift, settle, setOpacity } from "../../lib/paper.js";
+
+await loadFonts();
+const st = await createStage({ duration: 15, offset: 330, dof: { focus: 6, aperture: 0.0016, maxblur: 0.008 }, bloom: { strength: 0.1, radius: 0.4, threshold: 0.97 }, grain: 0.06, envIntensity: 0.08, exposure: 0.88 });
+const { scene, camera } = st; enableShadows(st); scene.background = new THREE.Color(0x0a0807);
+desk(scene, { base: "#4f3c2b", seed: 53, w: 24, h: 16 });
+const lamp = tungsten(scene, { pos: [0.4, 7.5, 4.0], target: [0, 0, 0.2], power: 240, angle: 0.8, penumbra: 0.9, fill: 0.12 });
+const flat = (m, x, z, ry = 0, y = 0.03) => { const g = new THREE.Group(); m.rotation.x = -Math.PI / 2; g.add(m); g.position.set(x, y, z); g.rotation.y = ry; scene.add(g); return g; };
+
+// Green (left) and DPR (right); a thread pulls tight between them at "robbed him"
+const green = flat(sheet(await photoCanvas(P("01_characters/Curtis_Green_Admin/Curtis_Green_with_Lyn_Ulbricht_FreeRoss_01.jpg"), { crop: [0.2, 0.12, 0.23, 0.52], mode: "bw", px: 800, frame: "print", seed: 22, contrast: 1.1 }), 1.8), -3.4, -1.4, 0.08);
+const gTag = flat(sheet(labelStrip("CURTIS GREEN  ·  \"Flush\"", { font: "400 46px TW" }), 2.0), -3.3, -0.1, 0.06);
+const dpr = flat(sheet(labelStrip("THE DREAD PIRATE ROBERTS", { font: "900 70px PF", padX: 44 }), 2.8), 3.0, -1.6, -0.05);
+const pG = pushPin(0xb3121c, 1.3); pG.rotation.x = -Math.PI / 2; pG.position.set(-2.6, 0.04, -2.15); scene.add(pG);
+const pD = pushPin(0xb3121c, 1.3); pD.rotation.x = -Math.PI / 2; pD.position.set(1.55, 0.04, -1.6); scene.add(pD);
+const slack = yarn([new THREE.Vector3(1.55, 0.08, -1.6), new THREE.Vector3(-0.5, 0.06, -1.1), new THREE.Vector3(-2.6, 0.08, -2.15)], { r: 0.016 }); scene.add(slack);
+const taut = yarn([new THREE.Vector3(1.55, 0.1, -1.6), new THREE.Vector3(-0.5, 0.1, -1.88), new THREE.Vector3(-2.6, 0.1, -2.15)], { r: 0.016 }); scene.add(taut);
+// the chat log printout (handles real; message text redacted, never invented)
+function chatLog() { const w = 1500, h = 1000; const c = paperCanvas(w, h, { base: "#ece6d8", seed: 57, fibers: 400, blotch: 0.05 }); const g = c.getContext("2d");
+  g.fillStyle = "#9c2a22"; g.font = "500 34px MONO"; g.fillText("CHAT LOG  ·  JANUARY 2013  ·  AS PRESENTED AT TRIAL", 70, 90);
+  g.fillStyle = "rgba(40,30,25,0.35)"; g.fillRect(70, 115, w - 140, 3);
+  const rows = [["Dread Pirate Roberts", 0.78], ["Nob", 0.55], ["Dread Pirate Roberts", 0.9], ["Dread Pirate Roberts", 0.62], ["Nob", 0.4], ["Dread Pirate Roberts", 0.7]];
+  rows.forEach(([who, len], i) => { const y = 190 + i * 125; g.font = "500 36px MONO"; g.fillStyle = who === "Nob" ? "#3a4c5a" : "#1b1714"; g.fillText(who + ":", 70, y);
+    g.fillStyle = "rgba(20,16,14,0.88)"; g.fillRect(70, y + 22, (w - 140) * len, 40); });
+  return c; }
+const log = flat(sheet(chatLog(), 4.2), 0, 1.6, 0.0, 0.035);
+// Nob card slides in beside the log
+const nob = typer(2.6, [{ text: "\"NOB\"", t0: -9, font: "900 80px PF" }, { text: "his trusted smuggler", t0: 8.9, cps: 30, font: "italic 400 52px PF" }], { cw: 1000, ch: 330, seed: 61 });
+const nobG = flat(nob.mesh, 3.7, 1.9, -0.06, 0.045);
+// the request, typed as a note pinned on the log (summarised from the narration, not a quote)
+const note = typer(3.2, [{ text: "THE REQUEST", t0: 11.2, cps: 22, font: "500 42px MONO", color: "#9c2a22" }, { text: "have Green tortured", t0: 12.3, cps: 26, font: "400 64px TW" }, { text: "and then killed.", t0: 13.6, cps: 26, font: "400 64px TW", mark: true }], { cw: 1100, ch: 440, seed: 66 });
+const noteG = flat(note.mesh, 0.5, 2.4, -0.04, 0.06);
+
+const cam = rig(camera, [
+  { t: 0.0, p: [-0.2, 4.0, 3.4], l: [-0.2, 0, -1.6], fov: 46 },
+  { t: 2.2, p: [0.2, 4.2, 3.8], l: [0, 0, -1.3], fov: 46 },
+  { t: 4.6, p: [0.0, 4.2, 5.2], l: [0, 0, 1.4], fov: 36 },
+  { t: 8.6, p: [3.0, 3.6, 5.4], l: [3.2, 0, 1.9], fov: 36 },
+  { t: 10.8, p: [3.2, 3.4, 5.2], l: [3.3, 0, 1.9], fov: 35 },
+  { t: 12.2, p: [0.6, 3.4, 5.0], l: [0.5, 0, 2.2], fov: 34 },
+  { t: 15.0, p: [0.5, 2.6, 4.4], l: [0.5, 0, 2.4], fov: 32 },
+], st);
+function drop(g, t, t0, { dur = 0.6, h = 0.6 } = {}) { const s = settle(t, t0, dur); setOpacity(g, clamp(s.k * 4)); g.position.y = (g.userData.y0 ??= g.position.y) + s.lift * h; g.visible = s.k > 0; }
+function update3d(t) {
+  cam(t); drift(camera, t, 0.008); nob.set(t); note.set(t);
+  drop(green, t, 0.0, { h: 0.3 }); drop(gTag, t, 0.1, { h: 0.3 }); drop(dpr, t, 0.2, { h: 0.3 }); drop(pG, t, 0.3, { h: 0.3 }); drop(pD, t, 0.3, { h: 0.3 });
+  const tk = E.expoOut(seg(t, 1.45, 1.75)); slack.draw(1); slack.visible = tk < 0.5; taut.draw(1); taut.visible = tk >= 0.5;
+  drop(log, t, 3.5, { h: 0.8 });
+  lamp.setPower(lerp(1, 0.7, E.smooth(seg(t, 2.5, 4.0))) + 0.2 * E.smooth(seg(t, 11, 12)));
+  drop(nobG, t, 8.8, { h: 0.6 }); drop(noteG, t, 11.1, { h: 0.6 });
+}
+st.start(update3d);
+</script></body></html>

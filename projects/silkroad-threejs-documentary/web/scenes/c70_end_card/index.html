@@ -1,0 +1,42 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>C70 End card</title>
+<link rel="stylesheet" href="../../lib/mg.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"}}</script>
+</head><body><div id="ov"></div>
+<script type="module">
+// CHUNK 70 · 17:15–17:18.17 (3.17 s) · "...story. Every story has a truth."  — Verion closing plate, fades to black at the end.
+// 0.77 story. · 1.55 Every story has a · 2.79 truth.
+import { THREE, createStage, seg, E, lerp, clamp, loadFonts, rig, drift, tungsten, paperCanvas, canvasTex } from "../../lib/paper.js";
+import { M } from "../../lib/kit3.js";
+
+await loadFonts();
+const st = await createStage({ duration: 3.17, offset: 1035, dof: { focus: 4.2, aperture: 0.001, maxblur: 0.006 }, bloom: { strength: 0.25, radius: 0.5, threshold: 0.86 }, grain: 0.07, envIntensity: 0.1, exposure: 0.9 });
+const { camera, scene } = st; scene.background = new THREE.Color(0x060505);
+const lamp = tungsten(scene, { pos: [0, 4.5, 3.5], target: [0, 0, 0], power: 160, angle: 0.6, penumbra: 0.9, fill: 0.2 });
+// dark textured slate with the two lines
+const c = paperCanvas(2000, 1000, { base: "#1a1816", seed: 701, fibers: 600, blotch: 0.08 }); const g = c.getContext("2d");
+const tex = canvasTex(c); const base = g.getImageData(0, 0, 2000, 1000);
+const slate = new THREE.Mesh(new THREE.BoxGeometry(4.4, 2.2, 0.08), [M.dark(), M.dark(), M.dark(), M.dark(), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 }), M.dark()]); slate.receiveShadow = true; scene.add(slate);
+let last = ""; function paint(a, b, glowK) { const key = a + "|" + b + "|" + Math.round(glowK * 20); if (key === last) return; last = key; g.putImageData(base, 0, 0); g.textAlign = "center";
+  g.font = "500 92px MONO"; g.fillStyle = "#cfc6b4"; g.fillText(a, 1000, 400);
+  g.font = "italic 400 150px PF"; g.fillStyle = "#efe6d0"; g.fillText(b, 1000, 650);
+  if (glowK > 0) { const w = g.measureText("Every story has a ").width, tw = g.measureText("truth.").width; const x0 = 1000 - (w + tw) / 2 + w; g.fillStyle = `rgba(232,180,80,${glowK})`; g.fillText("truth.", x0 + tw / 2, 650); }
+  tex.needsUpdate = true; }
+// brass magnifier sweeps across, coming to rest over "truth."
+const mag = new THREE.Group(); { const ring = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.045, 12, 48), M.brass()); mag.add(ring);
+  const lens = new THREE.Mesh(new THREE.CircleGeometry(0.4, 40), new THREE.MeshStandardMaterial({ color: 0xffe2b0, transparent: true, opacity: 0.08, roughness: 0.05 })); mag.add(lens);
+  const h = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.8, 14), M.wood()); h.position.set(0.45, -0.62, 0); h.rotation.z = 0.62; mag.add(h); mag.traverse((o) => o.isMesh && (o.castShadow = true)); }
+scene.add(mag);
+const cam = rig(camera, [{ t: 0, p: [0, 0.1, 4.6], l: [0, 0, 0], fov: 40 }, { t: 3.17, p: [0.2, 0.05, 4.1], l: [0.15, -0.05, 0], fov: 40 }], st);
+const fade = document.createElement("div"); fade.style.cssText = "position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:9"; document.body.appendChild(fade);
+const full = "Every story has a truth.";
+function update3d(t) {
+  cam(t); drift(camera, t, 0.004);
+  const n = Math.floor(clamp((t - 1.45) / 1.1) * full.length);
+  paint("EVERY CRIME HAS A STORY.", full.slice(0, n), E.smooth(seg(t, 2.75, 3.0)));
+  const k = E.sineInOut(seg(t, 1.3, 3.0)); mag.position.set(lerp(-3.0, 3.6, k), -0.35 + Math.sin(k * Math.PI) * 0.12, 0.5); mag.rotation.set(0, 0, Math.sin(t * 2) * 0.05); mag.visible = t > 1.2;
+  lamp.setPower(E.smooth(seg(t, 0.0, 0.5)));
+  fade.style.opacity = String(E.smooth(seg(t, 2.95, 3.17)));
+}
+st.start(update3d);
+</script></body></html>

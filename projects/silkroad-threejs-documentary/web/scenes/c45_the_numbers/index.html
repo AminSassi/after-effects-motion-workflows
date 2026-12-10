@@ -1,0 +1,49 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>C45 The numbers</title>
+<link rel="stylesheet" href="../../lib/mg.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"}}</script>
+</head><body><div id="ov"></div>
+<script type="module">
+// CHUNK 45 · 11:00–11:15 · "...collapsed Mount Gox Bitcoin exchange. Prosecutors answered with the evidence from the laptop and with numbers.
+// According to the FBI's analysis, the Silk Road had handled about one and a half million transactions worth more than $213 million."
+// 0.55 collapsed Mt Gox · 1.89 exchange · 3.13 prosecutors answered · 4.31 laptop · 5.31 numbers · 7.37 FBI analysis · 9.81 about 1.5 million · 11.79 transactions worth · 13.41 $213 million
+import { THREE, createStage, seg, E, lerp, clamp, loadFonts, sheet, labelStrip, typer, rig, drift, setOpacity } from "../../lib/paper.js";
+import { deskSet, drop, laptop, counterStandee, fmt } from "../../lib/kit2.js";
+
+await loadFonts();
+const st = await createStage({ duration: 15, offset: 660, dof: { focus: 6, aperture: 0.0016, maxblur: 0.008 }, bloom: { strength: 0.12, radius: 0.4, threshold: 0.95 }, grain: 0.06, envIntensity: 0.1, exposure: 0.88 });
+const { camera } = st; const { scene, lamp, flat, place } = deskSet(st, { seed: 261, w: 40, h: 24, lamp: { pos: [-4.4, 7.5, 3.0], target: [-4.4, 0, 0.4], power: 220, angle: 0.8 } });
+const lamp2 = (await import("../../lib/paper.js")).tungsten(scene, { pos: [2.6, 8.0, 4.0], target: [2.6, 0, 0.0], power: 260, angle: 0.95, penumbra: 0.9, fill: 0.0 });
+
+// the defense's last card: Mt. Gox, collapsed
+const gox = typer(3.0, [{ text: "MT. GOX", t0: -9, font: "900 96px PF" }, { text: "bitcoin exchange", t0: -9, font: "italic 400 60px PF" }, { text: "COLLAPSED", t0: 0.5, cps: 18, font: "500 60px MONO", color: "#9c2a22" }], { cw: 1100, ch: 460, seed: 262 });
+const goxG = flat(gox.mesh, -4.4, 0.0, 0.06, 0.04);
+const pros = flat(sheet(labelStrip("THE PROSECUTION ANSWERED", { font: "500 46px MONO" }), 3.0), -1.0, 2.6, -0.03, 0.035);
+// the laptop as evidence
+const lap = laptop({ w: 2.4, d: 1.6 }); const lapG = place(lap.group, -1.2, 0.2, 0.25); lap.open(0.86);
+lap.draw((g, w, h) => { g.fillStyle = "#07090a"; g.fillRect(0, 0, w, h); g.font = "500 64px MONO"; g.fillStyle = "#f0c46a"; g.fillText("EVIDENCE", 80, 200); g.font = "500 48px MONO"; g.fillStyle = "#8fa3ad"; g.fillText("seized Oct 1, 2013", 80, 300); });
+const tag = flat(sheet(labelStrip("EXHIBIT  ·  THE LAPTOP", { font: "500 44px MONO", color: "#9c2a22" }), 2.4), -1.2, 1.6, 0.1, 0.035);
+// numbers: two upright counters
+const fbi = flat(sheet(labelStrip("ACCORDING TO THE FBI'S ANALYSIS", { font: "500 46px MONO" }), 3.4), 3.75, 1.5, 0.0, 0.035);
+const tx = counterStandee(3.6, { sub: "TRANSACTIONS  ·  ABOUT", seed: 263, font: "900 200px PF" }); const txG = place(tx.group, 1.7, -0.6, 0.06);
+const usd = counterStandee(3.6, { sub: "TOTAL VALUE  ·  MORE THAN", seed: 264, font: "900 200px PF" }); const usdG = place(usd.group, 5.8, -0.6, -0.06);
+
+const cam = rig(camera, [
+  { t: 0.0, p: [-4.4, 4.0, 3.6], l: [-4.4, 0, 0.0], fov: 38 },
+  { t: 2.6, p: [-3.6, 3.8, 4.0], l: [-3.8, 0, 0.2], fov: 40 },
+  { t: 4.6, p: [-1.2, 2.6, 3.8], l: [-1.2, 0.4, 0.0], fov: 40 },
+  { t: 7.2, p: [1.6, 2.8, 6.6], l: [2.4, 0.6, 0.6], fov: 44 },
+  { t: 10.8, p: [1.8, 1.8, 4.8], l: [1.8, 1.0, -0.6], fov: 40 },
+  { t: 13.0, p: [5.6, 1.8, 4.8], l: [5.8, 1.0, -0.6], fov: 40 },
+  { t: 15.0, p: [3.75, 2.6, 7.6], l: [3.75, 0.8, -0.4], fov: 44 },
+], st);
+function update3d(t) {
+  cam(t); drift(camera, t, 0.008); gox.set(t);
+  drop(goxG, t, 0.0, { h: 0.3 }); drop(pros, t, 3.1, { h: 0.3 }); drop(lapG, t, 4.1, { h: 0.4 }); drop(tag, t, 4.4, { h: 0.3 });
+  drop(fbi, t, 7.3, { h: 0.3 }); drop(txG, t, 9.4, { h: 0.4 }); drop(usdG, t, 12.9, { h: 0.4 });
+  const a = E.expoOut(seg(t, 9.8, 11.6)); tx.set(a < 0.999 ? fmt(1500000 * a) : "1,500,000");
+  const b = E.expoOut(seg(t, 13.3, 14.6)); usd.set("$" + (b < 0.999 ? fmt(213 * b) : "213") + "M");
+  lamp.setPower(1 - 0.6 * E.smooth(seg(t, 4, 5))); lamp2.setPower(0.1 + 0.9 * E.smooth(seg(t, 3.6, 4.6)));
+}
+st.start(update3d);
+</script></body></html>

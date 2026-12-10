@@ -1,0 +1,82 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>C09 Tor and Bitcoin</title>
+<link rel="stylesheet" href="../../lib/mg.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"}}</script>
+</head><body><div id="ov"></div>
+<script type="module">
+// CHUNK 09 · 02:00–02:15 · "...The Tor network could hide a website's location and the identity of its visitors. And a strange new digital currency called Bitcoin
+// could move money without a bank in the middle. Ross just needed something to sell on day one. So he rented a rundown cabin outside Austin"
+// 0.91 hide location · 2.19 identity of visitors · 4.33 strange new · 5.35 Bitcoin · 6.97 move money · 8.37 without a bank · 9.81 something to sell · 11.77 day one · 12.53 rented · 13.75 rundown cabin outside Austin
+import { THREE, createStage, seg, E, lerp, clamp, loadFonts, P, photoCanvas, sheet, standee, coin, enableShadows, tungsten, desk, labelStrip, typer, rig, drift, settle, setOpacity } from "../../lib/paper.js";
+import { darkFloor, makeNet, glow, pool, shell } from "../../lib/net.js";
+
+await loadFonts();
+const st = await createStage({ duration: 15, offset: 120, dof: { focus: 7, aperture: 0.0007, maxblur: 0.005 }, bloom: { strength: 0.45, radius: 0.5, threshold: 0.8 }, grain: 0.06, envIntensity: 0.08, exposure: 0.95 });
+const { scene, camera } = st; enableShadows(st); scene.background = new THREE.Color(0x040405);
+darkFloor(scene);
+const net = makeNet(scene, { n: 70, R: 7.5, r0: 2.4, seed: 4, t0: -5, spread: 0.1, links: 90, center: [0, -1] });
+const C = new THREE.Vector3(0, 0.15, -1);
+// hidden site at centre inside three onion shells
+const site = new THREE.Mesh(new THREE.SphereGeometry(0.12, 32, 16), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 1.9, 1.5), toneMapped: false })); site.position.copy(C); scene.add(site);
+const shells = [1.4, 1.0, 0.65].map((r) => { const s = shell(r, 0x8b5cc8, 0.14); s.position.copy(C); scene.add(s); return s; });
+// a visitor far left, three relays, packet hopping visitor→r1→r2→r3→site, picking up a layer at each hop
+const visitor = new THREE.Vector3(-6.2, 0.15, 1.6), relays = [new THREE.Vector3(-4.2, 0.15, -2.6), new THREE.Vector3(-1.6, 0.15, 2.2), new THREE.Vector3(1.9, 0.15, -2.9)];
+const relayMeshes = relays.map((p) => { const m = new THREE.Mesh(new THREE.OctahedronGeometry(0.16), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.3, 0.8, 2.0), toneMapped: false })); m.position.copy(p); scene.add(m); const pl = pool(new THREE.Color(0.5, 0.3, 0.8), 1.4); pl.position.set(p.x, 0.006, p.z); scene.add(pl); return m; });
+const vis = new THREE.Mesh(new THREE.SphereGeometry(0.1, 24, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 2.0, 2.4), toneMapped: false })); vis.position.copy(visitor); scene.add(vis);
+const hopPts = [visitor, ...relays, C]; const hopLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(hopPts), new THREE.LineDashedMaterial({ color: 0xb48ce8, dashSize: 0.12, gapSize: 0.1, transparent: true, toneMapped: false })); hopLine.computeLineDistances(); scene.add(hopLine);
+const packet = new THREE.Group(); const pcore = new THREE.Mesh(new THREE.SphereGeometry(0.07, 20, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 2.2, 1.6), toneMapped: false })); packet.add(pcore);
+const players = [0.16, 0.22, 0.28].map((r) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 12), new THREE.MeshBasicMaterial({ color: 0x9a6ad8, transparent: true, opacity: 0.25, depthWrite: false, toneMapped: false })); packet.add(m); return m; });
+scene.add(packet);
+// Bitcoin: a real coin that rolls from buyer to seller, around a bank that sits dark in the middle
+const bankP = new THREE.Vector3(4.6, 0, 2.4);
+const bank = standee(await photoCanvas(P("02_locations/SDNY_Manhattan_Courthouse_and_Prisons/SDNY_Courthouse_06_Thurgood_Marshall_U_S_Courthouse_Home_of_the_U_S_Court_of_Appeals_for.jpg"), { mode: "bw", px: 800, frame: "print", seed: 3, contrast: 1.3 }), 1.8);
+const bankLbl = sheet(labelStrip("BANK", { font: "900 80px PF" }), 0.8); bankLbl.position.set(0, 0.25, 0.04); bank.add(bankLbl);
+bank.position.copy(bankP); bank.rotation.y = -0.4; scene.add(bank);
+const bankLight = new THREE.SpotLight(0xbfd0e8, 90, 0, 0.5, 0.8, 2); bankLight.position.set(bankP.x + 1, 4, bankP.z + 3); bankLight.target.position.copy(bankP); scene.add(bankLight, bankLight.target);
+const buyer = new THREE.Vector3(2.4, 0, 3.4), seller = new THREE.Vector3(7.2, 0, 2.8);
+const coinPath = new THREE.CatmullRomCurve3([buyer, new THREE.Vector3(3.6, 0, 4.1), new THREE.Vector3(4.9, 0, 4.2), new THREE.Vector3(6.3, 0, 3.7), seller]);
+const btc = coin(0.45); scene.add(btc);
+const bLbl = sheet(labelStrip("BITCOIN · 2011", { font: "400 50px TW" }), 1.3); bLbl.rotation.x = -Math.PI / 2; bLbl.position.set(buyer.x + 0.4, 0.01, buyer.z + 0.7); scene.add(bLbl);
+// back to warm paper: the mushrooms print and the cabin note, under the tungsten lamp
+const warm = new THREE.Group(); scene.add(warm); const W0 = new THREE.Vector3(-1.0, 0, 7.6);
+const dk = desk(scene, { base: "#5b4632", seed: 12, w: 8, h: 5 }); dk.position.set(W0.x, 0.001, W0.z);
+const shroom = sheet(await photoCanvas(P("03_documents_and_exhibits/Bitcoin_Tor_and_Economics_Ludwig_von_Mises/Psilocybin_Mushrooms_02_Dried_Cubensis_jpg.jpg"), { mode: "sepia", px: 900, frame: "print", seed: 4, contrast: 1.15 }), 2.4); shroom.rotation.x = -Math.PI / 2;
+const shroomG = new THREE.Group(); shroomG.add(shroom); shroomG.position.set(W0.x - 1.2, 0.015, W0.z - 0.2); shroomG.rotation.y = 0.08; scene.add(shroomG);
+const note = typer(2.8, [{ text: "DAY ONE STOCK:", t0: 10.0, font: "500 44px MONO", color: "#9c2a22" }, { text: "psychedelic mushrooms", t0: 10.4, cps: 30 }, { text: "grown in a rented cabin", t0: 12.6, cps: 30 }, { text: "outside Austin, Texas", t0: 13.5, cps: 30, mark: true }], { cw: 1100, ch: 620, seed: 61 });
+const noteG = new THREE.Group(); note.mesh.rotation.x = -Math.PI / 2; noteG.add(note.mesh); noteG.position.set(W0.x + 1.5, 0.015, W0.z + 0.2); noteG.rotation.y = -0.06; scene.add(noteG);
+const lamp = tungsten(scene, { pos: [W0.x + 0.6, 6.2, W0.z + 2.4], target: [W0.x, 0, W0.z], power: 120, angle: 0.62, penumbra: 0.9, fill: 0.1 });
+
+const cam = rig(camera, [
+  { t: 0.0, p: [1.6, 1.4, 1.8], l: [0, 0.2, -1], fov: 32 },
+  { t: 2.4, p: [-3.4, 4.6, 5.0], l: [-2.0, 0, -0.6], fov: 38 },
+  { t: 4.6, p: [3.0, 2.6, 8.4], l: [3.6, 0.6, 3.2], fov: 36 },
+  { t: 7.6, p: [5.2, 2.0, 8.6], l: [4.8, 0.6, 3.0], fov: 38 },
+  { t: 9.8, p: [2.0, 3.6, 9.6], l: [1.0, 0.3, 5.0], fov: 36 },
+  { t: 12.2, p: [W0.x - 0.6, 3.6, W0.z + 3.0], l: [W0.x - 0.6, 0, W0.z], fov: 34 },
+  { t: 15.0, p: [W0.x + 1.6, 2.4, W0.z + 2.4], l: [W0.x + 1.4, 0, W0.z + 0.3], fov: 31 },
+], st);
+const tmp = new THREE.Vector3();
+function update3d(t) {
+  cam(t); drift(camera, t, 0.01);
+  net.update(t, { dim: 1 - 0.75 * E.smooth(seg(t, 9.6, 11.0)) });
+  // hops
+  const hk = seg(t, 0.4, 3.4) * 4; const i = Math.min(3, Math.floor(hk)), f = E.cubicInOut(hk - i);
+  packet.position.lerpVectors(hopPts[i], hopPts[i + 1], f); packet.position.y = 0.2 + Math.sin(f * Math.PI) * 0.35; packet.visible = t > 0.3 && t < 3.6;
+  players.forEach((m, k) => { m.visible = hk > k + 1; });
+  hopLine.material.opacity = 0.7 * E.smooth(seg(t, 0.2, 0.8)) * (1 - E.smooth(seg(t, 4.0, 5.0)));
+  shells.forEach((s, k) => { s.rotation.y = t * (0.2 + k * 0.15); const hide = E.smooth(seg(t, 1.0 + k * 0.3, 2.2 + k * 0.3)); s.material.opacity = 0.14 + 0.18 * hide; s.wire.material.opacity = 0.07; });
+  site.material.color.setScalar(lerp(2.2, 0.35, E.smooth(seg(t, 1.4, 2.4))));
+  vis.material.color.setRGB(1.6, 2.0, 2.4).multiplyScalar(lerp(1, 0.25, E.smooth(seg(t, 2.2, 3.4))));
+  // coin
+  const ck = E.cubicInOut(seg(t, 6.9, 9.3)); coinPath.getPointAt(ck, tmp); const tg = coinPath.getTangentAt(ck);
+  btc.position.set(tmp.x, 0.45 + E.expoOut(seg(t, 5.2, 5.9)) * 0 + (1 - E.expoOut(seg(t, 5.3, 6.0))) * 2.2, tmp.z); btc.visible = t > 5.25;
+  btc.rotation.set(0, -Math.atan2(tg.z, tg.x), Math.PI / 2); btc.rotateY(0); btc.rotation.z = Math.PI / 2; btc.rotateOnAxis(new THREE.Vector3(0, 1, 0), -ck * 14);
+  bankLight.intensity = 90 * E.smooth(seg(t, 6.6, 7.4)) * (1 - 0.85 * E.smooth(seg(t, 8.3, 9.1)));
+  setOpacity(bLbl, E.smooth(seg(t, 5.4, 6.0)));
+  const wk = E.smooth(seg(t, 9.6, 10.6)); lamp.setPower(wk); st.bloomPass.strength = lerp(0.45, 0.08, wk);
+  const fp = t < 9.6 ? (t < 5 ? C : tmp) : new THREE.Vector3(W0.x + 1.0, 0, W0.z); st.focus = camera.position.distanceTo(fp);
+  const s = settle(t, 9.9, 0.7); setOpacity(shroomG, clamp(s.k * 4)); shroomG.position.y = 0.015 + s.lift * 0.8;
+  const s2 = settle(t, 9.8, 0.6); setOpacity(noteG, clamp(s2.k * 4)); noteG.position.y = 0.015 + s2.lift * 0.6; note.set(t);
+}
+st.start(update3d);
+</script></body></html>

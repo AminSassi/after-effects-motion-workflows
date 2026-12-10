@@ -1,0 +1,62 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>C20 Green trap</title>
+<link rel="stylesheet" href="../../lib/mg.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"}}</script>
+</head><body><div id="ov"></div>
+<script type="module">
+// CHUNK 20 · 04:45–05:00 · "...pirate confided in. That trust would soon be put to a terrifying test. In January 2013, the Baltimore task force set a trap for one of the
+// Silk Road's own staff. A 47-year-old administrator from Utah named Curtis Clark Green had arranged to buy a"
+// 0.59 that trust · 2.71 terrifying test · 4.45 January 2013 · 6.27 Baltimore task force · 7.57 a trap · 9.13 own staff · 10.39 47-year-old · 11.49 administrator from Utah · 13.07 Curtis Clark Green · 14.69 arranged to buy
+import { THREE, createStage, seg, E, lerp, clamp, loadFonts, P, photoCanvas, sheet, typer, pushPin, yarn, enableShadows, tungsten, desk, labelStrip, usMap, CITY, rig, drift, settle, setOpacity } from "../../lib/paper.js";
+
+await loadFonts();
+const st = await createStage({ duration: 15, offset: 285, dof: { focus: 8, aperture: 0.0014, maxblur: 0.008 }, bloom: { strength: 0.1, radius: 0.4, threshold: 0.97 }, grain: 0.055, envIntensity: 0.1, exposure: 0.88 });
+const { scene, camera } = st; enableShadows(st); scene.background = new THREE.Color(0x0d0a08);
+desk(scene, { base: "#5b4632", seed: 44, w: 40, h: 26 });
+const lamp = tungsten(scene, { pos: [0, 11, 5], target: [0, 0, 0], power: 300, angle: 0.9, penumbra: 0.9, fill: 0.14 });
+const flat = (m, x, z, ry = 0, y = 0.03) => { const g = new THREE.Group(); m.rotation.x = -Math.PI / 2; g.add(m); g.position.set(x, y, z); g.rotation.y = ry; scene.add(g); return g; };
+
+// the map
+const MW = 16; const mp = await usMap({ w: 3000, h: 1900, seed: 52 }); const MH = MW * 1900 / 3000;
+const mapG = flat(sheet(mp.canvas, MW), 0, 0, 0, 0.005);
+const at = (ll) => { const a = mp.at(...ll); return new THREE.Vector3((a.x - 0.5) * MW, 0.03, (a.y - 0.5) * MH); };
+const bal = at(CITY.baltimore), sf = at(CITY.spanishFork);
+// "trust": the NOB card that DPR relied on sits by Baltimore
+const nob = typer(3.2, [{ text: "\"NOB\"", t0: -9, font: "900 80px PF" }, { text: "the smuggler DPR trusted", t0: 0.6, cps: 30, font: "italic 400 52px PF" }, { text: "in truth: DEA, Baltimore", t0: 2.6, cps: 30, font: "500 46px MONO", color: "#9c2a22" }], { cw: 1100, ch: 420, seed: 61 });
+const nobG = flat(nob.mesh, bal.x + 0.4, bal.z + 2.4, -0.03, 0.04);
+const pinB = pushPin(0xb3121c, 1.6); pinB.rotation.x = -Math.PI / 2; pinB.position.copy(bal); scene.add(pinB);
+const pinS = pushPin(0xb3121c, 1.6); pinS.rotation.x = -Math.PI / 2; pinS.position.copy(sf); scene.add(pinS);
+// the trap: a yarn line drawn from Baltimore to Spanish Fork
+const midP = bal.clone().add(sf).multiplyScalar(0.5); midP.y = 0.06; midP.z -= 0.8;
+const line = yarn([bal.clone().setY(0.1), midP, sf.clone().setY(0.1)], { r: 0.022 }); scene.add(line);
+const dateL = flat(sheet(labelStrip("JANUARY 2013  ·  A TRAP", { font: "400 54px TW" }), 2.6), midP.x, midP.z - 0.9, 0.02, 0.04);
+// Curtis Green: real photo print + typed tag beside Spanish Fork
+const green = flat(sheet(await photoCanvas(P("01_characters/Curtis_Green_Admin/Curtis_Green_with_Lyn_Ulbricht_FreeRoss_01.jpg"), { crop: [0.2, 0.12, 0.23, 0.52], mode: "bw", px: 800, frame: "print", seed: 22, contrast: 1.1 }), 2.0), sf.x - 1.8, sf.z + 1.9, 0.06, 0.05);
+const gTag = typer(3.0, [{ text: "CURTIS CLARK GREEN", t0: 13.0, cps: 26, font: "500 54px MONO" }, { text: "47 · site administrator", t0: 10.4, cps: 34, font: "italic 400 52px PF" }, { text: "Spanish Fork, Utah", t0: 11.5, cps: 30, font: "italic 400 52px PF" }], { cw: 1150, ch: 400, seed: 63 });
+const gTagG = flat(gTag.mesh, sf.x + 1.4, sf.z + 1.8, -0.02, 0.05);
+// the parcel that will arrive (lands at the very end)
+const box = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.45, 0.75), new THREE.MeshStandardMaterial({ color: 0xa47c4c, roughness: 0.85 })); box.castShadow = box.receiveShadow = true;
+const boxG = new THREE.Group(); box.position.y = 0.225; boxG.add(box); const tape = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.455, 0.14), new THREE.MeshStandardMaterial({ color: 0xc9a36a, roughness: 0.4 })); tape.position.y = 0.225; boxG.add(tape);
+boxG.position.set(sf.x + 4.0, 0.03, sf.z + 0.75); boxG.rotation.y = 0.3; scene.add(boxG);
+
+const V = (p, dx = 0, dy = 0, dz = 0) => [p.x + dx, p.y + dy, p.z + dz];
+const cam = rig(camera, [
+  { t: 0.0, p: V(bal, 0.6, 3.0, 5.0), l: V(bal, 0.3, 0, 2.2), fov: 34 },
+  { t: 3.6, p: V(bal, 0.3, 2.5, 4.4), l: V(bal, 0.3, 0, 2.3), fov: 32 },
+  { t: 6.0, p: V(bal, -1.0, 6.0, 6.0), l: V(bal, -2.0, 0, 0.6), fov: 38 },
+  { t: 9.6, p: [midP.x, 9.6, midP.z + 7.6], l: [midP.x, 0, midP.z + 0.6], fov: 40 },
+  { t: 12.0, p: V(sf, 0.2, 4.8, 6.0), l: V(sf, 0.0, 0, 1.6), fov: 36 },
+  { t: 15.0, p: V(sf, 1.1, 5.8, 6.6), l: V(sf, 1.1, 0, 1.3), fov: 40 },
+], st);
+function drop(g, t, t0, { dur = 0.6, h = 0.6 } = {}) { const s = settle(t, t0, dur); setOpacity(g, clamp(s.k * 4)); g.position.y = (g.userData.y0 ??= g.position.y) + s.lift * h; g.visible = s.k > 0; }
+function update3d(t) {
+  cam(t); drift(camera, t, 0.01); nob.set(t); gTag.set(t);
+  // a hard flicker of the lamp at "terrifying"
+  const fl = seg(t, 2.7, 3.4); lamp.setPower(1 - 0.55 * Math.max(0, Math.sin(fl * Math.PI * 5)) * (fl > 0 && fl < 1 ? 1 : 0));
+  drop(nobG, t, 0.0, { h: 0.3 }); drop(pinB, t, 4.6, { h: 0.8 }); drop(pinS, t, 7.2, { h: 0.8 });
+  line.draw(E.cubicInOut(seg(t, 6.3, 8.6))); drop(dateL, t, 7.6, { h: 0.4 });
+  drop(green, t, 10.3, { h: 0.8 }); drop(gTagG, t, 10.4, { h: 0.5 });
+  drop(boxG, t, 14.4, { h: 1.6, dur: 0.5 });
+}
+st.start(update3d);
+</script></body></html>

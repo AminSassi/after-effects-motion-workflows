@@ -1,0 +1,73 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>C65 The donation trail</title>
+<link rel="stylesheet" href="../../lib/mg.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"}}</script>
+</head><body><div id="ov"></div>
+<script type="module">
+// CHUNK 65 · 16:00–16:15 · "...Bitcoin. Days later, an anonymous donor sent 300 Bitcoins, worth around 31 million dollars, to his donation wallet. And blockchain
+// investigators at Chainalysis said they had reasonable grounds to suspect those coins originated on AlphaBay, another dark web"
+// 1.31 days later · 2.79 300 bitcoins · 5.13 31 million · 6.81 donation wallet · 8.77 investigators · 10.23 Chainalysis · 11.59 reasonable grounds · 13.03 originated · 14.63 AlphaBay
+import { THREE, createStage, seg, E, lerp, clamp, hash, loadFonts, P, photoCanvas, sheet, labelStrip, rig, drift, setOpacity, tungsten } from "../../lib/paper.js";
+import { deskSet, drop } from "../../lib/kit2.js";
+import { splitFlap, M } from "../../lib/kit3.js";
+
+await loadFonts();
+const st = await createStage({ duration: 15, offset: 960, dof: { focus: 6.5, aperture: 0.0013, maxblur: 0.007 }, bloom: { strength: 0.22, radius: 0.5, threshold: 0.87 }, grain: 0.06, envIntensity: 0.14, exposure: 0.9 });
+const { camera } = st; const { scene, lamp, flat, place } = deskSet(st, { seed: 651, w: 46, h: 28, lamp: { pos: [1.8, 7.5, 4.5], target: [1.8, 0.6, 0.4], power: 260, angle: 0.62 } });
+const lamp2 = tungsten(scene, { pos: [-4.4, 7.5, 4.0], target: [-4.4, 0.6, 0.0], power: 240, angle: 0.55, penumbra: 0.9, fill: 0 });
+
+// the donation wallet: a brass-cornered strongbox with a slot, labelled
+const wallet = new THREE.Group(); { const body = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.0, 1.2), new THREE.MeshStandardMaterial({ color: 0x2d3640, metalness: 0.5, roughness: 0.4 })); body.position.y = 0.5; wallet.add(body);
+  const slot = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.02, 0.12), new THREE.MeshBasicMaterial({ color: 0x050505 })); slot.position.y = 1.005; wallet.add(slot);
+  const l = sheet(labelStrip("FREE ROSS  ·  DONATION WALLET", { font: "600 42px MONO" }), 1.7); l.position.set(0, 0.55, 0.606); wallet.add(l); wallet.traverse((o) => o.isMesh && (o.castShadow = true)); }
+const walletG = place(wallet, 1.8, 0.4, 0);
+// 300 coins pour in from above (instanced)
+const N = 300; const coins = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.11, 0.11, 0.028, 24), new THREE.MeshStandardMaterial({ color: 0xd8a640, metalness: 0.9, roughness: 0.28, emissive: 0x3a2400, emissiveIntensity: 0.3 }), N); coins.castShadow = true; coins.frustumCulled = false; scene.add(coins); const dm = new THREE.Object3D();
+const flap = splitFlap(11, { seed: 652 }); flap.group.scale.setScalar(0.5); flap.group.position.set(4.3, 0.36, -0.4); flap.group.rotation.y = -0.25; scene.add(flap.group);
+const anon = flat(sheet(labelStrip("FROM: AN ANONYMOUS DONOR", { font: "500 44px MONO" }), 2.4), 1.8, 1.65, 0, 0.035);
+// investigators: a magnifying glass sweeps the coins
+const mag = new THREE.Group(); { const ring = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.05, 12, 48), M.brass()); mag.add(ring);
+  const lens = new THREE.Mesh(new THREE.CircleGeometry(0.4, 40), new THREE.MeshStandardMaterial({ color: 0xcfe2ea, transparent: true, opacity: 0.18, roughness: 0.05, metalness: 0.2 })); mag.add(lens);
+  const h = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.8, 14), M.wood()); h.position.set(0.45, -0.62, 0); h.rotation.z = 0.62; mag.add(h); mag.traverse((o) => o.isMesh && (o.castShadow = true)); }
+scene.add(mag);
+const chain = flat(sheet(labelStrip("BLOCKCHAIN INVESTIGATORS  ·  CHAINALYSIS", { font: "500 42px MONO" }), 3.4), 1.8, 2.45, 0, 0.035);
+// a chain of links traces the coins back to AlphaBay
+const ab = new THREE.Group(); { const crate = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.4, 1.2), new THREE.MeshStandardMaterial({ color: 0x1c1a18, roughness: 0.6 })); crate.position.y = 0.7; crate.castShadow = true; ab.add(crate);
+  const shot = sheet(await photoCanvas(P("03_documents_and_exhibits/Silk_Road_UI_and_Logos/AlphaBay_Darknet_lead.png"), { crop: [0.08, 0.12, 0.62, 0.5], mode: "bw", px: 900, frame: "print", seed: 653, contrast: 1.05 }), 1.8); shot.position.set(0, 0.75, 0.62); ab.add(shot); }
+const abG = place(ab, -4.4, -0.2, 0.25);
+const abL = flat(sheet(labelStrip("ALPHABAY  ·  ANOTHER DARK WEB MARKET", { font: "600 44px MONO", color: "#9c2a22" }), 3.0), -4.4, 1.35, 0.1, 0.035);
+const susp = flat(sheet(labelStrip("\"REASONABLE GROUNDS TO SUSPECT\"", { font: "italic 400 54px PF" }), 3.0), -1.3, 2.95, 0.05, 0.035);
+const links = []; const linkPath = new THREE.QuadraticBezierCurve3(new THREE.Vector3(0.75, 0.25, 0.4), new THREE.Vector3(-1.3, 0.25, 1.6), new THREE.Vector3(-3.3, 0.25, 0.4));
+for (let i = 0; i < 26; i++) { const l = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.022, 8, 18), M.steel()); l.scale.set(1.5, 1, 1); l.castShadow = true; scene.add(l); links.push(l); }
+
+const cam = rig(camera, [
+  { t: 0.0, p: [1.8, 3.4, 6.6], l: [1.8, 1.2, 0.0], fov: 42 },
+  { t: 3.0, p: [2.8, 2.8, 6.6], l: [2.8, 1.3, 0.0], fov: 44 },
+  { t: 6.4, p: [1.2, 2.4, 5.2], l: [1.8, 0.9, 0.8], fov: 40 },
+  { t: 8.8, p: [1.4, 3.0, 6.0], l: [1.6, 0.6, 1.0], fov: 42 },
+  { t: 11.6, p: [-1.0, 4.0, 8.6], l: [-1.2, 0.6, 0.8], fov: 46 },
+  { t: 15.0, p: [-3.0, 3.0, 7.0], l: [-3.2, 0.8, 0.6], fov: 44 },
+], st);
+const v3 = new THREE.Vector3();
+function update3d(t) {
+  cam(t); drift(camera, t, 0.006);
+  drop(walletG, t, 0.6, { h: 0.6 }); drop(anon, t, 1.4, { h: 0.3 });
+  // pour: 300 coins drop into the slot in a stream; a few bounce off and settle on the lid
+  for (let i = 0; i < N; i++) { const u = seg(t, 2.8 + (i / N) * 3.6, 3.4 + (i / N) * 3.6); const keep = hash(i + 9) < 0.12;
+    dm.position.set(1.8 + (hash(i) - 0.5) * 0.5 * (1 - u), lerp(4.2, 1.02, u * u), 0.4 + (hash(i + 4) - 0.5) * 0.25 * (1 - u)); dm.rotation.set(u * 9 + i, i, 0);
+    if (keep && u >= 1) { dm.position.set(1.8 + (hash(i + 1) - 0.5) * 1.4, 1.03 + hash(i + 2) * 0.02, 0.4 + (hash(i + 3) - 0.5) * 0.8); dm.rotation.set(0, i, 0); }
+    dm.scale.setScalar(u <= 0 || (u >= 1 && !keep) ? 0 : 1); dm.updateMatrix(); coins.setMatrixAt(i, dm.matrix); }
+  coins.instanceMatrix.needsUpdate = true;
+  flap.group.visible = t > 2.6;
+  { const k = seg(t, 2.8, 4.6); const txt = t < 5.0 ? (Math.round(300 * E.cubicOut(k)) + " BTC") : "≈ $" + Math.round(31 * E.expoOut(seg(t, 5.0, 6.2))) + "M"; flap.set(txt.replace("≈", "~"), t); }
+  // magnifier sweeps over the wallet lid
+  { const k = E.cubicOut(seg(t, 8.6, 9.3)); mag.visible = k > 0; const a = (t - 9.0) * 1.2; mag.position.set(1.8 + Math.cos(a) * 0.5, 1.6 + (1 - k) * 1.5, 0.45 + Math.sin(a) * 0.3); mag.rotation.set(-1.15, 0, 0.3); mag.scale.setScalar(Math.max(0.001, k)); }
+  drop(chain, t, 10.1, { h: 0.3 });
+  // links lay down one by one toward AlphaBay
+  links.forEach((l, i) => { const u = i / (links.length - 1); const k = E.expoOut(seg(t, 11.5 + u * 2.6, 11.8 + u * 2.6)); l.visible = k > 0; linkPath.getPoint(u, l.position); linkPath.getTangent(u, v3);
+    l.rotation.set(i % 2 ? Math.PI / 2 : 0, -Math.atan2(v3.z, v3.x), 0); l.position.y = 0.12 + (1 - k) * 0.6; l.scale.setScalar(Math.max(0.001, k)); l.scale.x *= 1.5; });
+  drop(susp, t, 11.6, { h: 0.3 });
+  drop(abG, t, 13.6, { h: 0.7 }); drop(abL, t, 14.5, { h: 0.25 }); lamp2.setPower(E.smooth(seg(t, 13.2, 14.0)) );
+}
+st.start(update3d);
+</script></body></html>

@@ -1,0 +1,61 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>C31 Searching by date</title>
+<link rel="stylesheet" href="../../lib/mg.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"}}</script>
+</head><body><div id="ov"></div>
+<script type="module">
+// CHUNK 31 · 07:30–07:45 · "He used Google. Alford searched for the earliest mentions of the Silk Road on the internet, filtering by date,
+// looking for whoever had talked about it first. In late May 2013, he found it. The post from Altoid."
+// 0.89 used Google · 2.43 Alford searched · 3.49 earliest mentions · 5.31 filtering by date · 7.15 whoever had · 8.23 talked first · 9.73 late May 2013 · 11.59 he found it · 12.65 the post from Altoid
+import { THREE, createStage, seg, E, lerp, clamp, hash, loadFonts, P, photoCanvas, sheet, typer, paperCanvas, labelStrip, rig, drift, setOpacity } from "../../lib/paper.js";
+import { deskSet, drop } from "../../lib/kit2.js";
+
+await loadFonts();
+const st = await createStage({ duration: 15, offset: 450, dof: { focus: 6, aperture: 0.0016, maxblur: 0.008 }, bloom: { strength: 0.1, radius: 0.4, threshold: 0.95 }, grain: 0.06, envIntensity: 0.1, exposure: 0.88 });
+const { camera } = st; const { scene, lamp, flat, place } = deskSet(st, { seed: 111, w: 34, h: 24, lamp: { pos: [-1.0, 8.0, 4.0], target: [-1.0, 0, 0.0], power: 300, angle: 0.95 } });
+
+// Alford's print + tag
+const gary = flat(sheet(await photoCanvas(P("01_characters/Gary_Alford_IRS/Gary_Alford_BBC_Storyville_interview_04.jpg"), { crop: [0.5, 0.04, 0.34, 0.76], mode: "bw", px: 800, frame: "print", seed: 112, contrast: 1.15 }), 1.7), -4.6, -0.35, 0.08);
+const tag = flat(sheet(labelStrip("GARY ALFORD  ·  IRS SPECIAL AGENT", { font: "400 46px TW" }), 3.0), -4.4, 1.25, 0.04, 0.035);
+// the search slip
+const q = typer(3.2, [{ text: "SEARCH", t0: 0.8, cps: 24, font: "500 42px MONO", color: "#9c2a22" }, { text: "\"silk road\"", t0: 2.4, cps: 16, font: "400 66px TW" }, { text: "sort: oldest first", t0: 5.3, cps: 24, font: "500 44px MONO", color: "#5a4a40" }], { cw: 1100, ch: 420, seed: 113 });
+const qG = flat(q.mesh, -4.4, 2.9, 0.02, 0.04);
+// a card-catalog drawer, filed by date (newest at the front, oldest at the back)
+const wood = new THREE.MeshStandardMaterial({ color: 0x5a3a22, roughness: 0.55 }); const D = { w: 2.4, h: 1.1, L: 7.0, x: 1.4, z0: -3.2 };
+const drawer = new THREE.Group(); scene.add(drawer);
+[[0, D.h / 2, -D.L / 2, D.w + 0.12, D.h, 0.06], [0, D.h / 2, D.L / 2, D.w + 0.12, D.h, 0.06], [-D.w / 2, D.h / 2, 0, 0.06, D.h, D.L], [D.w / 2, D.h / 2, 0, 0.06, D.h, D.L], [0, 0.03, 0, D.w, 0.06, D.L]].forEach(([x, y, z, w, h, d]) => {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wood); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; drawer.add(m); });
+drawer.position.set(D.x, 0, D.z0 + D.L / 2);
+const cardMat = new THREE.MeshStandardMaterial({ color: 0xe9e1cf, roughness: 0.9 });
+const N = 70; const cardGeo = new THREE.BoxGeometry(D.w - 0.16, 1.45, 0.012); const cards = new THREE.InstancedMesh(cardGeo, cardMat, N); cards.castShadow = cards.receiveShadow = true; scene.add(cards);
+const dummy = new THREE.Object3D(); const zOf = (i) => D.z0 + 0.25 + i * ((D.L - 0.5) / (N - 1));
+for (let i = 0; i < N; i++) { dummy.position.set(D.x, 0.78, zOf(i)); dummy.rotation.set(-0.12 + (hash(i) - 0.5) * 0.05, 0, 0); dummy.updateMatrix(); cards.setMatrixAt(i, dummy.matrix); }
+// year tab cards (oldest at the back: index 0 = back)
+const tabs = [["2011", 3], ["2012", 26], ["2013", 50]].map(([y, i]) => { const c = paperCanvas(900, 760, { base: "#d9c69a", seed: 120 + i, fibers: 200 }); const g = c.getContext("2d");
+  g.fillStyle = "#e6d6ae"; g.fillRect(250, 0, 400, 150); g.font = "900 110px PF"; g.fillStyle = "#1b1714"; g.textAlign = "center"; g.fillText(y, 450, 120);
+  const s = sheet(c, D.w - 0.2, { depth: 0.014 }); s.position.set(D.x, 0.78 + 0.18, zOf(i) + 0.02); s.rotation.x = -0.12; scene.add(s); return s; });
+// the found card: rises out of the 2011 section
+const found = typer(2.3, [{ text: "altoid", t0: 12.6, cps: 14, font: "900 76px PF" }, { text: "JANUARY 2011", t0: -9, font: "500 44px MONO", color: "#9c2a22" }, { text: "the earliest mention", t0: -9, font: "italic 400 50px PF" }], { cw: 900, ch: 520, seed: 131 });
+const fG = new THREE.Group(); fG.add(found.mesh); scene.add(fG);
+const may = flat(sheet(labelStrip("FOUND  ·  LATE MAY 2013", { font: "500 50px MONO", color: "#9c2a22" }), 2.8), 4.4, -0.3, -0.06, 0.035);
+
+const cam = rig(camera, [
+  { t: 0.0, p: [-4.4, 4.4, 4.4], l: [-4.5, 0, 0.3], fov: 44 },
+  { t: 2.4, p: [-4.3, 3.8, 5.8], l: [-4.4, 0, 2.2], fov: 38 },
+  { t: 5.0, p: [-3.0, 4.0, 6.6], l: [-2.2, 0, 2.4], fov: 40 },
+  { t: 7.2, p: [1.4, 3.4, 6.4], l: [1.4, 0.6, 2.0], fov: 40 },
+  { t: 9.6, p: [1.4, 3.0, 1.4], l: [1.4, 0.6, -2.4], fov: 42 },
+  { t: 11.4, p: [2.6, 3.4, 1.0], l: [2.4, 1.2, -2.6], fov: 42 },
+  { t: 13.0, p: [2.4, 3.2, 2.8], l: [2.4, 1.2, -1.8], fov: 42 },
+  { t: 15.0, p: [2.5, 3.0, 2.6], l: [2.5, 1.3, -1.8], fov: 40 },
+], st);
+function update3d(t) {
+  cam(t); drift(camera, t, 0.008); q.set(t); found.set(t);
+  drop(gary, t, 0.0, { h: 0.3 }); drop(tag, t, 0.2, { h: 0.3 }); drop(qG, t, 0.7, { h: 0.4 });
+  // the found card lifts from the 2011 section, turns to camera
+  const k = E.cubicInOut(seg(t, 11.5, 12.6)); const z = zOf(5); fG.position.set(lerp(D.x, D.x + 2.1, k), lerp(0.75, 1.75, k), lerp(z, z + 0.6, k)); fG.rotation.set(lerp(-0.12, -0.35, k), lerp(0, -0.25, k), 0); fG.visible = true;
+  drop(may, t, 9.6, { h: 0.3 });
+  lamp.spot.target.position.x = lerp(-1.0, 1.6, E.smooth(seg(t, 5.0, 8.0))); lamp.spot.position.x = lerp(-1.0, 1.8, E.smooth(seg(t, 5.0, 8.0)));
+}
+st.start(update3d);
+</script></body></html>

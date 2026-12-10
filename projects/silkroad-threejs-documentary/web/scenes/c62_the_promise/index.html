@@ -1,0 +1,60 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>C62 The promise</title>
+<link rel="stylesheet" href="../../lib/mg.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"}}</script>
+</head><body><div id="ov"></div>
+<script type="module">
+// CHUNK 62 · 15:15–15:30 · "Then, in May 2024, Donald Trump stood before the Libertarian National Convention and made a promise. If elected, he would free
+// Ross Ulbricht on day one. The crowd erupted. [FOOTAGE BREAK F3 after ~11.5] On January 21st, 2025, his second day back"
+// 0.71 May 2024 · 2.77 Trump stood · 3.87 LNC · 5.45 a promise · 7.01 if elected · 8.23 free Ross · 9.63 day one · 10.73 crowd erupted · 12.41 Jan 21 2025 · 14.83 second day
+import { THREE, createStage, seg, E, lerp, clamp, hash, loadFonts, P, photoCanvas, sheet, labelStrip, standee, rig, drift, setOpacity, tungsten } from "../../lib/paper.js";
+import { deskSet, drop } from "../../lib/kit2.js";
+import { splitFlap, crowd, M } from "../../lib/kit3.js";
+
+await loadFonts();
+const st = await createStage({ duration: 15, offset: 915, dof: { focus: 6, aperture: 0.0007, maxblur: 0.005 }, bloom: { strength: 0.25, radius: 0.5, threshold: 0.86 }, grain: 0.06, envIntensity: 0.12, exposure: 0.9 });
+const { camera } = st; const { scene, lamp, flat, place } = deskSet(st, { seed: 621, w: 50, h: 30, lamp: { pos: [0.0, 9.0, 3.0], target: [0.0, 1.0, -1.6], power: 120, angle: 0.5 } });
+// stage + podium + speaker photo
+const stage = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.5, 2.6), new THREE.MeshStandardMaterial({ color: 0x1d1a17, roughness: 0.6 })); stage.position.set(0, 0.25, -2.2); stage.receiveShadow = stage.castShadow = true; scene.add(stage);
+const pod = new THREE.Group(); { const b = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.15, 0.6), M.wood()); b.position.y = 0.58; pod.add(b);
+  const top = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.06, 0.7), M.wood()); top.position.y = 1.18; top.rotation.x = 0.2; pod.add(top);
+  const mic = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.45, 8), M.steel()); mic.position.set(0, 1.4, 0.1); mic.rotation.x = 0.5; pod.add(mic);
+  const seal = sheet(labelStrip("LNC 2024", { font: "700 48px MONO" }), 0.6); seal.position.set(0, 0.72, 0.305); pod.add(seal); pod.traverse((o) => o.isMesh && (o.castShadow = true)); }
+pod.position.set(0, 0.5, -1.5); scene.add(pod);
+const trump = standee(await photoCanvas(P("01_characters/Lyn_Ulbricht_and_Donald_Trump_Pardon/Donald_Trump_lead.jpg"), { crop: [0.0, 0.02, 1.0, 0.8], mode: "bw", px: 800, frame: "print", seed: 622, contrast: 1.1 }), 1.5);
+trump.position.set(0, 0.5, -2.3);
+const tp = trump.children.find((c) => c.userData && c.userData.h) || trump.children[0]; trump.remove(tp); tp.scale.setScalar(1.3); tp.position.set(0, 2.25, -3.25); scene.add(tp);
+const frameBox = new THREE.Mesh(new THREE.BoxGeometry(2.3, 2.5, 0.1), M.dark()); frameBox.position.set(0, 2.2, -3.35); scene.add(frameBox);
+const banner = sheet(labelStrip("LIBERTARIAN NATIONAL CONVENTION  ·  MAY 2024", { font: "600 50px MONO" }), 4.6); banner.position.set(0, 3.75, -3.3); scene.add(banner);
+const banner2 = sheet(labelStrip("HIS SECOND DAY BACK IN OFFICE", { font: "600 50px MONO" }), 3.4); banner2.position.set(0, 3.75, -3.28); banner2.visible = false; scene.add(banner2);
+const fill = tungsten(scene, { pos: [0, 6.5, -1.0], target: [0, 1.2, 3.4], power: 0, angle: 0.7, penumbra: 0.9, fill: 0 });
+const spot = tungsten(scene, { pos: [0, 7.5, 1.5], target: [0, 1.2, -2.0], power: 320, angle: 0.28, penumbra: 0.5, fill: 0 });
+// the promise, on cards at the stage edge
+const lines = ["IF ELECTED:", "FREE ROSS ULBRICHT", "ON DAY ONE"]; const cards = lines.map((L, i) => { const s = sheet(labelStrip(L, { font: i === 1 ? "900 64px PF" : "600 52px MONO", color: i === 1 ? "#9c2a22" : "#1b1714", seed: 623 + i }), i === 1 ? 2.6 : 1.7); s.position.set(-0.1 + (i - 1) * 0.0, 0.52, -0.6 + i * 0.0); s.rotation.x = -Math.PI / 2; scene.add(s); return s; });
+// the crowd, facing the stage
+const cr = crowd(70, { w: 9, d: 4, seed: 624, signs: ["FREE ROSS", "FREE ROSS", "DAY ONE"] }); cr.group.position.set(0, 0, 3.4); cr.group.rotation.y = Math.PI; scene.add(cr.group);
+cr.group.traverse((o) => { if (o.isMesh && o.geometry.type === "PlaneGeometry") { o.material.side = THREE.FrontSide; const b = o.clone(); b.rotation.y = Math.PI; b.position.z -= 0.004; o.parent.add(b); } });
+// January 21, 2025
+const flap = splitFlap(11, { seed: 625 }); flap.group.scale.setScalar(0.55); flap.group.position.set(0, 4.45, -3.3); scene.add(flap.group);
+
+const cam = rig(camera, [
+  { t: 0.0, p: [0.0, 3.6, 10.5], l: [0.0, 1.6, -1.6], fov: 40 },
+  { t: 3.2, p: [-1.4, 4.4, 7.6], l: [0.0, 2.0, -2.2], fov: 38 },
+  { t: 6.8, p: [0.0, 2.4, 2.4], l: [0.0, 0.8, -1.0], fov: 46 },
+  { t: 9.6, p: [0.4, 3.0, 2.2], l: [0.0, 0.6, -0.8], fov: 48 },
+  { t: 10.6, p: [0.4, 4.2, 8.6], l: [0.0, 1.4, -1.2], fov: 44 },
+  { t: 11.6, p: [-0.6, 5.4, 9.6], l: [0.0, 1.6, -1.6], fov: 46 },
+  { t: 11.65, p: [0.0, 3.6, 6.4], l: [0.0, 3.4, -2.2], fov: 40 },
+  { t: 15.0, p: [0.0, 3.8, 5.0], l: [0.0, 3.6, -2.2], fov: 40 },
+], st);
+function update3d(t) {
+  cam(t); drift(camera, t, 0.006);
+  spot.setPower(E.smooth(seg(t, 2.6, 3.4)));
+  // promise lines lay down one by one at the stage edge
+  cards.forEach((c, i) => { const t0 = [7.0, 8.2, 9.6][i]; const k = E.expoOut(seg(t, t0, t0 + 0.45)); c.visible = k > 0; c.position.set(0, 0.52 + (1 - k) * 0.6, -1.0 + i * 0.5 + 1.3); c.position.z = 0.15 + i * 0.42; c.scale.setScalar(Math.max(0.001, 0.6 + 0.4 * k)); });
+  cr.wave(t, E.cubicOut(seg(t, 10.6, 11.2)) * 1 + (t < 10.6 ? 0.08 : 0));
+  flap.set(t < 12.3 ? "" : "JAN 21 2025".slice(0, Math.ceil(clamp((t - 12.3) / 1.0) * 11)), t);
+  lamp.setPower(1); fill.setPower(0); flap.group.visible = t > 12.2; banner.visible = t < 11.65; banner2.visible = t > 13.6;
+}
+st.start(update3d);
+</script></body></html>

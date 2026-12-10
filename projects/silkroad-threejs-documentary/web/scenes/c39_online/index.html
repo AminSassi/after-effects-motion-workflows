@@ -1,0 +1,70 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>C39 He came online</title>
+<link rel="stylesheet" href="../../lib/mg.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"}}</script>
+</head><body><div id="ov"></div>
+<script type="module">
+// CHUNK 39 · 09:30–09:45 · "...and connected to the free Wi-Fi. Moments later, the Dread Pirate Roberts came online. Agent Der-Yeghiayan, the undercover agent from Chicago,
+// was ready. Using the account of a trusted Silk Road staffer, he messaged the Dread Pirate Roberts and"
+// 1.25 connected · 2.03 free Wi-Fi · 3.29 moments later · 4.81 came online · 7.09 Agent Der-Yeghiayan · 8.53 from Chicago · 10.11 was ready · 11.21 using the account · 12.11 trusted staffer · 13.19 he messaged · 14.71 DPR
+import { THREE, createStage, seg, E, lerp, clamp, hash, loadFonts, sheet, typer, yarn, labelStrip, rig, drift, setOpacity } from "../../lib/paper.js";
+import { deskSet, drop, laptop, silhouette } from "../../lib/kit2.js";
+
+await loadFonts();
+const st = await createStage({ duration: 15, offset: 570, dof: { focus: 6, aperture: 0.0016, maxblur: 0.008 }, bloom: { strength: 0.18, radius: 0.5, threshold: 0.97 }, grain: 0.06, envIntensity: 0.1, exposure: 0.86 });
+const { camera } = st; const { scene, lamp, flat, place } = deskSet(st, { base: "#3e3328", seed: 201, w: 36, h: 24, bg: 0x08090b, lamp: { pos: [-1.4, 7.5, 2.0], target: [-1.6, 0, 0.6], power: 150, angle: 0.75, color: 0xffe2bc } });
+
+// laptop with live screen
+let key = "";
+const lap = laptop({ w: 2.6, d: 1.75 }); place(lap.group, -1.6, 0, 0.12); lap.open(1);
+function paint(state, n) { const k = state + "|" + n; if (k === key) return; key = k; lap.draw((g, w, h) => { g.fillStyle = "#07090a"; g.fillRect(0, 0, w, h); g.fillStyle = "#11161a"; g.fillRect(0, 0, w, 70);
+  g.font = "500 34px MONO"; g.fillStyle = "#8fa3ad"; g.fillText(state >= 1 ? "library wi-fi  ·  connected" : "searching for networks…", 40, 46);
+  if (state >= 2) { g.font = "500 52px MONO"; g.fillStyle = "#8fa3ad"; g.fillText("logged in as:", 80, 230); g.font = "500 88px MONO"; g.fillStyle = "#f0c46a"; g.fillText("Dread Pirate Roberts", 80, 340);
+    g.fillStyle = "#58d07e"; g.beginPath(); g.arc(100, 440, 18, 0, 6.29); g.fill(); g.font = "500 52px MONO"; g.fillText("online", 140, 458); }
+  if (state >= 3) { g.fillStyle = "#1d2a33"; g.fillRect(60, 560, w - 120, 200); g.font = "500 46px MONO"; g.fillStyle = "#e9eef0"; g.fillText("1 new message", 100, 640);
+    g.font = "500 38px MONO"; g.fillStyle = "#8fa3ad"; g.fillText("from: a trusted staff account", 100, 710); } }); }
+paint(0, 0);
+// the library's router + wi-fi arcs
+const router = new THREE.Group(); { const b = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.18, 0.7), new THREE.MeshStandardMaterial({ color: 0xdedbd4, roughness: 0.5 })); b.position.y = 0.09; b.castShadow = true; router.add(b);
+  const led = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 8), new THREE.MeshBasicMaterial({ color: 0x58d07e, toneMapped: false })); led.position.set(0.4, 0.16, 0.36); router.add(led); }
+const routerG = place(router, -4.6, -0.6, 0.2);
+const arcs = [0.35, 0.6, 0.85].map((r, i) => { const m = new THREE.Mesh(new THREE.TorusGeometry(r, 0.025, 8, 48, Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x9fd8ff, transparent: true, toneMapped: false }));
+  m.rotation.z = Math.PI / 4; m.position.set(-4.6, 0.3, -0.6); scene.add(m); return m; });
+const wifi = flat(sheet(labelStrip("GLEN PARK LIBRARY  ·  FREE WI-FI", { font: "500 44px MONO" }), 3.2), -4.5, 0.6, 0.05, 0.035);
+// DPR online card
+const onl = typer(3.0, [{ text: "THE DREAD PIRATE ROBERTS", t0: 3.3, cps: 26, font: "900 58px PF" }, { text: "online", t0: 4.85, cps: 14, font: "500 52px MONO", color: "#2f8a4c" }], { cw: 1100, ch: 300, seed: 202 });
+const onlG = flat(onl.mesh, -1.6, 2.2, -0.02, 0.04);
+// the Chicago agent (silhouette — no verified photo)
+const sil = flat(sheet(silhouette({ seed: 205 }), 1.3), 4.6, -0.9, -0.06, 0.04);
+const ag = typer(3.2, [{ text: "JARED DER-YEGHIAYAN", t0: 7.0, cps: 24, font: "500 66px MONO" }, { text: "HSI · undercover · Chicago", t0: 8.5, cps: 26, font: "italic 400 70px PF" }, { text: "ready", t0: 10.1, cps: 14, font: "500 66px MONO", color: "#9c2a22" }], { cw: 1100, ch: 440, seed: 206 });
+const agG = flat(ag.mesh, 4.8, 1.05, -0.04, 0.04);
+const via = typer(3.2, [{ text: "USING THE ACCOUNT OF", t0: 11.2, cps: 26, font: "500 50px MONO", color: "#5a4a40" }, { text: "a trusted Silk Road staffer", t0: 12.0, cps: 30, font: "italic 400 70px PF" }], { cw: 1100, ch: 280, seed: 207 });
+const viaG = flat(via.mesh, 4.8, 2.7, -0.02, 0.04);
+// the message: thread from the agent to the laptop with a travelling packet
+const path = [new THREE.Vector3(3.7, 0.1, -1.2), new THREE.Vector3(1.4, 0.5, -1.6), new THREE.Vector3(-0.6, 0.6, -0.9)];
+const line = yarn(path, { r: 0.012, color: 0x9fd8ff }); line.material.emissiveIntensity = 0.6; scene.add(line);
+const pkt = new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 12), new THREE.MeshBasicMaterial({ color: 0xcff0ff, toneMapped: false })); scene.add(pkt);
+const lamp2 = (await import("../../lib/paper.js")).tungsten(scene, { pos: [4.8, 7.5, 0.6], target: [4.8, 0, 1.2], power: 120, angle: 0.7, penumbra: 0.9, fill: 0.0, color: 0xdfe8ff });
+
+const cam = rig(camera, [
+  { t: 0.0, p: [-3.4, 3.2, 4.4], l: [-3.4, 0.4, -0.2], fov: 42 },
+  { t: 2.4, p: [-3.8, 2.8, 3.6], l: [-4.0, 0.3, -0.4], fov: 40 },
+  { t: 4.0, p: [-1.6, 3.0, 4.6], l: [-1.6, 0.4, 0.6], fov: 40 },
+  { t: 6.4, p: [-1.4, 3.4, 5.0], l: [-1.4, 0.3, 1.0], fov: 40 },
+  { t: 8.2, p: [4.2, 3.4, 4.8], l: [4.6, 0, 0.6], fov: 40 },
+  { t: 11.4, p: [4.4, 3.4, 5.6], l: [4.6, 0, 1.4], fov: 40 },
+  { t: 13.2, p: [1.6, 4.8, 6.6], l: [1.4, 0, 0.0], fov: 46 },
+  { t: 15.0, p: [0.0, 3.6, 5.6], l: [-1.0, 0.4, -0.2], fov: 42 },
+], st);
+function update3d(t) {
+  cam(t); drift(camera, t, 0.008); onl.set(t); ag.set(t); via.set(t);
+  drop(routerG, t, 0.6, { h: 0.3 }); drop(wifi, t, 1.9, { h: 0.3 });
+  arcs.forEach((a, i) => { const on = seg(t, 1.25 + i * 0.18, 1.6 + i * 0.18); a.material.opacity = on * (0.55 + 0.45 * Math.sin(t * 5 - i * 1.2)); a.visible = on > 0; });
+  paint(t < 1.6 ? 0 : t < 4.8 ? 1 : t < 14.6 ? 2 : 3, 0);
+  drop(onlG, t, 3.2, { h: 0.3 });
+  drop(sil, t, 6.9, { h: 0.3 }); drop(agG, t, 6.9, { h: 0.3 }); drop(viaG, t, 11.1, { h: 0.3 });
+  line.draw(E.cubicInOut(seg(t, 13.2, 14.0))); const u = seg(t, 13.6, 14.6); pkt.visible = u > 0 && u < 1; pkt.position.copy(line.curve.getPoint(u));
+  lamp2.setPower(0.05 + 0.95 * E.smooth(seg(t, 6.6, 7.6)));
+}
+st.start(update3d);
+</script></body></html>

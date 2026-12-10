@@ -1,0 +1,51 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>C43 Congrats Gary</title>
+<link rel="stylesheet" href="../../lib/mg.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"}}</script>
+</head><body><div id="ov"></div>
+<script type="module">
+// CHUNK 43 · 10:30–10:45 · "...total around 144,000 coins. Back at the IRS, Gary Alford received a short email. Congrats Gary, you were right.
+// The Dread Pirate Roberts was 29 years old. His trial began in Manhattan in January 2015."
+// 1.03 total 144,000 · 3.85 coins · 5.13 back at the IRS · 6.45 Gary Alford · 7.49 short email · 8.63 congrats Gary · 9.91 right · 10.67 DPR · 11.77 29 years old · 13.83 trial · 14.81 Manhattan Jan 2015
+import { THREE, createStage, seg, E, lerp, clamp, loadFonts, P, photoCanvas, sheet, typer, labelStrip, rig, drift, setOpacity } from "../../lib/paper.js";
+import { deskSet, drop, counterStandee, envelope, fmt } from "../../lib/kit2.js";
+
+await loadFonts();
+const st = await createStage({ duration: 15, offset: 630, dof: { focus: 6, aperture: 0.0016, maxblur: 0.008 }, bloom: { strength: 0.12, radius: 0.4, threshold: 0.95 }, grain: 0.06, envIntensity: 0.1, exposure: 0.88 });
+const { camera } = st; const { scene, lamp, flat, place } = deskSet(st, { seed: 241, w: 40, h: 24, lamp: { pos: [-4.0, 7.5, 3.0], target: [-4.0, 0, 0.4], power: 220, angle: 0.8 } });
+const T = await import("../../lib/paper.js");
+const lamp2 = T.tungsten(scene, { pos: [1.2, 7.5, 3.0], target: [1.2, 0, 0.4], power: 200, angle: 0.8, penumbra: 0.9, fill: 0.0 });
+const lamp3 = T.tungsten(scene, { pos: [6.4, 7.5, 3.0], target: [6.4, 0, 0.4], power: 200, angle: 0.8, penumbra: 0.9, fill: 0.0 });
+
+// the fortune: upright counter
+const big = counterStandee(3.4, { sub: "COINS  ·  BITCOIN", seed: 242 }); const bigG = place(big.group, -4.0, -0.4, 0.1);
+// back at the IRS: Alford's print + the email
+const gary = flat(sheet(await photoCanvas(P("01_characters/Gary_Alford_IRS/Gary_Alford_BBC_Storyville_interview_04.jpg"), { crop: [0.5, 0.04, 0.34, 0.76], mode: "bw", px: 800, frame: "print", seed: 243, contrast: 1.15 }), 1.6), -0.1, 0.2, 0.08);
+const irs = flat(sheet(labelStrip("BACK AT THE IRS", { font: "500 48px MONO" }), 2.4), -0.1, -1.55, -0.04, 0.035);
+const mail = typer(2.8, [{ text: "TO: GARY ALFORD", t0: 7.2, cps: 30, font: "500 44px MONO", color: "#5a4a40" }, { text: "", t0: 0, font: "400 30px TW" }, { text: "\"Congrats Gary,", t0: 8.6, cps: 16, font: "italic 400 84px PF" }, { text: "you were right.\"", t0: 9.5, cps: 18, font: "italic 400 84px PF" }], { cw: 1100, ch: 640, seed: 244 });
+const mailG = flat(mail.mesh, 2.4, 0.3, -0.07, 0.04);
+// who DPR was
+const age = typer(2.6, [{ text: "THE DREAD PIRATE ROBERTS", t0: 10.6, cps: 30, font: "500 44px MONO", color: "#5a4a40" }, { text: "29 years old", t0: 11.75, cps: 14, font: "900 130px PF" }], { cw: 1100, ch: 340, seed: 245 });
+const ageG = flat(age.mesh, 6.0, -0.6, 0.05, 0.04);
+const trial = typer(3.2, [{ text: "TRIAL BEGINS", t0: 13.7, cps: 30, font: "500 48px MONO", color: "#9c2a22" }, { text: "Manhattan  ·  January 2015", t0: 14.0, cps: 60, font: "900 68px PF" }], { cw: 1200, ch: 320, seed: 246 });
+const trialG = flat(trial.mesh, 6.3, 1.4, -0.03, 0.04);
+
+const cam = rig(camera, [
+  { t: 0.0, p: [-4.2, 1.6, 4.4], l: [-4.0, 1.0, -0.4], fov: 38 },
+  { t: 3.9, p: [-3.8, 1.9, 5.2], l: [-4.0, 1.0, -0.4], fov: 40 },
+  { t: 5.6, p: [0.2, 4.6, 4.2], l: [0.4, 0, 0.0], fov: 42 },
+  { t: 8.2, p: [1.6, 4.0, 4.0], l: [1.6, 0, 0.3], fov: 40 },
+  { t: 10.2, p: [2.2, 4.0, 4.2], l: [2.0, 0, 0.3], fov: 40 },
+  { t: 11.6, p: [5.8, 4.2, 4.0], l: [6.0, 0, 0.0], fov: 40 },
+  { t: 15.0, p: [6.2, 5.0, 5.0], l: [6.2, 0, 0.4], fov: 40 },
+], st);
+function update3d(t) {
+  cam(t); drift(camera, t, 0.008); mail.set(t); age.set(t); trial.set(t);
+  drop(bigG, t, 0.2, { h: 0.4 }); big.set(fmt(144000 * E.expoOut(seg(t, 1.0, 3.8))));
+  drop(gary, t, 5.0, { h: 0.4 }); drop(irs, t, 5.3, { h: 0.3 }); drop(mailG, t, 7.1, { h: 0.4 });
+  drop(ageG, t, 10.5, { h: 0.3 }); drop(trialG, t, 13.7, { h: 0.3 });
+  lamp.setPower(1 - 0.6 * E.smooth(seg(t, 4.6, 5.8))); lamp2.setPower(0.05 + 0.95 * E.smooth(seg(t, 4.6, 5.6)) - 0.5 * E.smooth(seg(t, 11, 12)));
+  lamp3.setPower(0.05 + 0.95 * E.smooth(seg(t, 10.4, 11.4)));
+}
+st.start(update3d);
+</script></body></html>

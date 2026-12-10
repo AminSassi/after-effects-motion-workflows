@@ -1,0 +1,89 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>C02 Board Open</title>
+<link rel="stylesheet" href="../../lib/mg.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"}}</script>
+</head><body><div id="ov"></div>
+<script type="module">
+// CHUNK 02 · 00:15–00:30 · "who hunted him down, two of them had already been sent to prison themselves. This is the story of the Silk Road,
+// of the man who called himself the Dread Pirate Roberts, and of an investigation so tangled that by the end, it was hard to"
+// 0.57 hunted · 1.99–4.43 sent to prison · 5.23–7.37 story of the Silk Road · 7.65–11.55 Dread Pirate Roberts · 11.55–15 tangled
+import { THREE, createStage, seg, E, lerp, clamp, hash, loadFonts, P, photoCanvas, sheet, cutout, pushPin, yarn, enableShadows, tungsten, corkboard, labelStrip, rig, drift, settle, setOpacity } from "../../lib/paper.js";
+
+await loadFonts();
+const st = await createStage({ duration: 15, offset: 15, dof: { focus: 9, aperture: 0.0016, maxblur: 0.008 }, bloom: { strength: 0.12, radius: 0.4, threshold: 0.97 }, grain: 0.055, envIntensity: 0.12, exposure: 0.9 });
+const { scene, camera } = st; enableShadows(st); scene.background = new THREE.Color(0x0d0a08);
+corkboard(scene, { w: 17, h: 10.5 });
+const lamp = tungsten(scene, { pos: [1.5, 5.5, 9], target: [0, 0.4, 0], power: 380, angle: 0.55, penumbra: 0.85, fill: 0.16 });
+
+const board = new THREE.Group(); scene.add(board);
+function pinned(obj, x, y, rz = 0, pinOff = null, pinCol = 0xb3121c) {
+  const g = new THREE.Group(); g.position.set(x, y, 0.03); g.rotation.z = rz; obj.position.z = 0.01; g.add(obj);
+  const pin = pushPin(pinCol); const h = obj.userData.h || 1, w = obj.userData.w || 1;
+  if (pinOff === "ends") { pin.position.set(-w / 2 + 0.12, 0, 0.03); const p2 = pushPin(pinCol); p2.position.set(w / 2 - 0.12, 0, 0.03); g.add(p2); }
+  else pin.position.set(0, pinOff ?? h / 2 - 0.16, 0.03);
+  g.add(pin); g.pin = pin; board.add(g); return g;
+}
+const pinWorld = (g) => { const v = new THREE.Vector3(); g.pin.getWorldPosition(v); v.z += 0.07; return v; };
+
+// --- the three key photos
+const ross = pinned(sheet(await photoCanvas(P("01_characters/Ross_Ulbricht_DPR/Ross_Ulbricht_Young_Closeup.jpg"), { crop: [0.08, 0.02, 0.84, 0.96], mode: "bw", px: 900, aspect: 0.82, frame: "polaroid", caption: "R. ULBRICHT", seed: 2 }), 2.5), 0, 0.55, -0.03);
+const FB = P("01_characters/Carl_Force_DEA/Force_and_Bridges_Forbes_labelled_pair.jpg");
+const force = pinned(sheet(await photoCanvas(FB, { crop: [0.539, 0.158, 0.386, 0.682], mode: "bw", px: 700, aspect: 0.82, frame: "print", seed: 3, contrast: 1.35 }), 2.0), -5.0, 1.15, 0.05);
+const bridges = pinned(sheet(await photoCanvas(FB, { crop: [0.073, 0.158, 0.385, 0.682], mode: "bw", px: 700, aspect: 0.82, frame: "print", seed: 4, contrast: 1.35 }), 2.0), 5.0, 1.15, -0.04);
+const tagF = pinned(sheet(labelStrip("DEA · CARL FORCE", { font: "400 58px TW" }), 1.9), -5.0, -0.55, 0.02, "ends", 0x222222);
+const tagB = pinned(sheet(labelStrip("SECRET SERVICE · SHAUN BRIDGES", { font: "400 58px TW" }), 2.6), 5.0, -0.55, -0.02, "ends", 0x222222);
+const title = pinned(sheet(labelStrip("THE SILK ROAD", { font: "900 150px PF", padX: 70, padY: 40, base: "#f1e9d6" }), 4.6), 0, 3.9, 0.0, "ends");
+const dpr = pinned(sheet(labelStrip("“THE DREAD PIRATE ROBERTS”", { font: "italic 400 70px PF", base: "#f3ecdb" }), 3.3), 0, -1.55, 0.015, "ends", 0x222222);
+
+// --- prison bars that drop over the two agents (real metal, real shadows)
+const barMat = new THREE.MeshStandardMaterial({ color: 0x2a2a2c, metalness: 0.85, roughness: 0.35 });
+function cage(x) { const g = new THREE.Group(); for (let i = 0; i < 6; i++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 2.9, 16), barMat); b.position.set(-1.05 + i * 0.42, 0, 0); b.castShadow = true; g.add(b); }
+  const rail = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.12, 0.1), barMat); rail.position.y = 1.3; rail.castShadow = true; g.add(rail); const r2 = rail.clone(); r2.position.y = -1.3; g.add(r2);
+  g.position.set(x, 0.5, 0.55); scene.add(g); return g; }
+const cageF = cage(-5.0), cageB = cage(5.0);
+
+// --- tangle: ring of evidence pins around, strings criss-crossing (seals + small cards)
+const sealFiles = ["Seal_FBI_lead.png", "Seal_DEA_lead.png", "Seal_IRS_lead.png", "Seal_Secret_Service_lead.png", "Seal_DOJ_lead.png", "Seal_US_Marshals_lead.png"];
+const seals = [];
+const sealPos = [[-7.2, 3.6], [7.1, 3.5], [-7.3, -3.4], [7.2, -3.5], [-2.6, -3.9], [2.9, -3.8]];
+for (let i = 0; i < sealFiles.length; i++) {
+  const c = await photoCanvas(P("03_documents_and_exhibits/Court_Exhibits_Laptop_Journal_IDs/" + sealFiles[i]), { mode: "sepia", frame: "none", px: 600, contrast: 1.1 });
+  const m = cutout(c, 1.35); const g = new THREE.Group(); g.position.set(sealPos[i][0], sealPos[i][1], 0.05); m.position.z = 0.01; g.add(m);
+  const pin = pushPin(0x222222, 0.8); pin.position.set(0, 0, 0.03); g.add(pin); g.pin = pin; board.add(g); seals.push(g);
+}
+const all = [ross, force, bridges, ...seals];
+const s1 = yarn([pinWorld(ross), pinWorld(force)], { sag: 0.35 });
+const s2 = yarn([pinWorld(ross), pinWorld(bridges)], { sag: 0.35 });
+scene.add(s1, s2);
+const tangle = [];
+const pairs = [[3, 1], [4, 2], [5, 0], [6, 1], [7, 2], [8, 0], [3, 6], [4, 5], [7, 8], [1, 2], [3, 8], [4, 7], [5, 2], [6, 0], [8, 1]];
+pairs.forEach(([a, b], i) => { const y = yarn([pinWorld(all[a]), pinWorld(all[b])], { sag: 0.25 + hash(i) * 0.5, r: 0.010 }); y.t0 = 11.55 + i * 0.17; scene.add(y); tangle.push(y); });
+
+// camera: tight on Ross → swing to agents → pull wide for title → close on DPR label → wide tangle
+const cam = rig(camera, [
+  { t: 0.0, p: [0.9, 0.3, 6.6], l: [0.0, 0.45, 0], fov: 30 },
+  { t: 2.2, p: [-0.4, 0.9, 10.5], l: [-0.2, 0.6, 0], fov: 34 },
+  { t: 4.4, p: [0.8, 0.7, 12.4], l: [0.2, 0.6, 0], fov: 36 },
+  { t: 6.6, p: [0.0, 2.6, 10.2], l: [0.0, 2.1, 0], fov: 34 },
+  { t: 9.6, p: [-0.4, -0.3, 7.4], l: [0.0, -0.35, 0], fov: 30 },
+  { t: 12.2, p: [1.4, 0.2, 10.5], l: [0.2, 0.0, 0], fov: 38 },
+  { t: 15.0, p: [-0.8, -0.2, 12.2], l: [0.0, 0.0, 0], fov: 40 },
+], st);
+
+function reveal(g, t0, { dur = 0.6, fromZ = 0.5 } = {}) { const s = settle(globalT, t0, dur); setOpacity(g, Math.min(1, s.k * 3)); g.position.z = 0.03 + s.lift * fromZ; g.rotation.x = s.lift * 0.25; }
+let globalT = 0;
+function update3d(t) {
+  globalT = t; cam(t); drift(camera, t);
+  lamp.setPower(lerp(0.55, 1, E.cubicOut(seg(t, 0, 1.2))));
+  setOpacity(ross, 1);
+  reveal(force, 0.45); reveal(bridges, 0.75); reveal(tagF, 0.9); reveal(tagB, 1.15);
+  s1.draw(E.cubicInOut(seg(t, 0.5, 1.4))); s2.draw(E.cubicInOut(seg(t, 0.8, 1.7)));
+  const cf = E.expoOut(seg(t, 2.6, 3.5)), cb = E.expoOut(seg(t, 3.0, 3.9));
+  cageF.position.y = lerp(7.5, 1.15, cf) + Math.sin(seg(t, 3.3, 3.9) * Math.PI) * 0.04; cageB.position.y = lerp(7.5, 1.15, cb);
+  reveal(title, 5.8, { dur: 0.8, fromZ: 0.9 });
+  reveal(dpr, 8.9, { dur: 0.7, fromZ: 0.7 });
+  seals.forEach((g, i) => reveal(g, 11.3 + i * 0.12, { dur: 0.6 }));
+  tangle.forEach((y) => y.draw(E.cubicInOut(seg(t, y.t0, y.t0 + 0.9))));
+}
+st.start(update3d);
+</script></body></html>

@@ -1,0 +1,61 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>C26 FriendlyChemist</title>
+<link rel="stylesheet" href="../../lib/mg.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"}}</script>
+</head><body><div id="ov"></div>
+<script type="module">
+// CHUNK 26 · 06:15–06:30 · "...the only target. In March 2013, a Silk Road user calling himself FriendlyChemist threatened to publish the real identities
+// of thousands of the site's users unless he was paid $500,000. According to prosecutors, the Dread Pirate Roberts responded"
+// 0.35 only target · 1.67 March 2013 · 4.21 FriendlyChemist threatened · 6.29 publish the real · 7.39 identities of thousands · 10.17 paid $500 · 11.33 ,000 · 12.47 according to prosecutors · 14.33 DPR responded
+import { THREE, createStage, seg, E, lerp, clamp, loadFonts, P, photoCanvas, sheet, typer, paperCanvas, labelStrip, rig, drift, setOpacity, hash } from "../../lib/paper.js";
+import { deskSet, drop, counterStandee } from "../../lib/kit2.js";
+
+await loadFonts();
+const st = await createStage({ duration: 15, offset: 375, dof: { focus: 6, aperture: 0.0016, maxblur: 0.008 }, bloom: { strength: 0.1, radius: 0.4, threshold: 0.95 }, grain: 0.06, envIntensity: 0.08, exposure: 0.88 });
+const { camera } = st; const { scene, lamp, flat, place } = deskSet(st, { seed: 91, w: 34, h: 24, lamp: { pos: [0.5, 8.0, 4.5], target: [0.5, 0, 0.5], power: 260, angle: 0.85 } });
+
+// Green's print slides away ("not the only target")
+const green = flat(sheet(await photoCanvas(P("01_characters/Curtis_Green_Admin/Curtis_Green_with_Lyn_Ulbricht_FreeRoss_01.jpg"), { crop: [0.2, 0.12, 0.23, 0.52], mode: "bw", px: 700, frame: "print", seed: 22 }), 1.6), -2.4, -0.6, 0.1);
+// the user card
+const fc = typer(3.2, [{ text: "A SILK ROAD USER  ·  MARCH 2013", t0: 1.6, cps: 34, font: "500 40px MONO", color: "#9c2a22" }, { text: "\"FriendlyChemist\"", t0: 4.1, cps: 22, font: "900 74px PF" }, { text: "threatened to go public", t0: 5.0, cps: 28, font: "italic 400 54px PF" }], { cw: 1150, ch: 420, seed: 93 });
+const fcG = flat(fc.mesh, -2.6, -0.6, 0.05, 0.04);
+// the printout of identities — blurred, never real data — unrolls toward camera
+function listCanvas() { const w = 1100, h = 3000; const c = paperCanvas(w, h, { base: "#ebe6da", seed: 95, fibers: 800, blotch: 0.04 }); const g = c.getContext("2d");
+  g.fillStyle = "rgba(120,160,130,0.16)"; for (let y = 0; y < h; y += 120) g.fillRect(0, y, w, 60);
+  g.fillStyle = "#3a332c"; g.font = "500 40px MONO"; g.fillText("USER  ·  REAL NAME  ·  ADDRESS", 70, 80);
+  const tmp = document.createElement("canvas"); tmp.width = w; tmp.height = h; const tg = tmp.getContext("2d"); tg.fillStyle = "#2a2420"; tg.font = "500 34px MONO";
+  const ch = "abcdefghijklmnopqrstuvwxyz"; for (let i = 0; i < 46; i++) { let s = ""; for (let k = 0; k < 34; k++) { const r = hash(i * 61 + k * 7.3); s += r < 0.16 ? " " : ch[Math.floor(r * 26)]; } tg.fillText(s, 70, 160 + i * 61); }
+  g.filter = "blur(7px)"; g.drawImage(tmp, 0, 0); g.filter = "none"; return c; }
+const L = sheet(listCanvas(), 2.9, { depth: 0.006 }); L.rotation.x = -Math.PI / 2; const listG = new THREE.Group(); listG.add(L); listG.position.set(1.6, 0.03, -2.4 + L.userData.h / 2); scene.add(listG);
+const clip = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0); L.traverse((m) => { if (m.material) (Array.isArray(m.material) ? m.material : [m.material]).forEach((mt) => (mt.clippingPlanes = [clip])); });
+const roll = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 2.9, 32), new THREE.MeshStandardMaterial({ color: 0xe7e1d3, roughness: 0.9 })); roll.rotation.z = Math.PI / 2; roll.castShadow = true; scene.add(roll);
+const thousands = flat(sheet(labelStrip("THOUSANDS OF USERS", { font: "400 50px TW" }), 2.6), 4.6, 1.1, -0.08, 0.035);
+// the demand: upright figure
+const dem = counterStandee(3.0, { sub: "THE DEMAND", seed: 97 }); const demG = place(dem.group, -2.4, 2.6, 0.22);
+const pros = flat(sheet(labelStrip("ACCORDING TO PROSECUTORS", { font: "500 40px MONO", color: "#5a4a40" }), 2.5), -2.4, 4.3, 0.0, 0.035);
+const dpr = flat(sheet(labelStrip("THE DREAD PIRATE ROBERTS", { font: "900 66px PF", padX: 44 }), 3.0), -2.2, 5.1, -0.03, 0.035);
+
+const cam = rig(camera, [
+  { t: 0.0, p: [-2.4, 4.2, 3.4], l: [-2.4, 0, -0.6], fov: 40 },
+  { t: 2.0, p: [-2.6, 3.6, 2.6], l: [-2.6, 0, -0.5], fov: 38 },
+  { t: 5.6, p: [-2.2, 3.8, 2.8], l: [-2.0, 0, -0.5], fov: 38 },
+  { t: 8.4, p: [0.6, 6.6, 6.4], l: [2.4, 0, 0.4], fov: 48 },
+  { t: 10.4, p: [-0.6, 4.2, 7.4], l: [-1.6, 0.9, 2.4], fov: 42 },
+  { t: 12.6, p: [-1.4, 4.6, 8.8], l: [-1.6, 0.4, 3.6], fov: 44 },
+  { t: 15.0, p: [-1.6, 4.0, 9.2], l: [-1.8, 0.2, 4.0], fov: 42 },
+], st);
+function update3d(t) {
+  cam(t); drift(camera, t, 0.008); fc.set(t);
+  // Green print slides off left
+  const gk = E.cubicInOut(seg(t, 0.2, 1.5)); green.position.x = lerp(-2.4, -7.5, gk); setOpacity(green, 1 - seg(t, 1.0, 1.5)); green.visible = t < 1.5;
+  drop(fcG, t, 1.45, { h: 0.4 });
+  // unroll: clip edge travels from far end toward camera
+  const uk = E.cubicInOut(seg(t, 6.2, 9.4)); const z0 = -2.4, z1 = -2.4 + L.userData.h * 0.98; const zc = lerp(z0, z1, uk);
+  clip.constant = zc; L.visible = uk > 0.001; roll.position.set(1.6, 0.17, zc + 0.12); roll.visible = uk > 0.001 && uk < 0.999; roll.rotation.x = -uk * 14;
+  drop(thousands, t, 7.4, { h: 0.3 });
+  drop(demG, t, 10.1, { h: 0.5 }); dem.set(t < 11.3 ? "$500" : "$500,000");
+  drop(pros, t, 12.4, { h: 0.3 }); drop(dpr, t, 14.2, { h: 0.3 });
+  lamp.setPower(1 - 0.25 * E.smooth(seg(t, 4.2, 6.0)));
+}
+st.start(update3d);
+</script></body></html>

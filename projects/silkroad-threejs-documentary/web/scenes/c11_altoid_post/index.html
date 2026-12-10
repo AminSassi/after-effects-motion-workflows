@@ -1,0 +1,64 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>C11 Altoid post</title>
+<link rel="stylesheet" href="../../lib/mg.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"}}</script>
+</head><body><div id="ov"></div>
+<script type="module">
+// CHUNK 11 · 02:30–02:45 · "...The post asked. 'It's kind of like an anonymous amazon.com.' It was a tiny, almost throwaway message. Two years later, it would become
+// the thread that unraveled everything. At first, the Silk Road was small, but it was built cleverly."
+// 0.41 post asked · 1.51 kind of like · 2.29 anonymous amazon.com · 4.81 tiny · 5.87 throwaway · 7.89 two years later · 9.03 the thread · 9.97 unraveled everything · 11.93 at first · 13.33 small · 14.79 built cleverly
+import { THREE, createStage, seg, E, lerp, clamp, loadFonts, P, photoCanvas, sheet, typer, paperCanvas, pushPin, yarn, enableShadows, tungsten, desk, labelStrip, rig, drift, settle, setOpacity } from "../../lib/paper.js";
+
+await loadFonts();
+const st = await createStage({ duration: 15, offset: 150, dof: { focus: 6, aperture: 0.0016, maxblur: 0.008 }, bloom: { strength: 0.1, radius: 0.4, threshold: 0.97 }, grain: 0.055, envIntensity: 0.12, exposure: 0.9 });
+const { scene, camera } = st; enableShadows(st); scene.background = new THREE.Color(0x0d0a08);
+desk(scene, { base: "#5b4632", seed: 15, w: 30, h: 20 });
+const lamp = tungsten(scene, { pos: [0.5, 9, 4], target: [0, 0, 0], power: 420, angle: 0.8, penumbra: 0.9, fill: 0.16 });
+const flat = (m, x, z, ry = 0, y = 0.012) => { const g = new THREE.Group(); m.rotation.x = -Math.PI / 2; g.add(m); g.position.set(x, y, z); g.rotation.y = ry; scene.add(g); return g; };
+
+// the printed forum post (typeset from the real Jan 2011 message)
+const post = typer(4.2, [
+  { text: "Has anyone seen Silk Road yet?", t0: -5, font: "400 54px TW" },
+  { text: "It's kind of like an anonymous amazon.com.", t0: 1.5, cps: 30, font: "400 54px TW", mark: true },
+  { text: "I don't think they have heroin on there,", t0: 4.6, cps: 40, font: "400 46px TW", color: "#4a4038" },
+  { text: "but they are selling other stuff.", t0: 5.7, cps: 40, font: "400 46px TW", color: "#4a4038" },
+], { cw: 1500, ch: 760, header: "FORUM POST  ·  JANUARY 2011  ·  POSTED BY \"altoid\"", seed: 70 });
+const postG = flat(post.mesh, 0, 0, -0.03);
+const pin = pushPin(0xb3121c, 1.3); pin.rotation.x = -Math.PI / 2; pin.position.set(1.92, 0.02, -0.9); postG.add(pin);
+// the rest of the forum: many other printed posts, grey lines only (no fake text), scattered around it
+function blankPost(seed, w = 1200, h = 560) { const c = paperCanvas(w, h, { base: "#ece4d2", seed, fibers: 200, blotch: 0.05 }); const g = c.getContext("2d");
+  g.fillStyle = "rgba(178,30,40,0.5)"; g.fillRect(0, 0, w, 8); let r = seed * 9301 % 233280;
+  for (let y = 70; y < h - 50; y += 58) { r = (r * 9301 + 49297) % 233280; g.fillStyle = "rgba(60,50,40,0.28)"; g.fillRect(60, y, 300 + (r / 233280) * (w - 420), 18); } return c; }
+const others = [];
+for (let i = 0; i < 26; i++) { const a = i * 2.39996, rr = 3.4 + (i % 7) * 1.05 + Math.floor(i / 7) * 0.4; const x = Math.cos(a) * rr * 1.25, z = Math.sin(a) * rr * 0.85; if (x > 1.2 && z > -3.6 && z < 4.6) continue; const m = sheet(blankPost(100 + i), 2.6 + ((i * 7) % 5) * 0.25);
+  others.push(flat(m, Math.cos(a) * rr * 1.25, Math.sin(a) * rr * 0.85, ((i * 13) % 9 - 4) * 0.06, 0.006 + i * 0.0004)); }
+// two years later: the thread runs from the post's pin across the desk to an investigator's file
+const fileCard = typer(2.6, [{ text: "2013", t0: -5, font: "900 70px PF", color: "#9c2a22" }, { text: "searching old posts", t0: 8.6, cps: 30, font: "italic 400 48px PF" }, { text: "for the first mention", t0: 9.3, cps: 30, font: "italic 400 48px PF" }], { cw: 1000, ch: 520, seed: 81 });
+const fileG = flat(fileCard.mesh, 7.4, 2.6, 0.1, 0.02);
+const pin2 = pushPin(0xb3121c, 1.3); pin2.rotation.x = -Math.PI / 2; pin2.position.set(1.2, 0.02, -0.56); fileG.add(pin2);
+const a0 = new THREE.Vector3(1.92, 0.05, -0.9).applyAxisAngle(new THREE.Vector3(0, 1, 0), -0.03), a1 = new THREE.Vector3(1.2, 0.05, -0.56).applyAxisAngle(new THREE.Vector3(0, 1, 0), 0.1).add(new THREE.Vector3(7.4, 0, 2.6));
+const thread = yarn([a0, new THREE.Vector3(3.6, 0.09, 0.4), new THREE.Vector3(5.4, 0.09, 1.6), a1], { r: 0.018 }); scene.add(thread);
+// at first, Silk Road was small: a small print of the actual marketplace page
+const sr = sheet(await photoCanvas(P("03_documents_and_exhibits/Silk_Road_UI_and_Logos/WikiArticle_SilkRoad_02_Silk_Road_Marketplace_Item_Screen_jpg.jpg"), { mode: "color", px: 900, frame: "print", seed: 5, contrast: 1.05 }), 1.6);
+const srG = flat(sr, 3.2, -1.9, -0.12, 0.03);
+const srL = sheet(labelStrip("SILK ROAD  ·  EARLY 2011", { font: "400 50px TW" }), 1.5); const srLG = flat(srL, 3.3, -0.85, -0.1, 0.03);
+
+const cam = rig(camera, [
+  { t: 0.0, p: [-0.4, 2.4, 2.6], l: [-0.3, 0, -0.35], fov: 34 },
+  { t: 2.6, p: [0.6, 2.0, 2.2], l: [0.2, 0, 0.05], fov: 32 },
+  { t: 4.8, p: [0.2, 4.2, 3.4], l: [0, 0, 0], fov: 36 },
+  { t: 7.4, p: [0.0, 14.5, 5.0], l: [0, 0, 0.4], fov: 40 },
+  { t: 10.6, p: [5.4, 3.8, 6.0], l: [5.6, 0, 1.6], fov: 36 },
+  { t: 12.8, p: [4.6, 3.2, 1.8], l: [3.4, 0, -1.3], fov: 34 },
+  { t: 15.0, p: [3.4, 2.1, 0.4], l: [3.2, 0, -1.7], fov: 33 },
+], st);
+function drop(g, t, t0, { dur = 0.6, h = 0.6 } = {}) { const s = settle(t, t0, dur); setOpacity(g, clamp(s.k * 4)); g.position.y = (g.userData.y0 ??= g.position.y) + s.lift * h; }
+function update3d(t) {
+  cam(t); drift(camera, t, 0.008); post.set(t); fileCard.set(t);
+  others.forEach((g, i) => drop(g, t, 4.6 + (i % 13) * 0.09, { h: 0.5 }));
+  drop(fileG, t, 8.0, { h: 0.6 }); thread.draw(E.cubicInOut(seg(t, 8.9, 10.9)));
+  lamp.setPower(lerp(1, 0.75, E.smooth(seg(t, 6, 8))) + 0.25 * E.smooth(seg(t, 11.5, 12.5)));
+  drop(srG, t, 11.9, { h: 0.5 }); drop(srLG, t, 12.6, { h: 0.4 });
+}
+st.start(update3d);
+</script></body></html>

@@ -1,0 +1,60 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>C42 What they found</title>
+<link rel="stylesheet" href="../../lib/mg.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"}}</script>
+</head><body><div id="ov"></div>
+<script type="module">
+// CHUNK 42 · 10:15–10:30 · "...drive and began copying files before the machine could lock. What they found was devastating. Full administrator access to the Silk Road,
+// spreadsheets of the site's finances, a personal journal in which Ross had recorded his work on the site, and a Bitcoin fortune that would eventually"
+// 0.13 drive · 1.17 files · 2.27 could lock · 3.25 what they found · 4.37 devastating · 5.73 full admin · 7.43 spreadsheets · 9.19 finances · 10.63 journal · 13.45 bitcoin · 14.75 fortune
+import { THREE, createStage, seg, E, lerp, clamp, hash, loadFonts, sheet, labelStrip, coin, rig, drift, setOpacity } from "../../lib/paper.js";
+import { deskSet, drop, laptop, folder } from "../../lib/kit2.js";
+
+await loadFonts();
+const st = await createStage({ duration: 15, offset: 615, dof: { focus: 6, aperture: 0.0016, maxblur: 0.008 }, bloom: { strength: 0.16, radius: 0.45, threshold: 0.95 }, grain: 0.06, envIntensity: 0.1, exposure: 0.88 });
+const { camera } = st; const { scene, lamp, flat, place } = deskSet(st, { seed: 221, w: 36, h: 24, lamp: { pos: [1.2, 7.5, 2.6], target: [1.4, 0, 0.6], power: 220, angle: 1.0 } });
+
+// open laptop, screen shows a copy progress bar
+let key = "";
+const lap = laptop({ w: 2.6, d: 1.75 }); place(lap.group, -2.2, -0.6, 0.18); lap.open(1);
+function paint(p, done) { const k = Math.round(p * 60) + "|" + done; if (k === key) return; key = k; lap.draw((g, w, h) => { g.fillStyle = "#07090a"; g.fillRect(0, 0, w, h);
+  g.font = "500 52px MONO"; g.fillStyle = "#8fa3ad"; g.fillText("logged in as:", 80, 150); g.font = "500 80px MONO"; g.fillStyle = "#f0c46a"; g.fillText("Dread Pirate Roberts", 80, 250);
+  g.font = "500 50px MONO"; g.fillStyle = "#e9eef0"; g.fillText(done ? "copy complete" : "copying files…", 80, 420);
+  g.strokeStyle = "#8fa3ad"; g.lineWidth = 6; g.strokeRect(80, 470, w - 160, 70); g.fillStyle = done ? "#7fd69a" : "#f0c46a"; g.fillRect(92, 482, (w - 184) * p, 46); }); }
+paint(0, false);
+// USB drive
+const usb = new THREE.Group(); { const body = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.12, 0.24), new THREE.MeshStandardMaterial({ color: 0x1c1d20, roughness: 0.45 })); body.castShadow = true; usb.add(body);
+  const plug = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.07, 0.16), new THREE.MeshStandardMaterial({ color: 0xc8c9cc, metalness: 0.9, roughness: 0.25 })); plug.position.x = -0.42; usb.add(plug);
+  const led = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 8), new THREE.MeshBasicMaterial({ color: 0xff6a3a, toneMapped: false })); led.position.set(0.2, 0.065, 0); led.name = "led"; usb.add(led); }
+const usbG = new THREE.Group(); usbG.add(usb); scene.add(usbG);
+const usbLed = usb.getObjectByName("led");
+const lock = flat(sheet(labelStrip("BEFORE IT COULD LOCK", { font: "500 50px MONO", color: "#9c2a22" }), 2.8), -2.2, 1.25, 0.12, 0.035);
+const found = flat(sheet(labelStrip("WHAT THEY FOUND", { font: "italic 400 64px PF" }), 2.6), 2.2, -2.6, -0.03, 0.035);
+// four folders slide out of the laptop onto the desk
+const F = [["ADMIN ACCESS  ·  SILK ROAD", 5.6, [1.2, -1.1, -0.06]], ["FINANCE SPREADSHEETS", 7.3, [3.9, -0.9, 0.05]], ["PERSONAL JOURNAL", 10.5, [1.3, 1.2, 0.04]], ["BITCOIN WALLETS", 13.3, [4.0, 1.4, -0.05]]]
+  .map(([lab, t0, to], i) => { const fo = folder(lab, { seed: 230 + i, w: 2.4 }); const tl = sheet(labelStrip(lab.split('  ·  ')[0], { font: '900 64px PF' }), 2.0); tl.rotation.x = -Math.PI / 2; tl.position.set(0, 0.09, 0.25); fo.add(tl); const g = place(fo, -2.0, -0.4, 0, 0.05 + i * 0.01); g.userData.t0 = t0; g.userData.to = to; return g; });
+const coins = []; for (let i = 0; i < 9; i++) { const c = coin(0.3); c.rotation.x = 0; const g = new THREE.Group(); g.add(c); g.position.set(5.75 + (i % 2) * 0.04, 0.03 + i * 0.05, 1.5); scene.add(g); g.userData.t0 = 13.7 + i * 0.1; coins.push(g); }
+const usbFrom = new THREE.Vector3(-0.2, 0.06, 0.8), usbTo = new THREE.Vector3(-0.55, 0.12, -0.55);
+
+const cam = rig(camera, [
+  { t: 0.0, p: [0.6, 1.6, 1.6], l: [-0.9, 0.2, -0.4], fov: 40 },
+  { t: 2.6, p: [-0.4, 2.4, 2.6], l: [-1.6, 0.4, -0.2], fov: 40 },
+  { t: 4.4, p: [-1.4, 2.9, 3.6], l: [-1.4, 0.3, 0.0], fov: 42 },
+  { t: 6.4, p: [0.6, 4.2, 4.6], l: [0.8, 0, -0.4], fov: 44 },
+  { t: 9.6, p: [2.4, 4.4, 4.4], l: [2.4, 0, -0.4], fov: 44 },
+  { t: 12.0, p: [1.6, 5.0, 5.6], l: [2.0, 0, 0.6], fov: 44 },
+  { t: 15.0, p: [3.0, 5.6, 6.6], l: [3.0, 0, 0.6], fov: 44 },
+], st);
+function update3d(t) {
+  cam(t); drift(camera, t, 0.008);
+  // drive slides in and plugs into the side port
+  const uk = E.cubicInOut(seg(t, 0.0, 0.8)); usbG.position.lerpVectors(usbFrom, usbTo, uk); usbG.rotation.y = lerp(0.6, 0.18, uk);
+  const p = E.sineInOut(seg(t, 0.9, 2.5)); paint(p, t > 2.55); usbLed.visible = t < 2.55 ? Math.sin(t * 30) > 0 : true; usbLed.material.color.set(t > 2.55 ? 0x58d07e : 0xff6a3a);
+  drop(lock, t, 1.9, { h: 0.3 }); drop(found, t, 3.2, { h: 0.3 });
+  lamp.setPower(1 - 0.25 * E.smooth(seg(t, 4.2, 4.8)) + 0.25 * E.smooth(seg(t, 5.4, 6.2)));
+  F.forEach((g) => { const k = E.cubicOut(seg(t, g.userData.t0, g.userData.t0 + 0.9)); const [x, z, ry] = g.userData.to; g.visible = k > 0; setOpacity(g, clamp(k * 5));
+    g.position.x = lerp(-2.0, x, k); g.position.z = lerp(-0.4, z, k); g.rotation.y = lerp(0.18, ry, k); g.position.y = (g.userData.y0 ??= g.position.y) + Math.sin(k * Math.PI) * 0.35; });
+  coins.forEach((g) => drop(g, t, g.userData.t0, { h: 0.6, dur: 0.35 }));
+}
+st.start(update3d);
+</script></body></html>

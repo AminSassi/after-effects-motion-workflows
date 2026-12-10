@@ -1,0 +1,77 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>C52 Agents sentenced</title>
+<link rel="stylesheet" href="../../lib/mg.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"}}</script>
+</head><body><div id="ov"></div>
+<script type="module">
+// CHUNK 52 · 12:45–13:00 · "It had been committed by a federal agent. Carl Force was sentenced to 78 months in prison. Sean Bridges received 71 months
+// and later two more years after he was caught stealing Bitcoin again, this time from the government itself."
+// 1.53 committed · 2.33 federal agent · 4.93 Force sentenced · 6.05 78 months · 8.17 Bridges 71 · 9.71 later two · 11.19 more years · 12.37 caught stealing · 13.41 again · 14.95 government
+import { THREE, createStage, seg, E, lerp, clamp, hash, loadFonts, P, photoCanvas, sheet, labelStrip, standee, coin, rig, drift, setOpacity, tungsten } from "../../lib/paper.js";
+import { deskSet, drop } from "../../lib/kit2.js";
+import { splitFlap, M } from "../../lib/kit3.js";
+
+await loadFonts();
+const st = await createStage({ duration: 15, offset: 765, dof: { focus: 6.5, aperture: 0.0015, maxblur: 0.008 }, bloom: { strength: 0.18, radius: 0.45, threshold: 0.9 }, grain: 0.06, envIntensity: 0.14, exposure: 0.9 });
+const { camera } = st; const { scene, lamp, flat, place } = deskSet(st, { seed: 521, w: 44, h: 26, lamp: { pos: [-2.4, 7.5, 4.5], target: [-2.4, 0.8, 0], power: 280, angle: 0.6 } });
+const lamp2 = tungsten(scene, { pos: [2.6, 7.5, 4.5], target: [2.6, 0.8, 0], power: 280, angle: 0.6, penumbra: 0.9, fill: 0 });
+
+// federal badge: extruded shield, spinning
+const badge = new THREE.Group(); { const sh = new THREE.Shape(); const pts = 7; for (let i = 0; i <= pts * 2; i++) { const a = i / (pts * 2) * Math.PI * 2 + Math.PI / 2; const r = i % 2 ? 0.48 : 0.75; i ? sh.lineTo(Math.cos(a) * r, Math.sin(a) * r) : sh.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
+  const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.08, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 3 }), M.brass()); m.position.z = -0.04; badge.add(m);
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.14, 40), M.brass()); disc.rotation.x = Math.PI / 2; badge.add(disc);
+  const lab = sheet(labelStrip("FEDERAL AGENT", { font: "700 40px MONO" }), 0.62); lab.position.z = 0.075; badge.add(lab);
+  badge.traverse((o) => o.isMesh && (o.castShadow = true)); }
+scene.add(badge);
+// two agents, two cages, two counters
+const force = standee(await photoCanvas(P("01_characters/Carl_Force_DEA/Carl_Force_Forbes_photo_RR_01.jpg"), { crop: [0.047, 0.16, 0.383, 0.68], mode: "bw", px: 800, frame: "print", seed: 522, contrast: 1.15 }), 1.7);
+const bridges = standee(await photoCanvas(P("01_characters/Shaun_Bridges_USSS/Shaun_Bridges_Forbes_mugshot_01.jpg"), { crop: [0.31, 0.16, 0.38, 0.68], mode: "bw", px: 800, frame: "print", seed: 523, contrast: 1.15 }), 1.7);
+const fG = place(force, -2.4, -0.6, 0.05), bG = place(bridges, 2.4, -0.6, -0.05);
+const fLab = sheet(labelStrip("CARL FORCE  ·  DEA", { font: "600 46px MONO" }), 1.6); fLab.position.set(-2.4, 2.72, -0.28); scene.add(fLab);
+const bLab = sheet(labelStrip("SHAUN BRIDGES  ·  SECRET SERVICE", { font: "600 46px MONO" }), 2.2); bLab.position.set(2.4, 2.72, -0.28); scene.add(bLab);
+function bounce(x) { const n = 7.5625, d = 2.75; if (x < 1 / d) return n * x * x; if (x < 2 / d) return n * (x -= 1.5 / d) * x + 0.75; if (x < 2.5 / d) return n * (x -= 2.25 / d) * x + 0.9375; return n * (x -= 2.625 / d) * x + 0.984375; }
+function cage(x) { const g = new THREE.Group(); const steel = M.steel();
+  for (let i = 0; i < 9; i++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 2.5, 10), steel); b.position.set(-1.1 + i * 0.275, 1.25, 0.32); b.castShadow = true; g.add(b); }
+  [0.08, 2.45].forEach((y) => { const r = new THREE.Mesh(new THREE.BoxGeometry(2.36, 0.07, 0.07), steel); r.position.set(0, y, 0.32); r.castShadow = true; g.add(r); });
+  g.position.set(x, 0, -0.6); scene.add(g); return g; }
+const cF = cage(-2.4), cB = cage(2.4);
+const flF = splitFlap(2, { seed: 524 }), flB = splitFlap(2, { seed: 525 }), flB2 = splitFlap(3, { seed: 526 });
+const flFG = place(flF.group, -2.4, 1.45, 0, 0.5), flBG = place(flB.group, 1.85, 1.45, 0, 0.5), flB2G = place(flB2.group, 3.25, 1.45, 0, 0.5);
+const mF = flat(sheet(labelStrip("MONTHS IN PRISON", { font: "500 44px MONO" }), 1.7), -2.4, 2.25, 0, 0.035);
+const mB = flat(sheet(labelStrip("MONTHS  ·  THEN TWO MORE YEARS", { font: "500 44px MONO" }), 2.9), 2.55, 2.25, 0, 0.035);
+// the government's seized bitcoin — stolen from again
+const gov = new THREE.Group(); { const b = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.1, 1.1), new THREE.MeshStandardMaterial({ color: 0x2e3a4a, metalness: 0.5, roughness: 0.4 })); b.position.y = 0.55; b.castShadow = true; gov.add(b);
+  const l = sheet(labelStrip("U.S. GOVERNMENT  ·  SEIZED BITCOIN", { font: "600 40px MONO" }), 1.45); l.position.set(0, 0.75, 0.556); gov.add(l);
+  const hole = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.02, 0.1), new THREE.MeshBasicMaterial({ color: 0x050505 })); hole.position.set(0, 1.105, 0); gov.add(hole); }
+const govG = place(gov, 5.6, 0.4, -0.3);
+const coins = []; for (let i = 0; i < 12; i++) { const c = coin(0.14); const g = new THREE.Group(); g.add(c); scene.add(g); coins.push(g); }
+const arc = new THREE.QuadraticBezierCurve3(new THREE.Vector3(5.6, 1.6, 0.4), new THREE.Vector3(4.2, 3.2, 0.9), new THREE.Vector3(3.3, 1.2, 0.6));
+const again = flat(sheet(labelStrip("CAUGHT STEALING BITCOIN AGAIN", { font: "900 54px PF", color: "#9c2a22" }), 2.6), 5.6, 1.75, 0.0, 0.04);
+
+const cam = rig(camera, [
+  { t: 0.0, p: [0.0, 2.2, 5.0], l: [0.0, 1.6, 0.5], fov: 38 },
+  { t: 3.4, p: [0.0, 3.0, 8.0], l: [0.0, 1.2, 0.4], fov: 44 },
+  { t: 5.6, p: [-2.2, 2.4, 6.4], l: [-2.4, 1.2, 0.6], fov: 40 },
+  { t: 8.0, p: [1.4, 2.8, 7.4], l: [1.6, 1.1, 0.6], fov: 42 },
+  { t: 11.4, p: [2.8, 2.6, 6.8], l: [2.8, 1.1, 0.8], fov: 40 },
+  { t: 13.2, p: [4.4, 3.0, 7.6], l: [4.2, 1.0, 0.8], fov: 42 },
+  { t: 15.0, p: [3.4, 3.4, 8.2], l: [3.4, 1.1, 0.6], fov: 42 },
+], st);
+function update3d(t) {
+  cam(t); drift(camera, t, 0.006);
+  { const k = E.expoOut(seg(t, 0.3, 1.6)); const out = E.cubicInOut(seg(t, 3.6, 4.8)); badge.visible = out < 1; badge.scale.setScalar(k * (1 - out));
+    badge.position.set(0, 1.6 + Math.sin(t * 1.4) * 0.05, 0.5); badge.rotation.y = (1 - k) * 4 + Math.sin(t * 0.9) * 0.35 + out * 3; }
+  drop(fG, t, 3.8, { h: 0.4 }); { const k = E.expoOut(seg(t, 4.4, 4.9)); fLab.visible = k > 0; fLab.scale.setScalar(k); } drop(bG, t, 4.1, { h: 0.4 }); { const k = E.expoOut(seg(t, 7.8, 8.3)); bLab.visible = k > 0; bLab.scale.setScalar(k); }
+  // cages drop with a bounce
+  [[cF, 6.1], [cB, 8.3]].forEach(([g, t0]) => { const k = seg(t, t0, t0 + 0.55); g.visible = k > 0; g.position.y = (1 - bounce(k)) * 3.2; });
+  drop(flFG, t, 5.0, { h: 0.4 }); drop(mF, t, 5.3, { h: 0.3 });
+  flF.set(t < 5.2 ? "" : String(Math.round(78 * E.cubicOut(seg(t, 5.3, 6.6)))), t);
+  drop(flBG, t, 8.1, { h: 0.4 }); flB.set(t < 8.2 ? "" : String(Math.round(71 * E.cubicOut(seg(t, 8.3, 9.4)))), t);
+  drop(flB2G, t, 9.7, { h: 0.4 }); flB2.set(t < 9.8 ? "" : "+" + Math.round(24 * E.cubicOut(seg(t, 9.9, 11.2))), t);
+  drop(mB, t, 10.2, { h: 0.3 });
+  drop(govG, t, 12.2, { h: 0.6 }); drop(again, t, 12.6, { h: 0.3 });
+  coins.forEach((g, i) => { const u = seg(t, 13.2 + i * 0.1, 13.9 + i * 0.1); g.visible = u > 0 && u < 1; g.position.copy(arc.getPoint(E.sineInOut(u))); g.rotation.set(t * 6 + i, t * 3, 0); });
+  lamp2.setPower(0.3 + 0.7 * E.smooth(seg(t, 7.6, 8.4)));
+}
+st.start(update3d);
+</script></body></html>
