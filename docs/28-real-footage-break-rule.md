@@ -10,7 +10,7 @@ The owner's standing instruction (2026-12-11): **every documentary gets real foo
 4. **Never split a chunk.** Never cut an MG scene or an AI cinematic shot in the middle, play the footage, and then continue the same shot. A break goes **only between two whole 15 s chunks**. If the sentence ends a little after the boundary (up to about 1.2 s), the narrator finishes over the TV's dark lead-in. The next chunk then starts whole, with the narrator still in sync.
 5. **No dead air around the TV.** The power-on and power-off must never sit in silence:
    - Each clip's audio bed gets a pre-roll and a post-roll from the original source. The pre-roll fades in under the power-on. The post-roll fades out under the power-off and pull-back, and lasts until the narrator is back.
-   - TV sounds: a knob click, a CRT power-on static burst, and a power-off zip and click (synthesized, so no licence issue).
+   - TV sounds: a knob click, a CRT power-on static burst, and a power-off zip and click (synthesized, so no licence issue). Keep them quiet, peaking at about -12 to -18 dBFS: the owner found them too loud at full level.
    - Footage loudness is matched to just under the narrator (-21 LUFS against a narrator at about -20).
    - Measure the mixed audio. No quiet run over about 0.5 s is allowed around any break.
 6. **Background music steps aside for the footage.** Music follows the narrator's timeline. At each break it stops, under the footage's own sound, and after the footage it continues from where it stopped (it is moved forward, never restarted). Put the music file at `00_project_files/music.*`. The plan generator mirrors every narrator segment onto A4.

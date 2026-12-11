@@ -48,9 +48,9 @@ for name, scene, clip, fr, cv, cvo in BRK:
     bed = BEDS.get(name)
     if bed: clips.append(dict(track="A2", file=bed["file"], src_in=0.0, src_out=round(bed["pre"] + fr / 30 + bed["post"], 4), at_main=round(Tb + LEAD - bed["pre"], 4), audio_only=True, footage=name))
     else: clips.append(dict(track="A2", file=FT + "/" + clip + ".mp4", src_in=0.0, src_out=round(fr / 30, 4), at_main=round(Tb + LEAD, 4), audio_only=True, footage=name))
-    if cvo - cv < 0.3: clips.append(dict(track="A3", file=SFX + "tv_knob.wav", src_in=0.0, src_out=0.5, at_main=round(Tb + 0.2, 4), sfx=name))
-    clips.append(dict(track="A3", file=SFX + "tv_on.wav", src_in=0.0, src_out=1.3, at_main=round(Tb + 0.65, 4), sfx=name))
-    clips.append(dict(track="A3", file=SFX + "tv_off.wav", src_in=0.0, src_out=1.0, at_main=round(Tb + LEAD + fr / 30, 4), sfx=name))
+    if cvo - cv < 0.3: clips.append(dict(track="A3", file=SFX + "tv_knob_soft.wav", src_in=0.0, src_out=0.5, at_main=round(Tb + 0.2, 4), sfx=name))
+    clips.append(dict(track="A3", file=SFX + "tv_on_soft.wav", src_in=0.0, src_out=1.3, at_main=round(Tb + 0.65, 4), sfx=name))
+    clips.append(dict(track="A3", file=SFX + "tv_off_soft.wav", src_in=0.0, src_out=1.0, at_main=round(Tb + LEAD + fr / 30, 4), sfx=name))
     breaks.append(dict(name=name, v_cut=cv, vo_cut=cvo, at=round(Tb, 3), dur=D))
     base = Tb + D; sv = cv; sa = cvo; at_a = base + (cvo - cv)   # next chunk starts whole; narrator resumes in sync with it
 video(sv, 1035.0, base); end70 = base + (1035.0 - sv)
