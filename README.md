@@ -37,7 +37,8 @@ This repository serves as a **living, evolving knowledge base** that is updated 
 │   ├── 24-drawn-documentary-motion-and-lib3d-engine.md # Anti-AI-slop drawn cutaways, perspective 3D camera & lib3d pipeline
 │   ├── 25-documentary-client-notes-and-lib3d-lessons.md # Owner's 30+ review notes → fixes, taste rules, lib3d pitfalls, 16GB render & Premiere MCP
 │   ├── 26-threejs-documentary-stage-and-physical-logic-audit.md # three.js stage + physical-logic audit (grips, contacts, landings), subagent QA, Brink's-Mat taste rules
-│   └── 27-silkroad-real-footage-tv-and-alive-3d-rule.md # Real footage on a 3D TV (split VO), alive-3D kit (split-flap, dominoes, shredder, crowd), light/instancing gotchas
+│   ├── 27-silkroad-real-footage-tv-and-alive-3d-rule.md # Real footage on a 3D TV (split VO), alive-3D kit (split-flap, dominoes, shredder, crowd), light/instancing gotchas
+│   └── 28-real-footage-break-rule.md # STANDING RULE: real footage in every video; breaks only between whole chunks, after a finished sentence; footage cut on sentence ends; no dead air; music steps aside
 ├── (three.js joke Reels moved to their own repo: https://github.com/AminSassi/Claude-Jokes-Animated)
 ├── expressions/
 │   ├── apple_text_drop_selector.js           # Apple kinetic text drop Expression Selector
