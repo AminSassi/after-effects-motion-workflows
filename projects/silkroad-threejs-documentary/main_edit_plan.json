@@ -33,15 +33,15 @@
    "track": "A1",
    "file": "C:/Users/ma267/Desktop/SilkRoad/00_project_files/SilkroadVO.mp3",
    "src_in": 610.48,
-   "src_out": 842.0,
+   "src_out": 836.3,
    "at_main": 755.5799
   },
   {
    "track": "A1",
    "file": "C:/Users/ma267/Desktop/SilkRoad/00_project_files/SilkroadVO.mp3",
-   "src_in": 842.0,
+   "src_in": 836.3,
    "src_out": 864.55,
-   "at_main": 1008.6999
+   "at_main": 1002.9999
   },
   {
    "track": "A1",
@@ -105,7 +105,7 @@
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics/assets/footage/F1_cbs_sentence.mp4",
    "src_in": 0.0,
    "src_out": 19.8,
-   "at_main": 988.0999,
+   "at_main": 982.3999,
    "audio_only": true,
    "footage": "F1"
   },
@@ -476,32 +476,32 @@
    "track": "V1",
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/chunk_56_13m45s-14m00s_max_sentence.mp4",
    "src_in": 0.0,
-   "src_out": 15.0,
+   "src_out": 11.3,
    "at_main": 970.0999,
    "chunk": 56
-  },
-  {
-   "track": "V1",
-   "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/chunk_57_14m00s-14m15s_doors_shredder.mp4",
-   "src_in": 0.0,
-   "src_out": 2.0,
-   "at_main": 985.0999,
-   "chunk": 57
   },
   {
    "track": "V1",
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/footage_f1_tv_cbs_sentence.mp4",
    "src_in": 0.0,
    "src_out": 21.6,
-   "at_main": 987.0999,
+   "at_main": 981.3999,
    "footage": "F1"
   },
   {
    "track": "V1",
-   "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/chunk_57_14m00s-14m15s_doors_shredder.mp4",
-   "src_in": 2.0,
+   "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/chunk_56_13m45s-14m00s_max_sentence.mp4",
+   "src_in": 11.3,
    "src_out": 15.0,
-   "at_main": 1008.6999,
+   "at_main": 1002.9999,
+   "chunk": 56
+  },
+  {
+   "track": "V1",
+   "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/chunk_57_14m00s-14m15s_doors_shredder.mp4",
+   "src_in": 0.0,
+   "src_out": 15.0,
+   "at_main": 1006.6999,
    "chunk": 57
   },
   {
@@ -790,8 +790,8 @@
   },
   {
    "name": "F1",
-   "vo_cut": 842.0,
-   "at": 987.1,
+   "vo_cut": 836.3,
+   "at": 981.4,
    "dur": 21.6
   },
   {

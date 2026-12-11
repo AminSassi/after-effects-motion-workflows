@@ -8,7 +8,7 @@ BRK = [  # name, scene, clip, frames, c_v, c_vo
  ("N2", "n2_tv_bbc_senators", "N2_bbc_senators", 1132, 240.0, 240.3),
  ("N3", "n3_tv_bbc_alford", "N3_bbc_alford", 1276, 487.5, 487.5),
  ("N4", "n4_tv_extradition", "N4_extradition_news", 1138, 610.48, 610.48),
- ("F1", "f1_tv_cbs_sentence", "F1_cbs_sentence", 594, 842.0, 842.0),
+ ("F1", "f1_tv_cbs_sentence", "F1_cbs_sentence", 594, 836.3, 836.3),
  ("F2", "f2_tv_curtis_green", "F2_curtis_green", 904, 864.55, 864.55),
  ("F3", "f3_tv_trump_lnc", "F3_trump_lnc", 621, 927.28, 927.28),
  ("F4", "f4_tv_ross_bitcoin2025", "F4_ross_bitcoin2025", 1325, 954.05, 954.05)]
