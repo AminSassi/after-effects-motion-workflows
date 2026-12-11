@@ -41,3 +41,6 @@ Placing a video file on an audio track with `overwriteClip` also drops its pictu
 - `make_footage_beds.py`: pre-roll and post-roll audio beds, loudness matched
 - `gen_main_plan.py`: the whole film. Breaks sit on chunk boundaries; it writes the narrator, music, footage and TV-sound tracks and the AI-gap positions
 - `scripts/rebuild_main.jsx`: backs up and wipes the sequence, places everything frame-exact and clears V2
+
+## Premiere cache gotcha
+Never overwrite a render that the project already uses. Premiere caches frame indexes by path, so a re-render with a different length gives "Frame substitution recursion attempt aborting". Give every re-render a new name (`_v2`, `_v3`); `gen_main_plan.py` prefers the newest `_vN` file.

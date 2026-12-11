@@ -20,7 +20,10 @@ BRK = [  # name, scene, clip, frames, v_cut (chunk boundary), vo_cut (sentence e
 BEDS = json.load(open(R + "/00_project_files/footage_beds.json")) if os.path.exists(R + "/00_project_files/footage_beds.json") else {}
 MUSIC = (glob.glob(R + "/00_project_files/music.*") or [None])[0]
 SFX = R + "/06_motion_graphics/assets/sfx/"
-chunks = {int(os.path.basename(f).split("_")[1]): f.replace("\\", "/") for f in glob.glob(MGR + "/chunk_*.mp4")}
+chunks = {}
+for f in sorted(glob.glob(MGR + "/chunk_*.mp4")):   # a re-rendered chunk gets a _v2 copy (Premiere caches by path): prefer it
+    n = int(os.path.basename(f).split("_")[1])
+    if n not in chunks or f.endswith("_v2.mp4"): chunks[n] = f.replace("\\", "/")
 for b in BRK:
     assert abs(b[4] / 15 - round(b[4] / 15)) < 1e-9, f"{b[0]}: v_cut {b[4]} is not a chunk boundary"
     assert 0 <= b[5] - b[4] <= 1.2, f"{b[0]}: narrator runs {b[5]-b[4]:.2f}s past the boundary"
@@ -40,7 +43,8 @@ for name, scene, clip, fr, cv, cvo in BRK:
     D = round(round((LEAD + fr / 30 + TAIL) * 30) / 30, 4)
     video(sv, cv, base); Tb = base + (cv - sv)
     vo(sa, cvo, at_a)                                    # narrator runs to the sentence end (may spill into the TV lead-in)
-    clips.append(dict(track="V1", file=MGR + "/footage_" + scene + ".mp4", src_in=0.0, src_out=D, at_main=round(Tb, 4), footage=name))
+    # TV renders get a new file name per re-render (_v2, _v3...): Premiere caches frame indexes by path
+    clips.append(dict(track="V1", file=MGR + "/footage_" + scene + "_v2.mp4", src_in=0.0, src_out=D, at_main=round(Tb, 4), footage=name))
     bed = BEDS.get(name)
     if bed: clips.append(dict(track="A2", file=bed["file"], src_in=0.0, src_out=round(bed["pre"] + fr / 30 + bed["post"], 4), at_main=round(Tb + LEAD - bed["pre"], 4), audio_only=True, footage=name))
     else: clips.append(dict(track="A2", file=FT + "/" + clip + ".mp4", src_in=0.0, src_out=round(fr / 30, 4), at_main=round(Tb + LEAD, 4), audio_only=True, footage=name))
