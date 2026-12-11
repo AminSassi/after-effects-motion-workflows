@@ -47,3 +47,9 @@ Never overwrite a render that the project already uses. Premiere caches frame in
 
 ## Never wipe the owner's tracks
 The rebuild script once cleared EVERY track and deleted the owner's background music (a nested sequence they placed on MAIN). `rebuild_main.jsx` now clears only the tracks the plan fills (plus V2). Music the owner arranges (for example a nested sequence of loops) is used as the source with `SEQ:<sequence name>`. It is cut into the narrator's segments on A4 at a bed level (a -15 LUFS master gets -14.5 dB, to about -30 LUFS), with 0.5 s Constant Power fades at every pause. A nested source also drops an empty video layer on a new track; remove it, or the sequence end jumps out.
+
+## Measure cuts in the real audio, with margin
+Three narrator cuts and eight footage joins were clipped by a few frames because they sat in pauses only 0.01–0.13 s wide, chosen from word timings. The method now:
+- **Narrator:** an RMS silence map of the VO plus faster-whisper on the VO around each break. `vo_cut` goes in the middle of the measured silence after the full stop. `speech_end` is recorded, and the TV's lead-in is lengthened per break (`lead = speech_end - v_cut + 0.55`), so the TV powers on only after the narrator has finished.
+- **Footage:** faster-whisper **medium.en** word boundaries plus a 10 ms RMS minimum, to choose the exact frame at each window edge. Then the cut clip is transcribed again and every join is read word by word.
+- Every edited media file (TV renders, MG chunks, audio beds) gets a versioned name, because of the Premiere cache.

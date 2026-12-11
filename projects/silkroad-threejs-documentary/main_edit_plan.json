@@ -12,127 +12,127 @@
    "track": "A1",
    "file": "C:/Users/ma267/Desktop/SilkRoad/00_project_files/SilkroadVO.mp3",
    "src_in": 210.0,
-   "src_out": 240.0,
+   "src_out": 240.41,
    "at_main": 231.1333
   },
   {
    "track": "A1",
    "file": "C:/Users/ma267/Desktop/SilkRoad/00_project_files/SilkroadVO.mp3",
-   "src_in": 240.0,
-   "src_out": 465.0,
-   "at_main": 304.3
+   "src_in": 240.41,
+   "src_out": 466.53,
+   "at_main": 305.0766
   },
   {
    "track": "A1",
    "file": "C:/Users/ma267/Desktop/SilkRoad/00_project_files/SilkroadVO.mp3",
-   "src_in": 465.0,
-   "src_out": 690.92,
-   "at_main": 573.8333
+   "src_in": 466.53,
+   "src_out": 690.97,
+   "at_main": 576.5966
   },
   {
    "track": "A1",
    "file": "C:/Users/ma267/Desktop/SilkRoad/00_project_files/SilkroadVO.mp3",
-   "src_in": 690.92,
-   "src_out": 825.88,
-   "at_main": 838.2866
+   "src_in": 690.97,
+   "src_out": 825.99,
+   "at_main": 839.8699
   },
   {
    "track": "A1",
    "file": "C:/Users/ma267/Desktop/SilkRoad/00_project_files/SilkroadVO.mp3",
-   "src_in": 825.88,
-   "src_out": 855.72,
-   "at_main": 994.7466
+   "src_in": 825.99,
+   "src_out": 855.79,
+   "at_main": 996.6232
   },
   {
    "track": "A1",
    "file": "C:/Users/ma267/Desktop/SilkRoad/00_project_files/SilkroadVO.mp3",
-   "src_in": 855.72,
-   "src_out": 915.0,
-   "at_main": 1055.9533
+   "src_in": 855.79,
+   "src_out": 915.38,
+   "at_main": 1062.4565
   },
   {
    "track": "A1",
    "file": "C:/Users/ma267/Desktop/SilkRoad/00_project_files/SilkroadVO.mp3",
-   "src_in": 915.0,
-   "src_out": 960.88,
-   "at_main": 1136.6333
+   "src_in": 915.38,
+   "src_out": 961.05,
+   "at_main": 1143.4465
   },
   {
    "track": "A1",
    "file": "C:/Users/ma267/Desktop/SilkRoad/00_project_files/SilkroadVO.mp3",
-   "src_in": 960.88,
+   "src_in": 961.05,
    "src_out": 1038.17,
-   "at_main": 1227.2133
+   "at_main": 1234.1832
   },
   {
    "track": "A2",
-   "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics/assets/footage/N1_dpr_princess_bride_bed.wav",
+   "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics/assets/footage/N1_dpr_princess_bride_bed_v3.wav",
    "src_in": 0.0,
-   "src_out": 21.5633,
+   "src_out": 21.4733,
    "at_main": 210.15,
    "audio_only": true,
    "footage": "N1"
   },
   {
    "track": "A2",
-   "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics/assets/footage/N2_bbc_senators_bed.wav",
+   "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics/assets/footage/N2_bbc_senators_bed_v3.wav",
    "src_in": 0.0,
-   "src_out": 43.9967,
-   "at_main": 261.2833,
+   "src_out": 44.3133,
+   "at_main": 261.4033,
    "audio_only": true,
    "footage": "N2"
   },
   {
    "track": "A2",
-   "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics/assets/footage/N3_bbc_alford_bed.wav",
+   "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics/assets/footage/N3_bbc_alford_bed_v3.wav",
    "src_in": 0.0,
-   "src_out": 44.8633,
-   "at_main": 529.45,
+   "src_out": 46.0433,
+   "at_main": 531.1166,
    "audio_only": true,
    "footage": "N3"
   },
   {
    "track": "A2",
-   "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics/assets/footage/N4_extradition_news_bed.wav",
+   "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics/assets/footage/N4_extradition_news_bed_v3.wav",
    "src_in": 0.0,
-   "src_out": 39.0733,
-   "at_main": 799.8333,
+   "src_out": 39.4833,
+   "at_main": 800.9566,
    "audio_only": true,
    "footage": "N4"
   },
   {
    "track": "A2",
-   "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics/assets/footage/F1_cbs_sentence_bed.wav",
+   "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics/assets/footage/F1_cbs_sentence_bed_v3.wav",
    "src_in": 0.0,
-   "src_out": 21.94,
-   "at_main": 973.3666,
+   "src_out": 22.0033,
+   "at_main": 975.2099,
    "audio_only": true,
    "footage": "F1"
   },
   {
    "track": "A2",
-   "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics/assets/footage/F2_curtis_green_bed.wav",
+   "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics/assets/footage/F2_curtis_green_bed_v3.wav",
    "src_in": 0.0,
-   "src_out": 31.8767,
-   "at_main": 1024.7366,
+   "src_out": 36.7233,
+   "at_main": 1026.3232,
    "audio_only": true,
    "footage": "F2"
   },
   {
    "track": "A2",
-   "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics/assets/footage/F3_trump_lnc_bed.wav",
+   "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics/assets/footage/F3_trump_lnc_bed_v3.wav",
    "src_in": 0.0,
-   "src_out": 22.31,
-   "at_main": 1115.3833,
+   "src_out": 22.04,
+   "at_main": 1121.9765,
    "audio_only": true,
    "footage": "F3"
   },
   {
    "track": "A2",
-   "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics/assets/footage/F4_ross_bitcoin2025_bed.wav",
+   "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics/assets/footage/F4_ross_bitcoin2025_bed_v3.wav",
    "src_in": 0.0,
-   "src_out": 45.36,
-   "at_main": 1182.6333,
+   "src_out": 45.73,
+   "at_main": 1189.0365,
    "audio_only": true,
    "footage": "F4"
   },
@@ -162,14 +162,6 @@
   },
   {
    "track": "A3",
-   "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics/assets/sfx/tv_knob_soft.wav",
-   "src_in": 0.0,
-   "src_out": 0.5,
-   "at_main": 261.3333,
-   "sfx": "N2"
-  },
-  {
-   "track": "A3",
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics/assets/sfx/tv_on_soft.wav",
    "src_in": 0.0,
    "src_out": 1.3,
@@ -181,23 +173,15 @@
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics/assets/sfx/tv_off_soft.wav",
    "src_in": 0.0,
    "src_out": 1.0,
-   "at_main": 303.5,
+   "at_main": 303.8666,
    "sfx": "N2"
   },
   {
    "track": "A3",
-   "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics/assets/sfx/tv_knob_soft.wav",
-   "src_in": 0.0,
-   "src_out": 0.5,
-   "at_main": 529.5,
-   "sfx": "N3"
-  },
-  {
-   "track": "A3",
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics/assets/sfx/tv_on_soft.wav",
    "src_in": 0.0,
    "src_out": 1.3,
-   "at_main": 529.95,
+   "at_main": 531.1666,
    "sfx": "N3"
   },
   {
@@ -205,7 +189,7 @@
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics/assets/sfx/tv_off_soft.wav",
    "src_in": 0.0,
    "src_out": 1.0,
-   "at_main": 573.0333,
+   "at_main": 574.2499,
    "sfx": "N3"
   },
   {
@@ -213,7 +197,7 @@
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics/assets/sfx/tv_on_soft.wav",
    "src_in": 0.0,
    "src_out": 1.3,
-   "at_main": 799.4833,
+   "at_main": 801.0066,
    "sfx": "N4"
   },
   {
@@ -221,7 +205,7 @@
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics/assets/sfx/tv_off_soft.wav",
    "src_in": 0.0,
    "src_out": 1.0,
-   "at_main": 836.5666,
+   "at_main": 838.0899,
    "sfx": "N4"
   },
   {
@@ -229,7 +213,7 @@
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics/assets/sfx/tv_on_soft.wav",
    "src_in": 0.0,
    "src_out": 1.3,
-   "at_main": 973.0166,
+   "at_main": 974.8599,
    "sfx": "F1"
   },
   {
@@ -237,7 +221,7 @@
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics/assets/sfx/tv_off_soft.wav",
    "src_in": 0.0,
    "src_out": 1.0,
-   "at_main": 993.0666,
+   "at_main": 994.8432,
    "sfx": "F1"
   },
   {
@@ -245,7 +229,7 @@
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics/assets/sfx/tv_on_soft.wav",
    "src_in": 0.0,
    "src_out": 1.3,
-   "at_main": 1024.5166,
+   "at_main": 1026.3732,
    "sfx": "F2"
   },
   {
@@ -253,23 +237,15 @@
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics/assets/sfx/tv_off_soft.wav",
    "src_in": 0.0,
    "src_out": 1.0,
-   "at_main": 1054.4333,
+   "at_main": 1060.8565,
    "sfx": "F2"
-  },
-  {
-   "track": "A3",
-   "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics/assets/sfx/tv_knob_soft.wav",
-   "src_in": 0.0,
-   "src_out": 0.5,
-   "at_main": 1115.4333,
-   "sfx": "F3"
   },
   {
    "track": "A3",
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics/assets/sfx/tv_on_soft.wav",
    "src_in": 0.0,
    "src_out": 1.3,
-   "at_main": 1115.8833,
+   "at_main": 1122.3165,
    "sfx": "F3"
   },
   {
@@ -277,7 +253,7 @@
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics/assets/sfx/tv_off_soft.wav",
    "src_in": 0.0,
    "src_out": 1.0,
-   "at_main": 1135.8333,
+   "at_main": 1142.2665,
    "sfx": "F3"
   },
   {
@@ -285,7 +261,7 @@
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics/assets/sfx/tv_on_soft.wav",
    "src_in": 0.0,
    "src_out": 1.3,
-   "at_main": 1182.2833,
+   "at_main": 1189.0865,
    "sfx": "F4"
   },
   {
@@ -293,7 +269,7 @@
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics/assets/sfx/tv_off_soft.wav",
    "src_in": 0.0,
    "src_out": 1.0,
-   "at_main": 1225.5333,
+   "at_main": 1232.3365,
    "sfx": "F4"
   },
   {
@@ -303,79 +279,79 @@
    "src_out": 210.0,
    "at_main": 0.0,
    "music": true,
-   "gain_db": -14.5
+   "gain_db": -18.5
   },
   {
    "track": "A4",
    "file": "SEQ:Nested Sequence 02",
    "src_in": 210.0,
-   "src_out": 240.0,
+   "src_out": 240.41,
    "at_main": 231.1333,
    "music": true,
-   "gain_db": -14.5
+   "gain_db": -18.5
   },
   {
    "track": "A4",
    "file": "SEQ:Nested Sequence 02",
-   "src_in": 240.0,
-   "src_out": 465.0,
-   "at_main": 304.3,
+   "src_in": 240.41,
+   "src_out": 466.53,
+   "at_main": 305.0766,
    "music": true,
-   "gain_db": -14.5
+   "gain_db": -18.5
   },
   {
    "track": "A4",
    "file": "SEQ:Nested Sequence 02",
-   "src_in": 465.0,
-   "src_out": 690.92,
-   "at_main": 573.8333,
+   "src_in": 466.53,
+   "src_out": 690.97,
+   "at_main": 576.5966,
    "music": true,
-   "gain_db": -14.5
+   "gain_db": -18.5
   },
   {
    "track": "A4",
    "file": "SEQ:Nested Sequence 02",
-   "src_in": 690.92,
-   "src_out": 825.88,
-   "at_main": 838.2866,
+   "src_in": 690.97,
+   "src_out": 825.99,
+   "at_main": 839.8699,
    "music": true,
-   "gain_db": -14.5
+   "gain_db": -18.5
   },
   {
    "track": "A4",
    "file": "SEQ:Nested Sequence 02",
-   "src_in": 825.88,
-   "src_out": 855.72,
-   "at_main": 994.7466,
+   "src_in": 825.99,
+   "src_out": 855.79,
+   "at_main": 996.6232,
    "music": true,
-   "gain_db": -14.5
+   "gain_db": -18.5
   },
   {
    "track": "A4",
    "file": "SEQ:Nested Sequence 02",
-   "src_in": 855.72,
-   "src_out": 915.0,
-   "at_main": 1055.9533,
+   "src_in": 855.79,
+   "src_out": 915.38,
+   "at_main": 1062.4565,
    "music": true,
-   "gain_db": -14.5
+   "gain_db": -18.5
   },
   {
    "track": "A4",
    "file": "SEQ:Nested Sequence 02",
-   "src_in": 915.0,
-   "src_out": 960.88,
-   "at_main": 1136.6333,
+   "src_in": 915.38,
+   "src_out": 961.05,
+   "at_main": 1143.4465,
    "music": true,
-   "gain_db": -14.5
+   "gain_db": -18.5
   },
   {
    "track": "A4",
    "file": "SEQ:Nested Sequence 02",
-   "src_in": 960.88,
+   "src_in": 961.05,
    "src_out": 1038.17,
-   "at_main": 1227.2133,
+   "at_main": 1234.1832,
    "music": true,
-   "gain_db": -14.5
+   "gain_db": -18.5
   },
   {
    "track": "V1",
@@ -483,9 +459,9 @@
   },
   {
    "track": "V1",
-   "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/footage_n2_tv_bbc_senators_v2.mp4",
+   "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/footage_n2_tv_bbc_senators_v3.mp4",
    "src_in": 0.0,
-   "src_out": 43.1667,
+   "src_out": 43.5333,
    "at_main": 261.1333,
    "footage": "N2"
   },
@@ -494,7 +470,7 @@
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/chunk_17_04m00s-04m15s_agencies_split_v2.mp4",
    "src_in": 0.0,
    "src_out": 15.0,
-   "at_main": 304.3,
+   "at_main": 304.6666,
    "chunk": 17
   },
   {
@@ -502,7 +478,7 @@
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/chunk_18_04m15s-04m30s_der_irs_force_v2.mp4",
    "src_in": 0.0,
    "src_out": 15.0,
-   "at_main": 319.3,
+   "at_main": 319.6666,
    "chunk": 18
   },
   {
@@ -510,7 +486,7 @@
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/chunk_20_04m45s-05m00s_green_trap.mp4",
    "src_in": 0.0,
    "src_out": 15.0,
-   "at_main": 349.3,
+   "at_main": 349.6666,
    "chunk": 20
   },
   {
@@ -518,7 +494,7 @@
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/chunk_22_05m15s-05m30s_350k_vanish.mp4",
    "src_in": 0.0,
    "src_out": 15.0,
-   "at_main": 379.3,
+   "at_main": 379.6666,
    "chunk": 22
   },
   {
@@ -526,7 +502,7 @@
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/chunk_23_05m30s-05m45s_hit_order_v2.mp4",
    "src_in": 0.0,
    "src_out": 15.0,
-   "at_main": 394.3,
+   "at_main": 394.6666,
    "chunk": 23
   },
   {
@@ -534,7 +510,7 @@
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/chunk_25_06m00s-06m15s_proof_theft.mp4",
    "src_in": 0.0,
    "src_out": 15.0,
-   "at_main": 424.3,
+   "at_main": 424.6666,
    "chunk": 25
   },
   {
@@ -542,7 +518,7 @@
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/chunk_26_06m15s-06m30s_friendlychemist.mp4",
    "src_in": 0.0,
    "src_out": 15.0,
-   "at_main": 439.3,
+   "at_main": 439.6666,
    "chunk": 26
   },
   {
@@ -550,7 +526,7 @@
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/chunk_27_06m30s-06m45s_five_targets.mp4",
    "src_in": 0.0,
    "src_out": 15.0,
-   "at_main": 454.3,
+   "at_main": 454.6666,
    "chunk": 27
   },
   {
@@ -558,7 +534,7 @@
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/chunk_28_06m45s-07m00s_no_victims_v2.mp4",
    "src_in": 0.0,
    "src_out": 15.0,
-   "at_main": 469.3,
+   "at_main": 469.6666,
    "chunk": 28
   },
   {
@@ -566,15 +542,15 @@
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/chunk_31_07m30s-07m45s_date_search.mp4",
    "src_in": 0.0,
    "src_out": 15.0,
-   "at_main": 514.3,
+   "at_main": 514.6666,
    "chunk": 31
   },
   {
    "track": "V1",
-   "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/footage_n3_tv_bbc_alford_v2.mp4",
+   "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/footage_n3_tv_bbc_alford_v3.mp4",
    "src_in": 0.0,
-   "src_out": 44.5333,
-   "at_main": 529.3,
+   "src_out": 45.4,
+   "at_main": 529.6666,
    "footage": "N3"
   },
   {
@@ -582,7 +558,7 @@
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/chunk_32_07m45s-08m00s_altoid_email_v2.mp4",
    "src_in": 0.0,
    "src_out": 15.0,
-   "at_main": 573.8333,
+   "at_main": 575.0666,
    "chunk": 32
   },
   {
@@ -590,7 +566,7 @@
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/chunk_33_08m00s-08m15s_server_copy_v2.mp4",
    "src_in": 0.0,
    "src_out": 15.0,
-   "at_main": 588.8333,
+   "at_main": 590.0666,
    "chunk": 33
   },
   {
@@ -598,7 +574,7 @@
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/chunk_36_08m45s-09m00s_alias_peel.mp4",
    "src_in": 0.0,
    "src_out": 15.0,
-   "at_main": 633.8333,
+   "at_main": 635.0666,
    "chunk": 36
   },
   {
@@ -606,7 +582,7 @@
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/chunk_37_09m00s-09m15s_open_laptop.mp4",
    "src_in": 0.0,
    "src_out": 15.0,
-   "at_main": 648.8333,
+   "at_main": 650.0666,
    "chunk": 37
   },
   {
@@ -614,7 +590,7 @@
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/chunk_39_09m30s-09m45s_online.mp4",
    "src_in": 0.0,
    "src_out": 15.0,
-   "at_main": 678.8333,
+   "at_main": 680.0666,
    "chunk": 39
   },
   {
@@ -622,7 +598,7 @@
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/chunk_42_10m15s-10m30s_drive_copy_v2.mp4",
    "src_in": 0.0,
    "src_out": 15.0,
-   "at_main": 723.8333,
+   "at_main": 725.0666,
    "chunk": 42
   },
   {
@@ -630,7 +606,7 @@
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/chunk_43_10m30s-10m45s_congrats_gary.mp4",
    "src_in": 0.0,
    "src_out": 15.0,
-   "at_main": 738.8333,
+   "at_main": 740.0666,
    "chunk": 43
   },
   {
@@ -638,7 +614,7 @@
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/chunk_44_10m45s-11m00s_fall_guy.mp4",
    "src_in": 0.0,
    "src_out": 15.0,
-   "at_main": 753.8333,
+   "at_main": 755.0666,
    "chunk": 44
   },
   {
@@ -646,15 +622,15 @@
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/chunk_45_11m00s-11m15s_the_numbers.mp4",
    "src_in": 0.0,
    "src_out": 15.0,
-   "at_main": 768.8333,
+   "at_main": 770.0666,
    "chunk": 45
   },
   {
    "track": "V1",
-   "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/footage_n4_tv_extradition_v2.mp4",
+   "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/footage_n4_tv_extradition_v3.mp4",
    "src_in": 0.0,
-   "src_out": 38.5333,
-   "at_main": 798.8333,
+   "src_out": 38.8333,
+   "at_main": 800.0666,
    "footage": "N4"
   },
   {
@@ -662,7 +638,7 @@
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/chunk_47_11m30s-11m45s_seven_counts_v2.mp4",
    "src_in": 0.0,
    "src_out": 15.0,
-   "at_main": 837.3666,
+   "at_main": 838.8999,
    "chunk": 47
   },
   {
@@ -670,7 +646,7 @@
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/chunk_48_11m45s-12m00s_maryland_case_v2.mp4",
    "src_in": 0.0,
    "src_out": 15.0,
-   "at_main": 852.3666,
+   "at_main": 853.8999,
    "chunk": 48
   },
   {
@@ -678,7 +654,7 @@
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/chunk_50_12m15s-12m30s_force_schemes_v2.mp4",
    "src_in": 0.0,
    "src_out": 15.0,
-   "at_main": 882.3666,
+   "at_main": 883.8999,
    "chunk": 50
   },
   {
@@ -686,7 +662,7 @@
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/chunk_51_12m30s-12m45s_bridges_theft_v2.mp4",
    "src_in": 0.0,
    "src_out": 15.0,
-   "at_main": 897.3666,
+   "at_main": 898.8999,
    "chunk": 51
   },
   {
@@ -694,7 +670,7 @@
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/chunk_52_12m45s-13m00s_agents_sentenced.mp4",
    "src_in": 0.0,
    "src_out": 15.0,
-   "at_main": 912.3666,
+   "at_main": 913.8999,
    "chunk": 52
   },
   {
@@ -702,15 +678,15 @@
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/chunk_53_13m00s-13m15s_forrest_bench.mp4",
    "src_in": 0.0,
    "src_out": 15.0,
-   "at_main": 927.3666,
+   "at_main": 928.8999,
    "chunk": 53
   },
   {
    "track": "V1",
-   "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/footage_f1_tv_cbs_sentence_v2.mp4",
+   "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/footage_f1_tv_cbs_sentence_v3.mp4",
    "src_in": 0.0,
-   "src_out": 21.5,
-   "at_main": 972.3666,
+   "src_out": 21.7333,
+   "at_main": 973.8999,
    "footage": "F1"
   },
   {
@@ -718,7 +694,7 @@
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/chunk_56_13m45s-14m00s_max_sentence.mp4",
    "src_in": 0.0,
    "src_out": 15.0,
-   "at_main": 993.8666,
+   "at_main": 995.6332,
    "chunk": 56
   },
   {
@@ -726,15 +702,15 @@
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/chunk_57_14m00s-14m15s_doors_shredder.mp4",
    "src_in": 0.0,
    "src_out": 15.0,
-   "at_main": 1008.8666,
+   "at_main": 1010.6332,
    "chunk": 57
   },
   {
    "track": "V1",
-   "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/footage_f2_tv_curtis_green_v2.mp4",
+   "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/footage_f2_tv_curtis_green_v3.mp4",
    "src_in": 0.0,
-   "src_out": 31.3667,
-   "at_main": 1023.8666,
+   "src_out": 36.0333,
+   "at_main": 1025.6332,
    "footage": "F2"
   },
   {
@@ -742,7 +718,7 @@
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/chunk_58_14m15s-14m30s_green_voice.mp4",
    "src_in": 0.0,
    "src_out": 15.0,
-   "at_main": 1055.2333,
+   "at_main": 1061.6665,
    "chunk": 58
   },
   {
@@ -750,7 +726,7 @@
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/chunk_59_14m30s-14m45s_mask_passed_v2.mp4",
    "src_in": 0.0,
    "src_out": 15.0,
-   "at_main": 1070.2333,
+   "at_main": 1076.6665,
    "chunk": 59
   },
   {
@@ -758,7 +734,7 @@
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/chunk_60_14m45s-15m00s_tower_cell.mp4",
    "src_in": 0.0,
    "src_out": 15.0,
-   "at_main": 1085.2333,
+   "at_main": 1091.6665,
    "chunk": 60
   },
   {
@@ -766,7 +742,7 @@
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/footage_f3_tv_trump_lnc_v2.mp4",
    "src_in": 0.0,
    "src_out": 21.4,
-   "at_main": 1115.2333,
+   "at_main": 1121.6665,
    "footage": "F3"
   },
   {
@@ -774,7 +750,7 @@
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/chunk_62_15m15s-15m30s_the_promise.mp4",
    "src_in": 0.0,
    "src_out": 15.0,
-   "at_main": 1136.6333,
+   "at_main": 1143.0665,
    "chunk": 62
   },
   {
@@ -782,15 +758,15 @@
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/chunk_63_15m30s-15m45s_pardon.mp4",
    "src_in": 0.0,
    "src_out": 15.0,
-   "at_main": 1151.6333,
+   "at_main": 1158.0665,
    "chunk": 63
   },
   {
    "track": "V1",
-   "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/footage_f4_tv_ross_bitcoin2025_v2.mp4",
+   "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/footage_f4_tv_ross_bitcoin2025_v3.mp4",
    "src_in": 0.0,
-   "src_out": 44.7,
-   "at_main": 1181.6333,
+   "src_out": 45.0667,
+   "at_main": 1188.0665,
    "footage": "F4"
   },
   {
@@ -798,7 +774,7 @@
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/chunk_65_16m00s-16m15s_donation_trail.mp4",
    "src_in": 0.0,
    "src_out": 15.0,
-   "at_main": 1226.3333,
+   "at_main": 1233.1332,
    "chunk": 65
   },
   {
@@ -806,7 +782,7 @@
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/chunk_66_16m15s-16m30s_who_is_ross.mp4",
    "src_in": 0.0,
    "src_out": 15.0,
-   "at_main": 1241.3333,
+   "at_main": 1248.1332,
    "chunk": 66
   },
   {
@@ -814,7 +790,7 @@
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/chunk_68_16m45s-17m00s_chain_free_v2.mp4",
    "src_in": 0.0,
    "src_out": 15.0,
-   "at_main": 1271.3333,
+   "at_main": 1278.1332,
    "chunk": 68
   },
   {
@@ -822,7 +798,7 @@
    "file": "C:/Users/ma267/Desktop/SilkRoad/06_motion_graphics_renders/chunk_70_17m15s-17m18s_end_card.mp4",
    "src_in": 0.0,
    "src_out": 3.1666666666666665,
-   "at_main": 1301.3333,
+   "at_main": 1308.1332,
    "chunk": 70
   }
  ],
@@ -849,92 +825,92 @@
   },
   {
    "chunk": 19,
-   "at": 334.3,
+   "at": 334.6666,
    "dur": 15.0
   },
   {
    "chunk": 21,
-   "at": 364.3,
+   "at": 364.6666,
    "dur": 15.0
   },
   {
    "chunk": 24,
-   "at": 409.3,
+   "at": 409.6666,
    "dur": 15.0
   },
   {
    "chunk": 29,
-   "at": 484.3,
+   "at": 484.6666,
    "dur": 15.0
   },
   {
    "chunk": 30,
-   "at": 499.3,
+   "at": 499.6666,
    "dur": 15.0
   },
   {
    "chunk": 34,
-   "at": 603.8333,
+   "at": 605.0666,
    "dur": 15.0
   },
   {
    "chunk": 35,
-   "at": 618.8333,
+   "at": 620.0666,
    "dur": 15.0
   },
   {
    "chunk": 38,
-   "at": 663.8333,
+   "at": 665.0666,
    "dur": 15.0
   },
   {
    "chunk": 40,
-   "at": 693.8333,
+   "at": 695.0666,
    "dur": 15.0
   },
   {
    "chunk": 41,
-   "at": 708.8333,
+   "at": 710.0666,
    "dur": 15.0
   },
   {
    "chunk": 46,
-   "at": 783.8333,
+   "at": 785.0666,
    "dur": 15.0
   },
   {
    "chunk": 49,
-   "at": 867.3666,
+   "at": 868.8999,
    "dur": 15.0
   },
   {
    "chunk": 54,
-   "at": 942.3666,
+   "at": 943.8999,
    "dur": 15.0
   },
   {
    "chunk": 55,
-   "at": 957.3666,
+   "at": 958.8999,
    "dur": 15.0
   },
   {
    "chunk": 61,
-   "at": 1100.2333,
+   "at": 1106.6665,
    "dur": 15.0
   },
   {
    "chunk": 64,
-   "at": 1166.6333,
+   "at": 1173.0665,
    "dur": 15.0
   },
   {
    "chunk": 67,
-   "at": 1256.3333,
+   "at": 1263.1332,
    "dur": 15.0
   },
   {
    "chunk": 69,
-   "at": 1286.3333,
+   "at": 1293.1332,
    "dur": 15.0
   }
  ],
@@ -943,58 +919,74 @@
    "name": "N1",
    "v_cut": 210.0,
    "vo_cut": 210.0,
+   "speech_end": 209.64,
+   "lead": 1.0,
    "at": 210.0,
    "dur": 21.1333
   },
   {
    "name": "N2",
    "v_cut": 240.0,
-   "vo_cut": 240.0,
+   "vo_cut": 240.41,
+   "speech_end": 240.12,
+   "lead": 1.0,
    "at": 261.133,
-   "dur": 43.1667
+   "dur": 43.5333
   },
   {
    "name": "N3",
    "v_cut": 465.0,
-   "vo_cut": 465.0,
-   "at": 529.3,
-   "dur": 44.5333
+   "vo_cut": 466.53,
+   "speech_end": 466.3,
+   "lead": 1.85,
+   "at": 529.667,
+   "dur": 45.4
   },
   {
    "name": "N4",
    "v_cut": 690.0,
-   "vo_cut": 690.92,
-   "at": 798.833,
-   "dur": 38.5333
+   "vo_cut": 690.97,
+   "speech_end": 690.74,
+   "lead": 1.29,
+   "at": 800.067,
+   "dur": 38.8333
   },
   {
    "name": "F1",
    "v_cut": 825.0,
-   "vo_cut": 825.88,
-   "at": 972.367,
-   "dur": 21.5
+   "vo_cut": 825.99,
+   "speech_end": 825.76,
+   "lead": 1.31,
+   "at": 973.9,
+   "dur": 21.7333
   },
   {
    "name": "F2",
    "v_cut": 855.0,
-   "vo_cut": 855.72,
-   "at": 1023.867,
-   "dur": 31.3667
+   "vo_cut": 855.79,
+   "speech_end": 855.54,
+   "lead": 1.09,
+   "at": 1025.633,
+   "dur": 36.0333
   },
   {
    "name": "F3",
    "v_cut": 915.0,
-   "vo_cut": 915.0,
-   "at": 1115.233,
+   "vo_cut": 915.38,
+   "speech_end": 915.16,
+   "lead": 1.0,
+   "at": 1121.667,
    "dur": 21.4
   },
   {
    "name": "F4",
    "v_cut": 960.0,
-   "vo_cut": 960.88,
-   "at": 1181.633,
-   "dur": 44.7
+   "vo_cut": 961.05,
+   "speech_end": 960.82,
+   "lead": 1.37,
+   "at": 1188.067,
+   "dur": 45.0667
   }
  ],
- "total": 1304.5032999999999
+ "total": 1311.3032
 }
