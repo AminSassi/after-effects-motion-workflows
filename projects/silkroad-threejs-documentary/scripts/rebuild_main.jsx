@@ -3,7 +3,7 @@ function rebuild(plan){var p=app.project,log=[],seq=null;
  for(var i=0;i<p.sequences.numSequences;i++)if(p.sequences[i].name==plan.seq)seq=p.sequences[i];
  if(!seq)return "no seq";
  // backup copy of the current MAIN
- var hasBk=false;for(var i=0;i<p.sequences.numSequences;i++)if(p.sequences[i].name==plan.seq+" (before corrections)")hasBk=true;
+ var hasBk=false;for(var i=0;i<p.sequences.numSequences;i++)if(p.sequences[i].name.indexOf("OLD - ")==0||p.sequences[i].name==plan.seq+" (before corrections)")hasBk=true;
  if(!hasBk){seq.clone();for(var i=0;i<p.sequences.numSequences;i++)if(p.sequences[i].name==plan.seq+" Copy")p.sequences[i].name=plan.seq+" (before corrections)";}
  for(var tr=0;tr<seq.videoTracks.numTracks;tr++){var t=seq.videoTracks[tr];for(var j=t.clips.numItems-1;j>=0;j--)t.clips[j].remove(false,false);}
  for(var tr=0;tr<seq.audioTracks.numTracks;tr++){var t=seq.audioTracks[tr];for(var j=t.clips.numItems-1;j>=0;j--)t.clips[j].remove(false,false);}
@@ -20,6 +20,6 @@ function rebuild(plan){var p=app.project,log=[],seq=null;
  // placing a video file on an audio track also drops its picture on V2: remove it
  var v2=seq.videoTracks[1];for(var j=v2.clips.numItems-1;j>=0;j--)v2.clips[j].remove(false,false);
  var o={log:log,end:seq.end/254016000000,V2:v2.clips.numItems};
- for(var tr=0;tr<2;tr++){var t=seq.audioTracks[tr];var a=[];for(var j=0;j<t.clips.numItems;j++){var x=t.clips[j];a.push(Math.round(x.start.seconds*100)/100+"-"+Math.round(x.end.seconds*100)/100+"@"+Math.round(x.inPoint.seconds*100)/100);}o["A"+(tr+1)]=a;}
+ for(var tr=0;tr<3;tr++){var t=seq.audioTracks[tr];var a=[];for(var j=0;j<t.clips.numItems;j++){var x=t.clips[j];a.push(Math.round(x.start.seconds*100)/100+"-"+Math.round(x.end.seconds*100)/100+"@"+Math.round(x.inPoint.seconds*100)/100);}o["A"+(tr+1)]=a;}
  var v=[];var t=seq.videoTracks[0];for(var j=0;j<t.clips.numItems;j++){var x=t.clips[j];v.push(x.name.substr(0,8)+" "+Math.round(x.start.seconds*100)/100+"-"+Math.round(x.end.seconds*100)/100+"@"+Math.round(x.inPoint.seconds*100)/100);}
  o.V1=v;return o;}
