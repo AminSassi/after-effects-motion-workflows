@@ -7,65 +7,73 @@
 // CHUNK 33 · 08:00–08:15 · "...at gmail.com. Alford took the name to the rest of the investigation. At first, few people took him seriously. But the pieces were
 // starting to fall into place anyway. In July 2013, investigators managed to copy the Silk Road's main server,"
 // 0.21 at gmail.com · 2.17 took the name · 3.75 investigation · 5.13 few people · 6.45 seriously · 7.73 the pieces · 9.57 place anyway · 10.91 July 2013 · 13.15 copy the · 14.37 main server
-import { THREE, createStage, seg, E, lerp, clamp, hash, loadFonts, P, cutout, photoCanvas, sheet, typer, yarn, labelStrip, rig, drift, setOpacity } from "../../lib/paper.js";
-import { deskSet, drop, folder, serverBox } from "../../lib/kit2.js";
+// REBUILD (owner: "the card disappeared weirdly", "the server copy is weird"): the name card lands on the case folders, then gets skewered on a spike file
+// and stays in view; three jigsaw pieces lock together; a detailed rack is copied down a cable into an external drive with a progress ring.
+// NOTE: the timeline cuts this chunk at 7.5 s for the BBC footage break, so 7.3–7.7 holds still.
+import { THREE, createStage, seg, E, lerp, clamp, hash, loadFonts, typer, sheet, labelStrip, paperCanvas, rig, drift, tungsten } from "../../lib/paper.js";
+import { deskSet, drop, folder } from "../../lib/kit2.js";
+import { spikeFile, jigsaw, serverRack, extDrive } from "../../lib/kit4.js";
 
 await loadFonts();
-const st = await createStage({ duration: 15, offset: 480, dof: { focus: 6, aperture: 0.0016, maxblur: 0.008 }, bloom: { strength: 0.12, radius: 0.4, threshold: 0.9 }, grain: 0.06, envIntensity: 0.1, exposure: 0.88 });
-const { camera } = st; const { scene, lamp, flat, place } = deskSet(st, { seed: 141, w: 36, h: 24, lamp: { pos: [-1.0, 8.0, 4.0], target: [-1.0, 0, 0.4], power: 280, angle: 0.95 } });
+const st = await createStage({ duration: 15, offset: 480, dof: { focus: 6, aperture: 0.0016, maxblur: 0.008 }, bloom: { strength: 0.16, radius: 0.4, threshold: 0.86 }, grain: 0.06, envIntensity: 0.1, exposure: 0.9 });
+const { camera } = st; const { scene, lamp, flat, place } = deskSet(st, { seed: 141, w: 36, h: 24, lamp: { pos: [-1.0, 8.0, 4.0], target: [-0.5, 0, 0.4], power: 300, angle: 0.95 } });
 
-// the name card
-const nm = typer(2.8, [{ text: "rossulbricht at gmail dot com", t0: -9, font: "500 44px MONO", color: "#5a4a40" }, { text: "ROSS ULBRICHT", t0: 0.3, cps: 18, font: "900 86px PF" }], { cw: 1100, ch: 330, seed: 142 });
+const nm = typer(2.8, [{ text: "rossulbricht@gmail.com", t0: -9, font: "500 44px MONO", color: "#5a4a40" }, { text: "ROSS ULBRICHT", t0: 0.3, cps: 18, font: "900 86px PF" }], { cw: 1100, ch: 330, seed: 142 });
 const nmG = flat(nm.mesh, -4.0, 1.4, 0.04, 0.06);
-// the investigation's folders
-const fl = [["FBI  ·  NEW YORK", 0x0], ["HSI  ·  CHICAGO", 0x0], ["TASK FORCE  ·  BALTIMORE", 0x0]].map(([lab], i) => { const f = folder(lab, { seed: 150 + i, w: 2.6 }); return place(f, 1.0 + i * 0.12, 0.6 - i * 0.1, (hash(i) - 0.5) * 0.12, 0.06 * i); });
-const top = place(folder("CASE FILE  ·  SILK ROAD", { seed: 160, w: 2.6 }), 1.3, 0.62, 0.08, 0.26);
-const doubt = flat(sheet(labelStrip("FEW TOOK HIM SERIOUSLY", { font: "italic 400 52px PF" }), 3.0), 1.2, 2.7, -0.03, 0.035);
-// the pieces line up: three cards in a row, joined by thread
-const piece = (lines, seed) => { const c = typer(2.2, lines.map((l) => ({ t0: -9, ...l })), { cw: 900, ch: 300, seed }); c.set(0); return c.mesh; };
-const pA = flat(piece([{ text: "altoid", font: "900 70px PF" }, { text: "first post · Jan 2011", font: "italic 400 46px PF" }], 171), -5.4, -2.4, 0.3, 0.04);
-const pB = flat(piece([{ text: "the email", font: "900 70px PF" }, { text: "Oct 2011 post", font: "italic 400 46px PF" }], 172), -2.6, -3.4, -0.25, 0.04);
-const pC = flat(piece([{ text: "the name", font: "900 70px PF" }, { text: "Ross Ulbricht", font: "italic 400 46px PF" }], 173), 0.2, -2.6, 0.2, 0.04);
-const row = [[-4.8, -1.4], [-2.4, -1.4], [0.0, -1.4]];
-const thread = yarn([new THREE.Vector3(-3.7, 0.08, -1.4), new THREE.Vector3(-2.4, 0.08, -1.43), new THREE.Vector3(-1.1, 0.08, -1.4)], { r: 0.014 }); scene.add(thread);
-// the server and its copy
-const srv = serverBox({ label: "SILK ROAD" }); const srvG = place(srv.group, 6.6, 0.2, -0.15);
-const cpy = serverBox({ label: "COPY" }); const cpyG = place(cpy.group, 10.2, 0.2, 0.0);
-const srvLab = flat(sheet(labelStrip("THE SITE'S MAIN SERVER", { font: "500 44px MONO" }), 2.8), 6.6, 2.1, -0.04, 0.035);
-const july = flat(sheet(labelStrip("JULY 2013  ·  COPIED", { font: "500 50px MONO", color: "#9c2a22" }), 2.6), 10.2, 2.1, 0.03, 0.035);
-const beam = new THREE.Group(); scene.add(beam); const bits = [];
-for (let i = 0; i < 26; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.07, 0.07), new THREE.MeshBasicMaterial({ color: i % 3 ? 0xffd28a : 0x9fe0b0, toneMapped: false })); beam.add(b); bits.push(b); }
-const lamp2 = (await import("../../lib/paper.js")).tungsten(scene, { pos: [8.4, 7.0, 6.0], target: [8.4, 0, 0.8], power: 260, angle: 0.75, penumbra: 0.9, fill: 0.0 });
+const fl = ["FBI  ·  NEW YORK", "HSI  ·  CHICAGO", "TASK FORCE  ·  BALTIMORE"].map((lab, i) => place(folder(lab, { seed: 150 + i, w: 2.6 }), 1.0 + i * 0.12, 0.6 - i * 0.1, (hash(i) - 0.5) * 0.12, 0.06 * i));
+const inv = flat(sheet(labelStrip("THE REST OF THE INVESTIGATION", { font: "500 42px MONO" }), 2.8), 1.2, -0.95, 0.0, 0.035);
+const spike = place(spikeFile(), 4.0, 2.0, 0);
+const doubt = flat(sheet(labelStrip("FEW TOOK HIM SERIOUSLY", { font: "italic 400 52px PF" }), 2.8), 4.6, 3.35, -0.03, 0.035);
+// jigsaw pieces
+const face = (a, b, seed) => { const c = paperCanvas(800, 800, { base: "#ece4d0", seed, fibers: 120 }); const g = c.getContext("2d"); g.textAlign = "center"; g.fillStyle = "#1b1714";
+  g.font = "900 120px PF"; g.fillText(a, 400, 380); g.font = "italic 400 64px PF"; g.fillStyle = "#5a4a40"; g.fillText(b, 400, 500); return c; };
+const S = 1.6, cx = -2.4, cz = -1.7;
+const pcs = [jigsaw({ s: S, slot: false, face: face("altoid", "first post · 2011", 171) }), jigsaw({ s: S, face: face("the email", "Oct 2011 post", 172) }), jigsaw({ s: S, tab: false, face: face("the name", "Ross Ulbricht", 173) })]
+  .map((p, i) => place(p, cx + (i - 1) * 2.6, cz - 1.2 + (i % 2) * 1.0, [0.5, -0.4, 0.35][i], 0));
+const pieces = flat(sheet(labelStrip("THE PIECES FALL INTO PLACE", { font: "500 42px MONO" }), 2.8), cx, cz + 1.45, 0, 0.035);
+// rack + drive + cable
+const rack = serverRack({ label: "SILK ROAD" }); const rackG = place(rack.group, 7.4, -0.4, -0.15);
+const drv = extDrive(); const drvG = place(drv.group, 9.6, 0.7, -0.25);
+const srvLab = flat(sheet(labelStrip("THE SITE'S MAIN SERVER", { font: "500 42px MONO" }), 2.5), 7.3, 1.25, -0.04, 0.035);
+const july = flat(sheet(labelStrip("JULY 2013  ·  COPIED", { font: "500 48px MONO", color: "#9c2a22" }), 2.3), 9.8, 1.9, 0.03, 0.035);
+const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(7.95, 0.5, -0.5), new THREE.Vector3(8.3, 0.06, -0.3), new THREE.Vector3(8.9, 0.04, 0.2), new THREE.Vector3(9.25, 0.1, 0.55)]);
+const cable = new THREE.Mesh(new THREE.TubeGeometry(curve, 60, 0.025, 8), new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.5 })); cable.castShadow = true; scene.add(cable);
+const pulses = []; for (let i = 0; i < 7; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 8), new THREE.MeshBasicMaterial({ color: 0xffcf7a, toneMapped: false })); scene.add(m); pulses.push(m); }
+const lamp2 = tungsten(scene, { pos: [8.4, 7.0, 6.0], target: [8.4, 0.5, 0.0], power: 300, angle: 0.7, penumbra: 0.9, fill: 0.0 });
 
 const cam = rig(camera, [
   { t: 0.0, p: [-4.0, 3.4, 4.4], l: [-4.0, 0, 1.4], fov: 38 },
   { t: 2.2, p: [-2.4, 4.2, 5.2], l: [-1.6, 0, 1.2], fov: 42 },
-  { t: 4.6, p: [1.0, 4.8, 5.8], l: [1.2, 0, 1.4], fov: 42 },
-  { t: 6.9, p: [1.1, 4.6, 5.9], l: [1.2, 0, 1.6], fov: 42 },
-  { t: 8.4, p: [-2.0, 5.4, 3.6], l: [-2.4, 0, -1.4], fov: 46 },
-  { t: 9.8, p: [-2.2, 5.0, 2.8], l: [-2.4, 0, -1.4], fov: 44 },
-  { t: 11.4, p: [6.0, 4.0, 6.6], l: [6.8, 0.3, 1.0], fov: 40 },
-  { t: 13.2, p: [7.4, 4.6, 7.6], l: [8.3, 0.3, 1.0], fov: 44 },
-  { t: 15.0, p: [8.0, 4.2, 7.4], l: [8.4, 0.3, 1.1], fov: 42 },
+  { t: 4.4, p: [1.4, 4.4, 5.2], l: [1.6, 0, 1.2], fov: 42 },
+  { t: 6.2, p: [4.2, 2.6, 5.4], l: [4.1, 0.3, 2.3], fov: 38 },
+  { t: 7.6, p: [4.0, 2.4, 5.1], l: [4.1, 0.3, 2.4], fov: 37 },
+  { t: 8.6, p: [-2.4, 5.0, 2.6], l: [-2.4, 0, -1.6], fov: 46 },
+  { t: 10.4, p: [-2.4, 4.4, 2.0], l: [-2.4, 0, -1.5], fov: 44 },
+  { t: 11.8, p: [6.9, 1.9, 2.9], l: [7.4, 0.85, -0.4], fov: 40 },
+  { t: 13.2, p: [8.0, 3.2, 5.2], l: [8.4, 0.5, 0.1], fov: 42 },
+  { t: 15.0, p: [8.6, 2.7, 4.4], l: [8.8, 0.4, 0.2], fov: 40 },
 ], st);
 function update3d(t) {
-  cam(t); drift(camera, t, 0.008); nm.set(t);
-  // name card slides into the folders at "to the rest of the investigation"
-  const sk = E.cubicInOut(seg(t, 2.3, 3.7)); nmG.position.x = lerp(-4.0, 1.3, sk); nmG.position.z = lerp(1.4, 0.7, sk); nmG.position.y = 0.06 + Math.sin(sk * Math.PI) * 0.3 + sk * 0.1; nmG.rotation.y = lerp(0.04, -0.06, sk);
-  fl.forEach((f, i) => drop(f, t, 1.8 + i * 0.15, { h: 0.4 }));
-  // a folder lands on top of it: "few took him seriously"
-  drop(top, t, 5.2, { h: 0.9, dur: 0.7 }); drop(doubt, t, 6.3, { h: 0.3 });
-  // the pieces slide into a row
-  [[pA, 0], [pB, 1], [pC, 2]].forEach(([g, i]) => { drop(g, t, 7.6 + i * 0.2, { h: 0.3 }); const k = E.cubicInOut(seg(t, 8.4 + i * 0.25, 9.6 + i * 0.25));
-    g.userData.p0 ??= g.position.clone(); g.userData.r0 ??= g.rotation.y; g.position.x = lerp(g.userData.p0.x, row[i][0], k); g.position.z = lerp(g.userData.p0.z, row[i][1], k); g.rotation.y = lerp(g.userData.r0, 0, k); });
-  thread.draw(E.cubicInOut(seg(t, 9.9, 10.6)));
-  // server + copy
-  drop(srvG, t, 10.8, { h: 0.5 }); drop(srvLab, t, 11.0, { h: 0.3 }); srv.leds(t, t > 10.8 ? 1 : 0);
-  const ck = seg(t, 13.1, 14.6); drop(cpyG, t, 13.0, { h: 0.2, dur: 0.9 }); cpy.leds(t * 0.7, ck); setOpacity(cpyG, 0.25 + 0.75 * E.smooth(ck)); cpyG.visible = t > 13.0;
+  cam(t); drift(camera, t, 0.007); nm.set(t);
+  fl.forEach((f, i) => drop(f, t, 1.8 + i * 0.15, { h: 0.4 })); drop(inv, t, 3.7, { h: 0.3 });
+  // card: slides onto the folders, then up and down onto the spike (stays visible)
+  const sk = E.cubicInOut(seg(t, 2.3, 3.7)), up = E.cubicInOut(seg(t, 5.0, 5.8)), dn = E.cubicIn(seg(t, 5.8, 6.15));
+  const fx = lerp(-4.0, 1.3, sk), fz = lerp(1.4, 0.7, sk), fy = 0.06 + Math.sin(sk * Math.PI) * 0.3 + sk * 0.3;
+  const spx = 4.0 + 0.85, spz = 2.0;
+  nmG.position.set(lerp(fx, spx, up), lerp(fy, 1.05, up) - dn * 0.62 + (t > 6.15 ? Math.exp(-10 * (t - 6.15)) * Math.sin((t - 6.15) * 30) * 0.02 : 0), lerp(fz, spz, up));
+  nmG.rotation.y = lerp(lerp(0.04, -0.06, sk), 0.12, up); nmG.rotation.z = up * dn * 0.05;
+  drop(spike, t, 4.9, { h: 0.3 }); drop(doubt, t, 6.4, { h: 0.3 });
+  // jigsaw: drop in scattered, slide and lock together
+  pcs.forEach((g, i) => { drop(g, t, 7.75 + i * 0.18, { h: 0.5 }); const k = E.cubicInOut(seg(t, 8.5 + i * 0.25, 9.55)); g.userData.p0 ??= g.position.clone(); g.userData.r0 ??= g.rotation.y;
+    g.position.x = lerp(g.userData.p0.x, cx + (i - 1) * S, k); g.position.z = lerp(g.userData.p0.z, cz, k); g.rotation.y = lerp(g.userData.r0, 0, k);
+    g.position.y = (t > 9.55 ? Math.exp(-12 * (t - 9.55)) * Math.abs(Math.sin((t - 9.55) * 26)) * 0.05 : 0) + (k > 0 && k < 1 ? Math.sin(k * Math.PI) * 0.12 : 0); });
+  drop(pieces, t, 9.7, { h: 0.3 });
+  // rack + copy
+  drop(rackG, t, 10.8, { h: 0.5 }); drop(srvLab, t, 11.1, { h: 0.3 }); rack.leds(t, t > 11.0 ? 1 : 0); rack.door(E.cubicInOut(seg(t, 12.2, 13.0)));
+  drop(drvG, t, 12.6, { h: 0.4 }); cable.visible = t > 12.9; const ck = clamp((t - 13.15) / 1.85) * 0.87; drv.draw(t > 13.15 ? E.sineInOut(clamp(ck / 0.87)) * 0.87 : 0, t);
+  pulses.forEach((m, i) => { const u = (t * 0.8 + i / pulses.length) % 1; m.visible = t > 13.15; m.position.copy(curve.getPointAt(u)); m.position.y += 0.03; });
   drop(july, t, 13.3, { h: 0.3 });
-  bits.forEach((b, i) => { const u = ((t * 0.9 + i / bits.length) % 1); const on = t > 13.15; b.visible = on; const a = new THREE.Vector3(7.9, 0.25, 0.2), z = new THREE.Vector3(8.9, 0.25, 0.2);
-    b.position.lerpVectors(a, z, u); b.position.y += Math.sin(u * Math.PI) * 0.6; });
-  lamp.setPower(1 - 0.4 * E.smooth(seg(t, 10.6, 11.8))); lamp2.setPower(0.05 + 0.95 * E.smooth(seg(t, 10.4, 11.4)));
+  lamp.setPower(1 - 0.45 * E.smooth(seg(t, 10.6, 11.8))); lamp2.setPower(0.05 + 0.95 * E.smooth(seg(t, 10.4, 11.4)));
 }
 st.start(update3d);
 </script></body></html>

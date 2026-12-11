@@ -28,18 +28,18 @@ const card = typer(4.4, [
 ], { header: "SUBJECT FILE  ·  No. 01", ch: 560 });
 const cardG = flat(card.mesh, 0.2, 0.0, -0.03);
 const austin = flat(sheet(await photoCanvas(P("02_locations/Austin_Texas_UTD_Penn_State/Austin_Texas_lead.jpg"), { crop: [0.05, 0.05, 0.9, 0.85], mode: "sepia", px: 1100, frame: "print", seed: 8, contrast: 1.15 }), 3.4), 3.6, -1.7, 0.09, 0.02);
-const young = flat(sheet(await photoCanvas(P("01_characters/Ross_Ulbricht_DPR/Ross_Ulbricht_Young_Closeup.jpg"), { crop: [0.05, 0.0, 0.9, 1.0], mode: "bw", px: 800, aspect: 0.86, frame: "polaroid", caption: "Ross", captionFont: "italic 400 64px PF", seed: 12 }), 2.1), -2.9, 2.3, 0.14, 0.03);
+const young = flat(sheet(await photoCanvas(P("01_characters/Ross_Ulbricht_DPR/Ross_Ulbricht_Young_Closeup.jpg"), { crop: [0.05, 0.0, 0.9, 1.0], mode: "bw", px: 800, aspect: 0.86, frame: "polaroid", caption: "Ross", captionFont: "italic 400 64px PF", seed: 12 }), 2.0), -2.2, 2.75, 0.1, 0.03);
 const medalImg = await photoCanvas(P("03_documents_and_exhibits/Bitcoin_Tor_and_Economics_Ludwig_von_Mises/WikiArticle_EagleScout_01_Eagle_Scout_medal_Boy_Scouts_of_America_png.png"), { mode: "color", frame: "none", px: 600 });
 const medal = new THREE.Group(); const mm = cutout(medalImg, 1.5, { rough: 0.45, metal: 0.25 }); mm.rotation.x = -Math.PI / 2; medal.add(mm); medal.position.set(3.4, 0.05, 1.35); medal.rotation.y = -0.2; scene.add(medal);
 const eagle = flat(sheet(labelStrip("EAGLE SCOUT", { font: "900 92px PF", padX: 50, padY: 28 }), 2.5), 3.4, 2.55, 0.03, 0.03);
 const few = flat(sheet(labelStrip("a rank few scouts ever reach", { font: "italic 400 60px PF", base: "#efe6d2" }), 2.7), 3.6, 3.15, -0.02, 0.03);
 
 const cam = rig(camera, [
-  { t: 0.0, p: [-4.9, 5.2, 2.4], l: [-4.9, 0, 0.1], fov: 32 },
-  { t: 1.8, p: [-3.6, 5.6, 3.6], l: [-3.2, 0, 0.0], fov: 32 },
+  { t: 0.0, p: [-4.9, 6.6, 2.8], l: [-4.9, 0, 0.1], fov: 34 },
+  { t: 1.8, p: [-3.8, 6.2, 3.8], l: [-3.4, 0, 0.0], fov: 33 },
   { t: 4.4, p: [0.0, 4.8, 3.6], l: [0.2, 0, 0.0], fov: 32 },
   { t: 7.2, p: [1.8, 5.0, 3.0], l: [1.6, 0, -0.5], fov: 34 },
-  { t: 9.6, p: [-2.4, 4.4, 5.4], l: [-2.2, 0, 1.8], fov: 32 },
+  { t: 9.6, p: [-2.2, 4.6, 6.4], l: [-2.1, 0, 2.6], fov: 32 },
   { t: 12.6, p: [3.0, 3.2, 5.6], l: [3.4, 0, 1.8], fov: 32 },
   { t: 15.0, p: [4.8, 2.6, 6.6], l: [3.5, 0.0, 2.1], fov: 31 },
 ], st);
@@ -50,8 +50,8 @@ function update3d(t) {
   const sw = E.cubicInOut(seg(t, 0.15, 0.85)) + E.cubicInOut(seg(t, 0.9, 1.6));
   const a = new THREE.Vector3(-6.2, 0, 0.2), b = new THREE.Vector3(-3.6, 0, 0.1);
   const ph = sw * Math.PI; const mid = a.clone().add(b).multiplyScalar(0.5), r = a.distanceTo(b) / 2;
-  cop.position.set(mid.x - Math.cos(ph) * r, 0.012 + Math.sin(ph) * 0.25, mid.z + Math.sin(ph) * 0.9);
-  crim.position.set(mid.x + Math.cos(ph) * r, 0.03 + Math.sin(ph) * 0.12, mid.z - Math.sin(ph) * 0.9);
+  cop.position.set(mid.x - Math.cos(ph) * r, 0.012 + Math.abs(Math.sin(ph)) * 0.55, mid.z + Math.sin(ph) * 0.3);
+  crim.position.set(mid.x + Math.cos(ph) * r, 0.03, mid.z - Math.sin(ph) * 0.3);
   card.set(t); drop(cardG, t, 2.4, { h: 1.0 });
   drop(austin, t, 5.6); drop(young, t, 8.3, { h: 1.4 }); drop(medal, t, 11.2, { h: 1.6, spin: 0.6 }); drop(eagle, t, 11.6); drop(few, t, 12.95);
 }

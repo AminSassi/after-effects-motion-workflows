@@ -53,10 +53,33 @@ Lessons from building the motion-graphics (MG) for a 17-minute true-crime docume
 - A photo that lies face-down and flips up ("the dead man is alive") needs the back label rotated by `(0, π, π)`, or it reads upside down.
 
 ## 6. Premiere placement
-- One bin and one sequence per part (1920×1080, 30 fps). MG clips go at `(N − first) × 15 s`; AI gaps stay truly empty; the VO is trimmed to the part's range.
+- **The owner wants ONE main sequence for the whole film**, never one sequence per part. (The earlier one-per-part setup was rejected.) MG clips go at `(N − first) × 15 s`; AI gaps stay truly empty; the VO is trimmed to the part's range.
 - With footage breaks, place everything from the edit-plan JSON:
   - VO segments on A1
   - TV renders on V1
   - footage audio on A2
   - split MG halves using in/out points
 - The MCP Bridge panel must be open in Premiere (Window > Extensions > MCP Bridge). The bridge only connects while that panel is open.
+
+## 7. Correction round: what the owner rejected and the fix
+- **Footage "in front of" the TV.** The fix: the screen is recessed behind a 4-piece bezel with a dark inner tunnel. The camera eases in until the screen fills the frame exactly (`dFill = (SH·1.04/2)/tan(fov/2) + screenZ`), holds with tiny drift, then pulls back at the end. The viewer must see the footage *inside* the set, then be inside it.
+- **VO cut mid-word.** Every break now has a video cut `c_v` and a VO cut `c_vo` (with `c_vo ≥ c_v`), and `c_vo` must fall inside a silent gap of the word-level SRT. A script checks this; never place a cut by eye. When the gap straddles a chunk boundary, cut the video exactly on the boundary and let the VO tail (silence) run into the TV render's 1 s lead-in. `gen_main_plan.py` builds the whole film from that list (VO segments on A1, MG pieces and TV renders on V1, footage audio on A2, AI gaps listed with their exact MAIN positions). `scripts/rebuild_main.jsx` backs up the sequence, wipes it and places everything, setting `inPoint`/`end` with Time objects for frame accuracy and calling `refreshMedia` on re-rendered files.
+- **"The box sucks / so basic."** Plain cubes, glass boxes and flat cards are out. `web/lib/kit4.js` adds detailed props:
+  - an escrow machine with a hinged lid, slot, sliding bolt and lamp
+  - a parcel with hinged flaps, tape and a label, plus a vacuum pouch
+  - a curbside mailbox with a flag
+  - extruded star rows and a mail chute
+  - a desk spike file
+  - jigsaw pieces that lock together
+  - a server rack with blinking 1U units, plus an external drive with a live progress ring
+  - a leather case book with riffling pages and a hidden cut-out (badge inside)
+  - jointed paper puppets on a marionette bar
+  - a cut-out-letter ransom note
+  - a bank-teller window with a sliding tray
+  - a wall safe behind a hinged picture
+  - a numbered locker wall, a duffel and a card reader
+  - a theatre stage (curtains, chasing-bulb marquee, trapdoor), plaster busts, a curved domino mask, and an auction lectern with a gavel
+- **Agencies that "never circled together"** (`web/lib/agency_rooms.js`): cut-away miniature offices in an arc around the Silk Road laptop. Walls rise, a pendant lamp turns on per room, and each room runs its own red thread (drawRange). Clocks spin and windows cycle day and night. Shutters roll down and padlock for "rarely shared". Two consecutive chunks share the module and a camera key (`CAM.chiEnd`), so the cut matches.
+- **Objects must never vanish or pop.** When a beat says "few took him seriously", the card goes somewhere visible (skewered on a spike file) instead of sliding under a folder.
+- **Chain-reaction finale.** A coin runs down the "theft" ramp, tips a seesaw, knocks the "hitman" standee onto a camera's shutter, the flash fires, a polaroid ejects and develops, lands on a pressure plate, and a string lifts the cage door so the mask flies out. Physical cause and effect reads far better than a row of domino cards.
+- Process: fix only what is flagged inside a scene, but always re-render the whole 15 s chunk. Rebuild from scratch the chunks the owner calls bad.

@@ -18,11 +18,15 @@ export async function footageTV({ name, frames, source, offset = 0, lead = 1.0, 
   const tv = new THREE.Group(); scene.add(tv);
   const wood = new THREE.MeshStandardMaterial({ color: 0x5a3a22, roughness: 0.55, metalness: 0.05 });
   const black = new THREE.MeshStandardMaterial({ color: 0x141312, roughness: 0.4 });
-  const body = new THREE.Mesh(new RoundedBoxGeometry(SW + 0.9, SH + 0.62, 1.6, 6, 0.12), wood); body.position.set(0, (SH + 0.62) / 2 + 0.22, -0.55); body.castShadow = body.receiveShadow = true; tv.add(body);
-  const bezel = new THREE.Mesh(new RoundedBoxGeometry(SW + 0.3, SH + 0.3, 0.12, 4, 0.06), black); bezel.position.set(-0.12, body.position.y + 0.05, 0.27); tv.add(bezel);
-  const panel = new THREE.Mesh(new THREE.BoxGeometry(0.28, SH + 0.2, 0.06), black); panel.position.set(SW / 2 + 0.22, body.position.y + 0.05, 0.25); tv.add(panel);
-  const knobs = [0.5, 0.0, -0.5].map((y, i) => { const k = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.08, 24), new THREE.MeshStandardMaterial({ color: 0xb9a27a, metalness: 0.8, roughness: 0.3 })); k.rotation.x = Math.PI / 2; k.position.set(SW / 2 + 0.22, body.position.y + y, 0.3); tv.add(k); return k; });
-  const led = new THREE.Mesh(new THREE.SphereGeometry(0.03, 12, 8), new THREE.MeshBasicMaterial({ color: 0xff3b2a, toneMapped: false })); led.position.set(SW / 2 + 0.22, body.position.y - SH / 2 + 0.05, 0.3); tv.add(led);
+  const body = new THREE.Mesh(new RoundedBoxGeometry(SW + 1.05, SH + 0.62, 1.6, 6, 0.12), wood); body.position.set(0, (SH + 0.62) / 2 + 0.22, -0.63); body.castShadow = body.receiveShadow = true; tv.add(body);
+  const SX = -0.12, SY = body.position.y + 0.05; const bez = new THREE.Group(); bez.position.set(SX, SY, 0.30); tv.add(bez);
+  const bw = 0.16, bd = 0.26; [[0, SH / 2 + bw / 2, SW + 2 * bw, bw], [0, -SH / 2 - bw / 2, SW + 2 * bw, bw], [-SW / 2 - bw / 2, 0, bw, SH], [SW / 2 + bw / 2, 0, bw, SH]].forEach(([x, y, w, h]) => {
+    const m = new THREE.Mesh(new RoundedBoxGeometry(w, h, bd, 3, 0.03), black); m.position.set(x, y, 0); m.castShadow = true; bez.add(m); });
+  // inner tunnel (the picture tube sits back inside the cabinet)
+  const tunnel = new THREE.Mesh(new THREE.BoxGeometry(SW + 0.02, SH + 0.02, 0.24), new THREE.MeshStandardMaterial({ color: 0x050505, roughness: 0.9, side: THREE.BackSide })); tunnel.position.set(SX, SY, 0.29); tv.add(tunnel);
+  const panel = new THREE.Mesh(new THREE.BoxGeometry(0.28, SH + 0.2, 0.06), black); panel.position.set(SW / 2 + 0.36, body.position.y + 0.05, 0.2); tv.add(panel);
+  const knobs = [0.5, 0.0, -0.5].map((y, i) => { const k = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.08, 24), new THREE.MeshStandardMaterial({ color: 0xb9a27a, metalness: 0.8, roughness: 0.3 })); k.rotation.x = Math.PI / 2; k.position.set(SW / 2 + 0.36, body.position.y + y, 0.25); tv.add(k); return k; });
+  const led = new THREE.Mesh(new THREE.SphereGeometry(0.03, 12, 8), new THREE.MeshBasicMaterial({ color: 0xff3b2a, toneMapped: false })); led.position.set(SW / 2 + 0.36, body.position.y - SH / 2 + 0.05, 0.25); tv.add(led);
   const feet = [-1, 1].map((s) => { const f = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.22, 1.2), black); f.position.set(s * (SW / 2 - 0.1), 0.11, -0.55); f.castShadow = true; tv.add(f); return f; });
   // antenna
   const ant = new THREE.Group(); ant.position.set(0.3, body.position.y + (SH + 0.62) / 2, -0.7); tv.add(ant);
@@ -32,8 +36,11 @@ export async function footageTV({ name, frames, source, offset = 0, lead = 1.0, 
   const cw = 1280, ch = 720; const cv = document.createElement("canvas"); cv.width = cw; cv.height = ch; const g = cv.getContext("2d");
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
   const sg = new THREE.PlaneGeometry(SW, SH, 32, 18); { const p = sg.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) / (SW / 2), y = p.getY(i) / (SH / 2); p.setZ(i, 0.06 * (1 - x * x) * (1 - y * y)); } }
-  const smat = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }); const screen = new THREE.Mesh(sg, smat); screen.position.set(-0.12, body.position.y + 0.05, 0.34); tv.add(screen);
-  const glassMat = new THREE.MeshBasicMaterial({ color: 0x0c100f, transparent: true, opacity: 0.85 }); const glass = new THREE.Mesh(sg, glassMat); glass.position.copy(screen.position); glass.position.z += 0.012; tv.add(glass);
+  const smat = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }); const screen = new THREE.Mesh(sg, smat); screen.position.set(SX, SY, 0.215); tv.add(screen);
+  const glassMat = new THREE.MeshBasicMaterial({ color: 0x0c100f, transparent: true, opacity: 0.85 }); const glass = new THREE.Mesh(sg, glassMat); glass.position.copy(screen.position); glass.position.z += 0.008; tv.add(glass);
+  // faint glass reflection: a soft diagonal sheen over the picture
+  const rc = document.createElement("canvas"); rc.width = 512; rc.height = 288; { const r = rc.getContext("2d"); const gr = r.createLinearGradient(0, 0, 512, 288); gr.addColorStop(0, "rgba(255,240,220,0.0)"); gr.addColorStop(0.32, "rgba(255,240,220,0.06)"); gr.addColorStop(0.42, "rgba(255,240,220,0.0)"); gr.addColorStop(1, "rgba(255,240,220,0.03)"); r.fillStyle = gr; r.fillRect(0, 0, 512, 288); }
+  const sheen = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(rc), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); sheen.position.copy(screen.position); sheen.position.z += 0.016; tv.add(sheen);
   const spill = new THREE.PointLight(0xbfd4ff, 0, 9, 1.6); spill.position.set(-0.12, 0.25, 2.2); scene.add(spill);
   // scanline overlay pattern
   const scan = document.createElement("canvas"); scan.width = 4; scan.height = 4; { const s = scan.getContext("2d"); s.fillStyle = "rgba(0,0,0,0)"; s.fillRect(0, 0, 4, 4); s.fillStyle = "rgba(0,0,0,0.22)"; s.fillRect(0, 2, 4, 1); }
@@ -47,7 +54,7 @@ export async function footageTV({ name, frames, source, offset = 0, lead = 1.0, 
   // dust in the lamp beam
   const N = 260, dpos = new Float32Array(N * 3), dseed = []; for (let i = 0; i < N; i++) dseed.push([hash(i * 3 + seed) * 12 - 6, hash(i * 3 + 1) * 4.5 + 0.2, hash(i * 3 + 2) * 2.0 - 3.0, hash(i + 77) * 6.28]);
   const dgeo = new THREE.BufferGeometry(); dgeo.setAttribute("position", new THREE.BufferAttribute(dpos, 3));
-  const dust = new THREE.Points(dgeo, new THREE.PointsMaterial({ color: 0xffe2b0, size: 0.018, transparent: true, opacity: 0.55, depthWrite: false })); scene.add(dust);
+  const dust = new THREE.Points(dgeo, new THREE.PointsMaterial({ color: 0xffe2b0, size: 0.018, transparent: true, opacity: 0.55, depthWrite: false })); dust.visible = false;
 
   // ---- frame loading ----
   let loaded = -2; const url = (i) => `/assets/footage/${name}/f${String(i).padStart(4, "0")}.jpg`;
@@ -70,14 +77,17 @@ export async function footageTV({ name, frames, source, offset = 0, lead = 1.0, 
   await firstWarm;
 
   const end = lead + frames / 30;
+  // full-frame distance: the picture (SH tall) fills ~96% of the frame height, bezel just visible at the sides
+  const SY0 = body.position.y + 0.05, FOV = 34, dFill = (SH * 1.04 / 2) / Math.tan((FOV / 2) * Math.PI / 180) + 0.215;
   const cam = rig(camera, [
-    { t: 0.0, p: [2.6 * side, 2.6, 7.4], l: [0, 1.5, 0], fov: 38 },
-    { t: lead + 1.6, p: [0.35 * side, 1.62, 5.0], l: [-0.12, 1.33, 0], fov: 34 },
-    { t: end - 0.2, p: [0.1 * side, 1.55, 4.55], l: [-0.12, 1.33, 0], fov: 34 },
-    { t: dur, p: [1.4 * side, 2.2, 6.4], l: [0, 1.3, 0], fov: 36 },
+    { t: 0.0, p: [3.0 * side, 2.9, 8.2], l: [0, SY0 - 0.15, 0], fov: 38 },
+    { t: lead, p: [0.9 * side, SY0 + 0.25, 5.6], l: [-0.12, SY0, 0], fov: FOV },
+    { t: lead + 2.2, p: [-0.12, SY0, dFill], l: [-0.12, SY0, 0], fov: FOV },
+    { t: end - 0.9, p: [-0.12, SY0, dFill - 0.04], l: [-0.12, SY0, 0], fov: FOV },
+    { t: dur, p: [1.6 * side, SY0 + 0.9, 6.8], l: [0, SY0 - 0.1, 0], fov: 37 },
   ], st);
   st.start((t) => {
-    cam(t); drift(camera, t, 0.004);
+    cam(t); drift(camera, t, t > lead + 2.2 && t < end - 0.9 ? 0.0015 : 0.004);
     // power on: white line expands to the full picture; power off: picture collapses to a dot
     const on = E.expoOut(seg(t, lead - 0.35, lead + 0.05)), off = seg(t, end, end + 0.32);
     const sy = t < end ? Math.max(0.006, on) : Math.max(0.004, 1 - E.expoIn(off) * 1.0), sx = t < end ? 1 : 1 - E.expoIn(seg(t, end + 0.18, end + 0.45));

@@ -7,37 +7,62 @@
 // CHUNK 18 · 04:15–04:30 · "...Der-Yeghiayan quietly infiltrated the site for nearly two years. And the IRS had its own man on the case. They rarely shared what they found.
 // One of the Baltimore agents was a DEA veteran named Carl Mark Force IV."
 // 0.85 Der-Yeghiayan · 2.91 the site · 3.79 two years · 5.13 the IRS · 6.17 own man · 7.73 rarely shared · 10.03 one of the Baltimore agents · 10.83 DEA veteran · 12.15 Carl Mark Force IV
+// REBUILD: same rooms as c17. Chicago agent sits at his screen while the clock spins and the window turns day/night; the IRS room drops in;
+// shutters roll down and padlock on every room; Baltimore's shutter rolls back up, one agent steps forward, and his portrait rises on an easel.
 import { THREE, createStage, seg, E, lerp, clamp, loadFonts, P, photoCanvas, sheet, labelStrip, rig, drift } from "../../lib/paper.js";
-import { buildAgencyMap, drop } from "../../lib/agency_map.js";
+import { buildRooms, W2, CAM, D, pop, fade } from "../../lib/agency_rooms.js";
 
 await loadFonts();
-const st = await createStage({ duration: 15, offset: 255, dof: { focus: 10, aperture: 0.0012, maxblur: 0.007 }, bloom: { strength: 0.1, radius: 0.4, threshold: 0.97 }, grain: 0.055, envIntensity: 0.1, exposure: 0.88 });
+const st = await createStage({ duration: 15, offset: 255, dof: { focus: 8, aperture: 0.0013, maxblur: 0.007 }, bloom: { strength: 0.16, radius: 0.45, threshold: 0.85 }, grain: 0.055, envIntensity: 0.1, exposure: 0.9 });
 const { camera, scene } = st;
-const S = await buildAgencyMap(st); const { city } = S;
-// Carl Force print (real photo) with typed tag, lands south-west of the Baltimore card
-const fP = city.bal.clone().add(new THREE.Vector3(0.6, 0, 5.8));
-const force = S.flat(sheet(await photoCanvas(P("01_characters/Carl_Force_DEA/Force_and_Bridges_Forbes_labelled_pair.jpg"), { crop: [0.539, 0.158, 0.386, 0.682], mode: "bw", px: 800, frame: "print", seed: 14, contrast: 1.1 }), 1.8), fP, 0.06, 0.04);
-const fTag = S.flat(sheet(labelStrip("CARL MARK FORCE IV  ·  DEA VETERAN", { font: "400 50px TW" }), 3.2), fP.clone().add(new THREE.Vector3(2.7, 0, 0.5)), 0.02, 0.04);
-const V = (p, dx = 0, dy = 0, dz = 0) => [p.x + dx, p.y + dy, p.z + dz];
+const S = await buildRooms(st); const R = S.rooms;
+// Jared label on the Chicago floor strip area
+const jl = sheet(labelStrip("JARED DER-YEGHIAYAN", { font: "400 54px TW" }), 1.9); const jG = new THREE.Group(); jl.rotation.x = -Math.PI / 2; jG.add(jl); jG.position.set(0, 0.03, D / 2 + 0.95); R.chi.group.add(jG);
+const tl = sheet(labelStrip("NEARLY TWO YEARS UNDERCOVER", { font: "500 46px MONO" }), 2.2); const tG = new THREE.Group(); tl.rotation.x = -Math.PI / 2; tG.add(tl); tG.position.set(0, 0.03, D / 2 + 1.85); R.chi.group.add(tG);
+const rs = sheet(labelStrip("THEY RARELY SHARED WHAT THEY FOUND", { font: "italic 400 64px PF" }), 5.6); const rsG = new THREE.Group(); rs.rotation.x = -Math.PI / 2; rsG.add(rs); rsG.position.set(0, 0.03, 4.3); scene.add(rsG);
+// Carl Force: an easel with his (real) print inside the Baltimore room, front-right
+const easel = new THREE.Group(); easel.position.set(0.85, 0, 0.55); easel.rotation.y = -0.35; R.bal.inner.add(easel);
+{ const wood = new THREE.MeshStandardMaterial({ color: 0x5a3d26, roughness: 0.8 });
+  [[-0.17, 0.12], [0.17, 0.12]].forEach(([x, rz]) => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.95, 0.025), wood); l.position.set(x, 0.45, 0.05); l.rotation.set(-0.12, 0, x > 0 ? -0.08 : 0.08); easel.add(l); });
+  const bl = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.9, 0.025), wood); bl.position.set(0, 0.44, -0.12); bl.rotation.x = 0.25; easel.add(bl);
+  const ledge = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.025, 0.06), wood); ledge.position.set(0, 0.36, 0.1); easel.add(ledge); }
+const print = sheet(await photoCanvas(P("01_characters/Carl_Force_DEA/Force_and_Bridges_Forbes_labelled_pair.jpg"), { crop: [0.539, 0.158, 0.386, 0.682], mode: "bw", px: 700, frame: "print", seed: 14, contrast: 1.1 }), 0.42);
+const printG = new THREE.Group(); printG.add(print); print.position.y = 0.3; printG.position.set(0, 0.37, 0.12); printG.rotation.x = -0.12; easel.add(printG);
+const plate = sheet(labelStrip("CARL MARK FORCE IV  ·  DEA", { font: "400 54px TW" }), 1.6); const plG = new THREE.Group(); plate.rotation.x = -Math.PI / 2; plG.add(plate); plG.position.set(0.55, 0.03, D / 2 + 1.4); R.bal.group.add(plG);
+const force = R.bal.agents[2]; const fx0 = force.position.clone();
+const A = (v) => v.toArray();
 const cam = rig(camera, [
-  { t: 0.0, p: V(city.chi, -0.8, 6.3, 5.1), l: V(city.chi, -1.5, 0, -1.7), fov: 37 },
-  { t: 1.6, p: V(city.chi, -2.8, 5.4, 6.6), l: V(city.chi, -3.0, 0, 2.0), fov: 36 },
-  { t: 4.4, p: V(city.chi, -2.2, 5.0, 6.8), l: V(city.chi, -2.8, 0, 2.4), fov: 35 },
-  { t: 6.4, p: V(city.ny, 5.6, 5.6, 6.6), l: V(city.ny, 4.4, 0, 1.8), fov: 36 },
-  { t: 8.8, p: [0, 21, 10], l: [0, 0, 0.6], fov: 42 },
-  { t: 11.6, p: V(fP, 1.6, 5.2, 3.0), l: V(fP, 1.6, 0, 0.2), fov: 36 },
-  { t: 15.0, p: V(fP, 1.7, 4.7, 2.5), l: V(fP, 1.7, 0, 0.25), fov: 34 },
+  { t: 0.0, ...CAM.chiEnd },
+  { t: 2.2, p: A(W2("chi", 0.2, 1.7, 2.2)), l: A(W2("chi", 0.15, 0.6, -0.45)), fov: 36 },
+  { t: 4.4, p: A(W2("chi", 0.6, 2.4, 3.6)), l: A(W2("chi", 0.3, 0.6, -0.2)), fov: 38 },
+  { t: 6.2, p: A(W2("irs", -0.4, 2.8, 4.6)), l: A(W2("irs", -0.2, 0.5, 0.2)), fov: 40 },
+  { t: 8.4, p: [0, 9.0, 11.2], l: [0, 0.4, -0.2], fov: 44 },
+  { t: 9.6, p: [-1.6, 7.6, 10.2], l: [-1.4, 0.4, -0.2], fov: 44 },
+  { t: 11.4, p: A(W2("bal", 0.7, 1.7, 3.0)), l: A(W2("bal", 0.6, 0.55, 0.4)), fov: 36 },
+  { t: 15.0, p: A(W2("bal", 0.75, 1.15, 2.15)), l: A(W2("bal", 0.72, 0.6, 0.5)), fov: 34 },
 ], st);
 function update3d(t) {
-  cam(t); drift(camera, t, 0.01); S.jared.set(t);
-  S.panes.forEach((p) => { p.scale.y = 1; p.visible = true; });
-  [S.cards.bal, S.cards.ny, S.cards.chi, S.sFBI].forEach((g) => { g.visible = true; });
-  drop(S.silG, t, 0.8, { h: 0.7 }); drop(S.jaredG, t, 0.9, { h: 0.5 });
-  drop(S.sIRS, t, 5.1, { h: 0.7 }); drop(S.irsCard, t, 5.6, { h: 0.5 });
-  // rarely shared: the glass between them goes smoky
-  const sm = E.smooth(seg(t, 7.7, 8.8)); S.glassM.opacity = lerp(0.32, 0.78, sm); S.glassM.color.setRGB(lerp(0.66, 0.16, sm), lerp(0.72, 0.15, sm), lerp(0.74, 0.15, sm));
-  S.lamp.setPower(1 - 0.15 * sm);
-  drop(force, t, 10.0, { h: 0.9 }); drop(fTag, t, 12.1, { h: 0.5 });
+  cam(t); drift(camera, t, 0.006);
+  for (const k of ["bal", "ny", "chi", "irs"]) { const r = R[k]; r.walls(1); r.agents.forEach((a) => { a.visible = true; a.scale.setScalar(1); }); r.ltG.visible = true; if (k !== "chi") r.lsG.visible = true; r.clock(10); r.sky(0.05); }
+  ["bal", "ny", "chi"].forEach((k) => R[k].lamp(1));
+  // Chicago: he sits at the screen, chat rows scroll, clock spins, window turns day/night
+  const sit = E.cubicInOut(seg(t, 0.4, 1.2)); const ja = R.chi.agents[0]; ja.position.set(lerp(0.15, 0.15, sit), lerp(0, -0.12, sit), lerp(0.2, -0.1, sit)); ja.rotation.y = lerp(0.2, Math.PI, sit);
+  const spin = E.sineInOut(seg(t, 3.0, 6.6)); R.chi.clock(10 + spin * 24 * 6); R.chi.sky(0.05 + spin * 6);
+  R.chi.lap.draw((g, w, h) => { g.fillStyle = "#0b1a14"; g.fillRect(0, 0, w, h); const off = (t * 220) % 160;
+    for (let i = -1; i < 7; i++) { const y = i * 160 - off + 120, me = (i + Math.floor(t * 220 / 160)) % 2 === 0; g.fillStyle = me ? "#3f7a4f" : "#5b6470"; const bw = 420 + ((i * 97 + Math.floor(t * 1.4)) % 5) * 90; g.fillRect(me ? w - bw - 80 : 80, y, bw, 100); } });
+  fade(jG, t, 0.95); tG.visible = false; { const k = seg(t, 0.75, 0.95); R.chi.lsG.visible = k < 1; R.chi.lsG.traverse((m) => { if (m.material) { m.material.transparent = true; m.material.opacity = 1 - k; } }); } S.threads.chi(E.cubicInOut(seg(t, 2.9, 3.8)));
+  // IRS room drops in
+  const dk = seg(t, 5.05, 5.7); R.irs.group.visible = dk > 0; R.irs.group.position.y = dk > 0 ? (1 - E.bounceOut(dk)) * 4.5 : 4.5; R.irs.lamp(E.smooth(seg(t, 5.6, 5.9)));
+  S.threads.irs(E.cubicInOut(seg(t, 6.15, 7.0)));
+  S.threads.bal(1); S.threads.ny(1);
+  // rarely shared: shutters roll down & padlock, one by one; Baltimore's rolls back up
+  ["bal", "ny", "chi", "irs"].forEach((k, i) => { const d = E.bounceOut(seg(t, 7.7 + i * 0.22, 8.4 + i * 0.22)); const u = k === "bal" ? E.cubicInOut(seg(t, 10.0, 10.8)) : 0; R[k].shutter(d * (1 - u)); });
+  fade(rsG, t, 8.2);
+  // one agent steps forward and turns; his portrait rises on the easel
+  const st2 = E.cubicInOut(seg(t, 10.7, 11.6)); force.position.set(lerp(fx0.x, 0.45, st2), 0, lerp(fx0.z, 0.6, st2)); force.rotation.y = lerp(force.rotation.y * 0 + 0.3, -0.25, st2);
+  const pr = E.cubicOut(seg(t, 10.85, 11.5)); printG.scale.setScalar(Math.max(0.001, pr)); printG.visible = pr > 0;
+  fade(plG, t, 12.1); R.bal.lamp(1 + 0.4 * E.smooth(seg(t, 10.6, 11.4)));
+  R.ny.lamp(1 - 0.6 * E.smooth(seg(t, 10.2, 11))); R.chi.lamp(1 - 0.6 * E.smooth(seg(t, 10.2, 11))); 
 }
 st.start(update3d);
 </script></body></html>

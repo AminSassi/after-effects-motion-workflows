@@ -7,74 +7,87 @@
 // CHUNK 12 · 02:45–03:00 · "...built cleverly. Every purchase was paid in Bitcoin. The money sat in escrow until the buyer confirmed the package had arrived.
 // Buyers and sellers left ratings, just like on eBay. Drugs came through the ordinary mail, vacuum sealed and disguised."
 // 1.77 every purchase · 2.75 Bitcoin · 3.97 money sat · 4.69 escrow · 5.85 confirmed · 6.95 arrived · 8.01 buyers and sellers · 9.05 ratings · 10.17 eBay · 11.07 drugs came · 11.99 ordinary mail · 12.6 vacuum sealed · 13.87 disguised
-import { THREE, createStage, seg, E, lerp, clamp, loadFonts, sheet, coin, typer, paperCanvas, enableShadows, tungsten, desk, labelStrip, rig, drift, settle, setOpacity } from "../../lib/paper.js";
+// REBUILD (owner note: "the box sucks and the animation"): a working escrow machine — coin drops through the slot, a bolt locks it, a parcel rides a chute
+// into the buyer's mailbox, the flag goes up, the bolt slides back and the coin rolls out to the seller; stars fill; the parcel opens on a vacuum-sealed pouch.
+import { THREE, createStage, seg, E, lerp, clamp, loadFonts, sheet, coin, labelStrip, rig, drift, setOpacity, tungsten } from "../../lib/paper.js";
+import { deskSet, drop } from "../../lib/kit2.js";
+import { escrowMachine, parcel, vacuumPouch, mailbox, starRow, chute, MAT, shadowAll } from "../../lib/kit4.js";
 
 await loadFonts();
-const st = await createStage({ duration: 15, offset: 165, dof: { focus: 6, aperture: 0.0016, maxblur: 0.008 }, bloom: { strength: 0.12, radius: 0.4, threshold: 0.95 }, grain: 0.055, envIntensity: 0.1, exposure: 0.85 });
-const { scene, camera } = st; enableShadows(st); scene.background = new THREE.Color(0x0d0a08);
-desk(scene, { base: "#5b4632", seed: 18, w: 24, h: 16 });
-const lamp = tungsten(scene, { pos: [0.5, 8, 4.5], target: [0, 0, 0], power: 250, angle: 0.8, penumbra: 0.9, fill: 0.14 });
-const flat = (m, x, z, ry = 0, y = 0.012) => { const g = new THREE.Group(); m.rotation.x = -Math.PI / 2; g.add(m); g.position.set(x, y, z); g.rotation.y = ry; scene.add(g); return g; };
+const st = await createStage({ duration: 15, offset: 165, dof: { focus: 6, aperture: 0.0014, maxblur: 0.007 }, bloom: { strength: 0.16, radius: 0.45, threshold: 0.88 }, grain: 0.055, envIntensity: 0.14, exposure: 0.9 });
+const { camera } = st; const { scene, lamp, flat, place } = deskSet(st, { seed: 18, w: 30, h: 20, lamp: { pos: [0.0, 8.5, 4.5], target: [0, 0.6, 0], power: 300, angle: 0.85 } });
+const lamp2 = tungsten(scene, { pos: [-3.8, 6.5, 1.0], target: [-3.4, 1.0, -1.5], power: 120, angle: 0.55, penumbra: 0.9, fill: 0 });
 
-// left: BUYER card · middle: glass escrow box · right: SELLER card
-const buyer = flat(sheet(labelStrip("BUYER", { font: "900 90px PF", padX: 60 }), 1.4), -3.6, 1.2, 0.04);
-const seller = flat(sheet(labelStrip("SELLER", { font: "900 90px PF", padX: 60 }), 1.5), 3.6, 1.2, -0.04);
-const glassM = new THREE.MeshPhysicalMaterial({ color: 0x9fb0b4, roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.07, clearcoat: 1, depthWrite: false, side: THREE.DoubleSide });
-const box = new THREE.Group(); const B = 1.25;
-const walls = new THREE.Mesh(new THREE.BoxGeometry(B, B, B), glassM); walls.position.y = B / 2; box.add(walls);
-const edges = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(B, B, B)), new THREE.LineBasicMaterial({ color: 0x4a3a2a })); edges.position.y = B / 2; box.add(edges);
-const lid = new THREE.Mesh(new THREE.BoxGeometry(B + 0.06, 0.05, B + 0.06), new THREE.MeshStandardMaterial({ color: 0x2b2420, metalness: 0.6, roughness: 0.35 })); lid.position.y = B + 0.03; box.add(lid);
-box.position.set(0, 0, 0.2); scene.add(box);
-const escL = flat(sheet(labelStrip("ESCROW", { font: "400 56px TW" }), 1.0), 0, 1.35, 0, 0.02);
-// coin travels buyer → box (waits) → seller
-const btc = coin(0.34); scene.add(btc);
-const pBuy = new THREE.Vector3(-3.6, 0.34, 0.2), pBox = new THREE.Vector3(0, 0.34, 0.2), pSell = new THREE.Vector3(3.6, 0.34, 0.2);
-// parcel: vacuum-sealed packet inside an ordinary envelope, slides along the front from seller → buyer
-const parcel = new THREE.Group();
-const env = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.06, 0.9), new THREE.MeshStandardMaterial({ color: 0xd9c49a, roughness: 0.85 })); env.position.y = 0.03; env.castShadow = env.receiveShadow = true; parcel.add(env);
-const stampC = paperCanvas(300, 200, { base: "#efe6d2", seed: 3, fibers: 40 }); { const g = stampC.getContext("2d"); g.strokeStyle = "#9c2a22"; g.lineWidth = 6; g.strokeRect(14, 14, 272, 172); g.font = "400 46px TW"; g.fillStyle = "#3a2d24"; g.textAlign = "center"; g.fillText("FIRST CLASS", 150, 110); }
-const stamp = sheet(stampC, 0.34); stamp.rotation.x = -Math.PI / 2; stamp.position.set(0.42, 0.065, -0.26); parcel.add(stamp);
-const addr = sheet(labelStrip("ordinary mail", { font: "italic 400 46px PF" }), 0.62); addr.rotation.x = -Math.PI / 2; addr.position.set(-0.08, 0.065, 0.12); parcel.add(addr);
-parcel.position.set(3.6, 0, 2.6); scene.add(parcel);
-// vacuum-sealed packet that slides out of the envelope at "vacuum sealed"
-const vac = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.07, 0.55, 8, 1, 6), new THREE.MeshPhysicalMaterial({ color: 0xcfd6d4, roughness: 0.15, metalness: 0, transmission: 0.4, thickness: 0.1, clearcoat: 1, transparent: true }));
-{ const p = vac.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); if (p.getY(i) > 0) p.setY(i, 0.035 + 0.025 * Math.cos(x * 3.5) * Math.cos(z * 5)); } vac.geometry.computeVertexNormals(); }
-vac.castShadow = true; scene.add(vac);
-const vacL = flat(sheet(labelStrip("VACUUM SEALED · DISGUISED", { font: "400 46px TW" }), 1.9), 0, 4.4, 0, 0.02);
-// rating cards drop on each side at "ratings"
-function stars(n, who) { const c = paperCanvas(900, 300, { base: "#f1ead9", seed: 40 + n, fibers: 120 }); const g = c.getContext("2d");
-  g.font = "500 40px MONO"; g.fillStyle = "rgba(40,30,25,0.65)"; g.fillText(who, 50, 70);
-  for (let i = 0; i < 5; i++) { const cx = 90 + i * 150, cy = 190; g.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 26 : 60; g.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); } g.closePath(); g.fillStyle = i < n ? "#b3121c" : "rgba(60,50,40,0.18)"; g.fill(); }
-  return c; }
-const rateB = flat(sheet(stars(5, "RATED THE SELLER"), 1.8), -3.5, -1.3, 0.06, 0.02), rateS = flat(sheet(stars(4, "RATED THE BUYER"), 1.8), 3.5, -1.3, -0.06, 0.02);
-const ebay = flat(sheet(labelStrip("just like eBay", { font: "italic 400 60px PF" }), 1.4), 0, -1.9, 0, 0.02);
+// centre: the escrow machine
+const esc = escrowMachine(); place(esc.group, 0, 0.2, 0);
+// buyer (left) / seller (right) plates
+const buyer = flat(sheet(labelStrip("BUYER", { font: "900 86px PF", padX: 60 }), 1.3), -3.2, 1.6, 0.04, 0.03);
+const seller = flat(sheet(labelStrip("SELLER", { font: "900 86px PF", padX: 60 }), 1.4), 3.3, 1.6, -0.04, 0.03);
+const paid = flat(sheet(labelStrip("EVERY PURCHASE  ·  PAID IN BITCOIN", { font: "500 46px MONO" }), 3.4), 0, 2.55, 0, 0.03);
+const sat = flat(sheet(labelStrip("THE MONEY SAT IN ESCROW", { font: "italic 400 58px PF" }), 2.8), 0, 3.25, 0, 0.03);
+// seller's shelf of parcels + chute to the buyer's mailbox along the back
+const shelf = new THREE.Group(); { const top = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.08, 1.1), MAT.wood()); top.position.y = 1.5; shelf.add(top);
+  [[-0.62, -0.45], [0.62, -0.45], [-0.62, 0.45], [0.62, 0.45]].forEach(([x, z]) => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.5, 0.08), MAT.wood()); l.position.set(x, 0.75, z); shelf.add(l); });
+  [[-0.3, 0.0, 0.5], [0.35, 0.15, 0.42]].forEach(([x, z, s], i) => { const p = parcel({ w: s, h: s * 0.6, d: s * 0.8, seed: 40 + i }); p.group.position.set(x, 0, z); shelf.add(p.group); p.group.position.y = 0; p.group.position.y = 0; p.group.translateY(0); p.group.position.y = 1.54; });
+  shadowAll(shelf); }
+place(shelf, 3.5, -1.5, 0);
+const cA = new THREE.Vector3(2.85, 1.58, -1.5), cB = new THREE.Vector3(-2.95, 1.12, -1.5);
+scene.add(chute(cA, cB, { w: 0.62 }));
+const mb = mailbox({ name: "BUYER" }); place(mb.group, -3.45, -1.5, Math.PI / 2);
+const conf = flat(sheet(labelStrip("PACKAGE ARRIVED  ·  CONFIRMED", { font: "500 44px MONO", color: "#2f6b40" }), 2.4), -3.6, -0.35, 0.04, 0.03);
+// the parcel that rides the chute
+const pk = parcel({ w: 0.5, h: 0.3, d: 0.4, label: "J. SMITH\n12 ELM ST", seed: 51 }); const pkG = new THREE.Group(); pkG.add(pk.group); scene.add(pkG);
+const pouch = vacuumPouch({ w: 0.38, d: 0.28 }); pk.group.add(pouch); pouch.position.set(0, 0.05, 0);
+// the coin
+const btc = coin(0.24); btc.rotation.x = Math.PI / 2; const btcG = new THREE.Group(); btcG.add(btc); scene.add(btcG);
+const pBuy = new THREE.Vector3(-3.2, 0.06, 1.0), pSlot = new THREE.Vector3(0, 1.85, 0.2), pIn = new THREE.Vector3(0, 0.5, 0.2), pSell = new THREE.Vector3(3.3, 0.06, 1.0);
+// ratings
+const sB = starRow(); place(sB.group, -3.2, 2.35, 0, 0.35); sB.group.rotation.x = -0.5; const sS = starRow(); place(sS.group, 3.3, 2.35, 0, 0.35); sS.group.rotation.x = -0.5;
+const rB = flat(sheet(labelStrip("RATED THE SELLER", { font: "500 40px MONO" }), 1.7), -3.2, 2.95, 0.03, 0.03), rS = flat(sheet(labelStrip("RATED THE BUYER", { font: "500 40px MONO" }), 1.7), 3.3, 2.95, -0.03, 0.03);
+const ebay = flat(sheet(labelStrip("JUST LIKE EBAY", { font: "italic 400 56px PF" }), 1.9), 0.0, 3.95, 0, 0.03);
+const mail = flat(sheet(labelStrip("ORDINARY MAIL  ·  VACUUM SEALED  ·  DISGUISED", { font: "500 42px MONO" }), 2.3), -0.9, 1.95, 0.02, 0.03);
 
 const cam = rig(camera, [
-  { t: 0.0, p: [-3.6, 1.9, 4.2], l: [-3.5, 0.3, 0.7], fov: 34 },
-  { t: 2.8, p: [-3.0, 1.7, 3.8], l: [-2.6, 0.4, 0.4], fov: 34 },
-  { t: 5.0, p: [0.8, 1.6, 3.0], l: [0, 0.6, 0.2], fov: 32 },
-  { t: 7.4, p: [2.6, 3.2, 5.0], l: [1.2, 0.2, 0.6], fov: 36 },
-  { t: 9.8, p: [0, 6.8, 3.2], l: [0, 0, -0.4], fov: 42 },
-  { t: 12.0, p: [2.4, 3.0, 6.2], l: [1.2, 0, 3.0], fov: 34 },
-  { t: 15.0, p: [0.6, 2.2, 6.0], l: [0.2, 0, 3.6], fov: 31 },
+  { t: 0.0, p: [0.6, 3.4, 6.2], l: [0, 1.0, 0.2], fov: 38 },
+  { t: 2.4, p: [-1.6, 2.6, 5.0], l: [-1.0, 0.9, 0.4], fov: 40 },
+  { t: 4.4, p: [0.3, 2.8, 4.4], l: [0, 1.2, 0.2], fov: 40 },
+  { t: 5.6, p: [1.2, 3.4, 4.0], l: [0.6, 1.3, -1.5], fov: 44 },
+  { t: 6.6, p: [-1.6, 3.0, 3.6], l: [-2.6, 1.2, -1.4], fov: 42 },
+  { t: 7.6, p: [0.8, 3.0, 5.2], l: [0.8, 1.0, 0.4], fov: 42 },
+  { t: 9.4, p: [0.0, 4.6, 7.6], l: [0, 1.0, 1.2], fov: 46 },
+  { t: 11.2, p: [-1.6, 2.8, 3.6], l: [-2.6, 0.8, -0.6], fov: 42 },
+  { t: 12.6, p: [-1.2, 1.6, 2.7], l: [-1.5, 0.25, 0.75], fov: 36 },
+  { t: 15.0, p: [-1.2, 2.3, 3.6], l: [-1.7, 0.35, 0.9], fov: 38 },
 ], st);
-function drop(g, t, t0, { dur = 0.6, h = 0.6 } = {}) { const s = settle(t, t0, dur); setOpacity(g, clamp(s.k * 4)); g.position.y = (g.userData.y0 ??= g.position.y) + s.lift * h; }
+const arc = (a, b, k, h) => a.clone().lerp(b, k).add(new THREE.Vector3(0, Math.sin(k * Math.PI) * h, 0));
 function update3d(t) {
-  cam(t); drift(camera, t, 0.008);
-  drop(buyer, t, 0.0); drop(seller, t, 0.3); drop(box, t, 3.8, { h: 1.2 }); drop(escL, t, 4.6);
-  // coin: appears on buyer at 2.75, flies into box 4.0–4.8, sits, leaves to seller 6.9–7.7
-  const c1 = E.cubicInOut(seg(t, 4.0, 4.9)), c2 = E.cubicInOut(seg(t, 6.9, 7.8));
-  btc.position.lerpVectors(pBuy, pBox, c1); if (c2 > 0) btc.position.lerpVectors(pBox, pSell, c2);
-  btc.position.y = 0.34 + Math.sin(c1 * Math.PI) * 1.2 + Math.sin(c2 * Math.PI) * 1.2 + (1 - E.expoOut(seg(t, 2.6, 3.3))) * 2.5;
-  btc.rotation.set(Math.PI / 2, Math.PI / 2, 0.2 * Math.sin(t * 1.3)); btc.visible = t > 2.6;
-  lid.position.y = B + 0.03 + (1 - E.expoOut(seg(t, 4.7, 5.2))) * 0.6 * (t > 4.0 ? 1 : 0) + E.expoOut(seg(t, 6.8, 7.1)) * 0.6 * (1 - E.expoOut(seg(t, 7.9, 8.3)));
-  // parcel slides seller → buyer along the front 5.8–7.2
-  const pk = E.cubicInOut(seg(t, 5.6, 7.0)); parcel.position.set(lerp(3.6, -3.6, pk), 0, 2.6); setOpacity(parcel, E.smooth(seg(t, 5.4, 5.8)));
-  drop(rateB, t, 9.0); drop(rateS, t, 9.3); drop(ebay, t, 10.1);
-  // at "ordinary mail" the envelope comes back to the middle front; the sealed packet slides out of it
-  const back = E.cubicInOut(seg(t, 11.0, 12.0)); if (t > 11.0) parcel.position.set(lerp(-3.6, 0.2, back), 0, lerp(2.6, 3.3, back));
-  const out = E.cubicOut(seg(t, 12.6, 13.6)); vac.position.set(0.2 + lerp(0, -1.2, out), 0.045, 3.3 + lerp(0, 0.2, out)); vac.visible = t > 12.6; vac.rotation.y = 0.12 * out;
-  drop(vacL, t, 13.6, { h: 0.4 });
+  cam(t); drift(camera, t, 0.007);
+  drop(paid, t, 1.75, { h: 0.3 }); drop(sat, t, 4.6, { h: 0.3 });
+  // coin: flat on buyer plate -> flips up, arcs to the slot, drops inside, rests; released -> rolls to the seller
+  const up = E.cubicOut(seg(t, 2.7, 3.15)), fly = E.sineInOut(seg(t, 3.1, 3.9)), fall = E.expoIn(seg(t, 3.9, 4.25));
+  const out = E.sineInOut(seg(t, 7.55, 8.4));
+  if (t < 3.1) { btcG.position.copy(pBuy).add(new THREE.Vector3(0, up * 0.3, 0)); btc.rotation.set(lerp(0, Math.PI / 2, up), 0, 0); }
+  else if (t < 4.3) { btcG.position.copy(fly < 1 ? arc(pBuy.clone().add(new THREE.Vector3(0, 0.3, 0)), pSlot, fly, 0.45) : pSlot.clone().lerp(pIn, fall)); btc.rotation.set(Math.PI / 2, fly * Math.PI * 2, 0); }
+  else if (t < 7.55) { const b = Math.exp(-9 * (t - 4.25)) * Math.abs(Math.sin((t - 4.25) * 18)) * 0.12; btcG.position.copy(pIn).add(new THREE.Vector3(0, b, 0)); btc.rotation.set(Math.PI / 2, 0, 0); }
+  else { btcG.position.copy(arc(pIn.clone().add(new THREE.Vector3(0, 1.45 * clamp(out * 3), 0.5 * clamp(out * 3))), pSell, out, 0.5)); btc.rotation.set(Math.PI / 2, 0, -out * Math.PI * 4); }
+  esc.lock(t < 4.6 ? E.cubicInOut(seg(t, 4.35, 4.6)) * 0 : (t < 7.15 ? 1 : 1 - E.cubicInOut(seg(t, 7.15, 7.35))));
+  esc.lid(E.cubicInOut(seg(t, 7.3, 7.6)) * (1 - E.cubicInOut(seg(t, 8.5, 8.9))));
+  // parcel: off the seller's shelf, down the chute, into the mailbox; out again later, opened on the desk
+  const ride = E.sineIn(seg(t, 5.0, 6.75)), enter = E.cubicOut(seg(t, 6.7, 7.0)), outM = E.cubicInOut(seg(t, 11.0, 11.8)), toDesk = E.cubicInOut(seg(t, 11.7, 12.3));
+  const mouth = new THREE.Vector3(-3.25, 1.24, -1.5), inside = new THREE.Vector3(-3.6, 1.24, -1.5), deskP = new THREE.Vector3(-1.5, 0.0, 0.75);
+  if (t < 6.7) { pkG.position.copy(cA.clone().lerp(cB, ride)).add(new THREE.Vector3(0, 0.03, 0)); pkG.rotation.set(0, 0, -Math.atan2(cA.y - cB.y, cA.x - cB.x) * (ride < 1 ? 1 : 1)); }
+  else if (t < 11.0) { pkG.position.copy(mouth.clone().lerp(inside, enter)); pkG.rotation.set(0, 0, 0); }
+  else { const p = inside.clone().lerp(mouth.clone().add(new THREE.Vector3(0.45, 0, 0)), outM); pkG.position.copy(toDesk > 0 ? arc(p, deskP, toDesk, 0.4) : p); pkG.rotation.set(0, lerp(0, 0.35, toDesk), 0); }
+  pkG.visible = t > 4.9; pkG.scale.setScalar(1 + 0.7 * toDesk);
+  mb.door(E.cubicOut(seg(t, 6.35, 6.65)) * (1 - E.cubicInOut(seg(t, 7.0, 7.3))) + E.cubicOut(seg(t, 10.7, 11.0)) * (1 - E.cubicInOut(seg(t, 12.0, 12.3))));
+  mb.flag(E.backOut ? E.cubicOut(seg(t, 7.0, 7.35)) : 0); drop(conf, t, 7.1, { h: 0.3 });
+  // open it: flaps fold back, the pouch lifts and the vacuum shrinks it tight
+  pk.open(E.cubicInOut(seg(t, 12.35, 12.85))); const pl = E.cubicOut(seg(t, 12.8, 13.4)); pouch.position.y = 0.05 + pl * 0.36; pouch.position.z = pl * 0.05; pouch.rotation.x = pl * 0.75;
+  const vac = E.expoOut(seg(t, 13.0, 13.5)); pouch.scale.set(1.25 - vac * 0.06, 2.2 - vac * 0.5, 1.25 - vac * 0.06);
+  // ratings
+  sB.fill(E.sineInOut(seg(t, 8.3, 9.6)), t); sS.fill(E.sineInOut(seg(t, 8.6, 9.9)), t); drop(rB, t, 8.2, { h: 0.2 }); drop(rS, t, 8.5, { h: 0.2 });
+  sB.group.visible = sS.group.visible = t > 8.1; drop(ebay, t, 10.1, { h: 0.3 }); drop(mail, t, 11.95, { h: 0.3 });
+  lamp2.setPower((0.35 + 0.65 * E.smooth(seg(t, 5.6, 6.6))) * (1 - 0.7 * E.smooth(seg(t, 8.0, 9.0))));
 }
 st.start(update3d);
 </script></body></html>

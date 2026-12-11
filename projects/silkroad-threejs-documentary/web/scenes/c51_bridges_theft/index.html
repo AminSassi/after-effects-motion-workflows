@@ -7,72 +7,81 @@
 // CHUNK 51 · 12:30–12:45 · "Bridges admitted that he had used Curtis Green's administrator access to steal around 20,000 Bitcoins from Silk Road accounts.
 // The theft that convinced the Dread Pirate Roberts that Green had betrayed him. The theft that led to the order to have Green killed."
 // 1.33 Bridges admitted · 2.57 Curtis Green's · 3.71 admin access to steal · 5.47 20,000 bitcoins · 7.25 from SR accounts · 8.81 the theft that convinced · 11.15 Green betrayed · 13.01 the theft that led · 14.85 killed
-import { THREE, createStage, seg, E, lerp, clamp, hash, loadFonts, P, photoCanvas, sheet, labelStrip, standee, rig, drift, setOpacity, tungsten } from "../../lib/paper.js";
-import { deskSet, drop } from "../../lib/kit2.js";
-import { domino, M } from "../../lib/kit3.js";
+// REBUILD (owner: "vault bad", "coins bad"): a wall of numbered account lockers; Green's admin keycard goes in the reader and the lockers spring open in a wave;
+// coins stream into Bridges' swelling duffel while a split-flap counts to 20,000; DPR's screen blames Green and a thread pulls tight to his card; the light over it dims.
+import { THREE, createStage, seg, E, lerp, clamp, hash, loadFonts, P, photoCanvas, sheet, labelStrip, standee, paperCanvas, canvasTex, rig, drift, setOpacity, tungsten, yarn } from "../../lib/paper.js";
+import { deskSet, drop, laptop } from "../../lib/kit2.js";
+import { splitFlap } from "../../lib/kit3.js";
+import { lockerWall, duffel, cardReader } from "../../lib/kit4.js";
 
 await loadFonts();
-const st = await createStage({ duration: 15, offset: 750, dof: { focus: 6.5, aperture: 0.0015, maxblur: 0.008 }, bloom: { strength: 0.2, radius: 0.5, threshold: 0.86 }, grain: 0.06, envIntensity: 0.14, exposure: 0.9 });
-const { camera } = st; const { scene, lamp, flat, place } = deskSet(st, { seed: 511, w: 44, h: 26, lamp: { pos: [-1.0, 8.0, 4.5], target: [-1.0, 0.8, 0], power: 300, angle: 0.65 } });
-const lamp2 = tungsten(scene, { pos: [6.0, 8.0, 5.0], target: [6.0, 1.0, 0.5], power: 260, angle: 0.55, penumbra: 0.9, fill: 0 });
+const st = await createStage({ duration: 15, offset: 750, dof: { focus: 6.0, aperture: 0.0015, maxblur: 0.008 }, bloom: { strength: 0.2, radius: 0.5, threshold: 0.86 }, grain: 0.06, envIntensity: 0.14, exposure: 0.9 });
+const { camera } = st; const { scene, lamp, flat, place } = deskSet(st, { seed: 511, w: 44, h: 26, lamp: { pos: [-0.6, 8.0, 5.0], target: [-0.6, 1.0, -0.6], power: 320, angle: 0.75 } });
+const lamp2 = tungsten(scene, { pos: [2.2, 5.5, 2.5], target: [1.55, 1.2, -1.3], power: 140, angle: 0.35, penumbra: 0.8, fill: 0 });
 
-// the vault (Silk Road accounts)
-const steel = new THREE.MeshStandardMaterial({ color: 0x4a4d52, metalness: 0.8, roughness: 0.35 });
-const vault = new THREE.Group(); scene.add(vault); vault.position.set(-1.0, 0, -0.4);
-[[0, 1.2, -1.0, 3.2, 2.4, 0.15], [-1.55, 1.2, 0, 0.15, 2.4, 2.0], [1.55, 1.2, 0, 0.15, 2.4, 2.0], [0, 2.45, 0, 3.25, 0.12, 2.1], [0, 0.06, 0, 3.2, 0.12, 2.0]].forEach(([x, y, z, sx, sy, sz]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), steel); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; vault.add(m); });
-const doorPiv = new THREE.Group(); doorPiv.position.set(-1.55, 1.2, 1.0); vault.add(doorPiv);
-const door = new THREE.Mesh(new THREE.BoxGeometry(3.1, 2.3, 0.14), steel); door.position.set(1.55, 0, 0.07); door.castShadow = true; doorPiv.add(door);
-const wheel = new THREE.Group(); wheel.position.set(1.55, 0.1, 0.2); doorPiv.add(wheel);
-{ const r = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.04, 10, 40), M.brass()); wheel.add(r); for (let i = 0; i < 3; i++) { const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.84, 8), M.brass()); sp.rotation.z = i * Math.PI / 3; wheel.add(sp); } }
-const plate = sheet(labelStrip("SILK ROAD ACCOUNTS", { font: "600 46px MONO" }), 2.2); plate.position.set(1.55, 0.85, 0.075); doorPiv.add(plate);
-const hole = new THREE.Mesh(new THREE.CircleGeometry(0.07, 20), new THREE.MeshBasicMaterial({ color: 0x050505 })); hole.position.set(2.6, -0.4, 0.145); doorPiv.add(hole);
-// coins inside: instanced stacks
-const CN = 220; const coinGeo = new THREE.CylinderGeometry(0.13, 0.13, 0.035, 24); const coinMat = new THREE.MeshStandardMaterial({ color: 0xd8a640, metalness: 0.9, roughness: 0.28, emissive: 0x3a2400, emissiveIntensity: 0.3 });
-const coins = new THREE.InstancedMesh(coinGeo, coinMat, CN); coins.castShadow = true; scene.add(coins);
-const home = []; for (let i = 0; i < CN; i++) { const col = i % 22, lay = Math.floor(i / 22); home.push(new THREE.Vector3(-1.0 + ((col % 11) - 5) * 0.27, 0.14 + lay * 0.04 + (col >= 11 ? 0 : 0), -0.4 + (col >= 11 ? 0.35 : -0.25))); }
-const dst = new THREE.Vector3(7.3, 0.5, 0.2); const dm = new THREE.Object3D();
-// Green's admin key
-const key = new THREE.Group(); { const b = M.brass(); const bow = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.035, 10, 24), b); bow.position.x = -0.32; key.add(bow); const sh = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.5, 10), b); sh.rotation.z = Math.PI / 2; key.add(sh);
-  const bit = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.12, 0.03), b); bit.position.set(0.2, -0.07, 0); key.add(bit); key.traverse((o) => o.isMesh && (o.castShadow = true)); }
-const tag = sheet(labelStrip("CURTIS GREEN  ·  ADMIN ACCESS", { font: "500 42px MONO" }), 1.6); tag.position.set(-0.55, -0.32, 0); key.add(tag);
-scene.add(key);
-// Shaun Bridges + his sack
-const bridges = standee(await photoCanvas(P("01_characters/Shaun_Bridges_USSS/Shaun_Bridges_Forbes_mugshot_01.jpg"), { crop: [0.31, 0.16, 0.38, 0.68], mode: "bw", px: 800, frame: "print", seed: 512, contrast: 1.15 }), 1.7);
-const bridgesG = place(bridges, 5.8, -0.4, -0.15);
-const bLab = flat(sheet(labelStrip("SHAUN BRIDGES  ·  SECRET SERVICE", { font: "500 44px MONO" }), 2.6), 5.8, 0.9, -0.04, 0.035);
-const sack = new THREE.Mesh(new THREE.SphereGeometry(0.5, 24, 16), new THREE.MeshStandardMaterial({ color: 0x8a7354, roughness: 1 })); sack.scale.set(1, 0.85, 1); sack.position.copy(dst).setY(0.42); sack.castShadow = true; scene.add(sack);
-const amt = flat(sheet(labelStrip("≈ 20,000 BITCOIN  ·  STOLEN", { font: "900 58px PF", color: "#9c2a22" }), 3.0), 3.2, 2.5, 0.02, 0.04);
-// dominoes: theft -> belief -> order
-const dA = domino("THE\nTHEFT", { seed: 513, w: 1.0 }), dB = domino("DPR BELIEVES\nGREEN\nBETRAYED HIM", { seed: 514, w: 1.0 }), dC = domino("THE ORDER\nTO KILL\nGREEN", { seed: 515, w: 1.0 });
-const dGs = [dA, dB, dC].map((d, i) => place(d.group, -1.9 + i * 2.3, 4.1, 0));
+const LW = lockerWall({ cols: 8, rows: 4, title: "SILK ROAD ACCOUNTS" }); const lwG = place(LW.group, -1.2, -1.5, 0);
+const rd = cardReader(); const rdG = place(rd.group, 1.55, -1.25, 0, 1.2);
+// Green's admin keycard (real photo of Green, cropped from the FreeRoss picture)
+const kc = paperCanvas(640, 400, { base: "#f1ede2", seed: 517, fibers: 40 }); { const x = kc.getContext("2d"); x.fillStyle = "#9c2a22"; x.fillRect(0, 0, 640, 70); x.fillStyle = "#f3ead6"; x.font = "600 44px MONO"; x.fillText("ADMIN", 30, 50);
+  const ph = await photoCanvas(P("01_characters/Curtis_Green_Admin/Curtis_Green_with_Lyn_Ulbricht_FreeRoss_01.jpg"), { crop: [0.2, 0.12, 0.23, 0.52], mode: "bw", px: 300, frame: "none", seed: 518, contrast: 1.1 });
+  x.drawImage(ph, 30, 95, 180, 180 * ph.height / ph.width > 280 ? 280 : 180 * ph.height / ph.width); x.fillStyle = "#1b1714"; x.font = "900 54px PF"; x.fillText("Curtis", 240, 170); x.fillText("Green", 240, 235); x.font = "500 30px MONO"; x.fillStyle = "#5a4a40"; x.fillText("SILK ROAD STAFF", 240, 300);
+  x.fillStyle = "#c9a24e"; x.fillRect(560, 120, 50, 40); }
+const card = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.39, 0.012), [0, 0, 0, 0, 0, 0].map((_, i) => i === 4 ? new THREE.MeshStandardMaterial({ map: canvasTex(kc), roughness: 0.4 }) : new THREE.MeshStandardMaterial({ color: 0xe9e4d6 }))); card.castShadow = true;
+const cardG = new THREE.Group(); cardG.add(card); scene.add(cardG);
+// Bridges + duffel + counter
+const bridges = standee(await photoCanvas(P("01_characters/Shaun_Bridges_USSS/Shaun_Bridges_Forbes_mugshot_01.jpg"), { crop: [0.31, 0.16, 0.38, 0.68], mode: "bw", px: 800, frame: "print", seed: 512, contrast: 1.15 }), 1.6);
+const bridgesG = place(bridges, 4.7, -1.0, -0.2);
+const bLab = flat(sheet(labelStrip("SHAUN BRIDGES  ·  ADMITTED IT", { font: "500 42px MONO" }), 2.4), 4.6, 1.05, -0.05, 0.035);
+const bag = duffel(); const bagG = place(bag, 3.0, 0.5, -0.3); const mouth = new THREE.Vector3(3.0, 0.8, 0.5);
+const flap = splitFlap(10, { seed: 520, cw: 0.3, ch: 0.48 }); const flapG = place(flap.group, -1.2, -1.35, 0, 2.95);
+const accts = flat(sheet(labelStrip("≈ 20,000 BITCOIN  ·  FROM SILK ROAD ACCOUNTS", { font: "500 40px MONO", color: "#9c2a22" }), 3.4), -0.9, 0.55, 0, 0.035);
+// coin stream (instanced)
+const CN = 260; const coinM = new THREE.MeshStandardMaterial({ color: 0xd8a640, metalness: 0.9, roughness: 0.28, emissive: 0x3a2400, emissiveIntensity: 0.3 });
+const coins = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.075, 0.075, 0.02, 20), coinM, CN); coins.castShadow = true; coins.frustumCulled = false; scene.add(coins);
+lwG.updateMatrixWorld(true); const src = LW.centers.map((c) => LW.group.localToWorld(c.clone()));
+const dm = new THREE.Object3D();
+// DPR's laptop + thread to the card
+const lap = laptop({ w: 1.9, d: 1.3 }); place(lap.group, -4.7, 0.5, 0.45); lap.open(1);
+const drawLap = (alert) => lap.draw((g, w, h) => { g.fillStyle = "#07090a"; g.fillRect(0, 0, w, h); g.font = "500 50px MONO"; g.fillStyle = "#8fa3ad"; g.fillText("Dread Pirate Roberts", 70, 140);
+  if (alert) { g.fillStyle = "#3a0d0a"; g.fillRect(60, 220, w - 120, 420); g.fillStyle = "#ff7a66"; g.font = "600 66px MONO"; g.fillText("ACCOUNTS DRAINED", 110, 340); g.font = "500 50px MONO"; g.fillStyle = "#f3d7c9"; g.fillText("admin login:", 110, 450); g.font = "600 64px MONO"; g.fillText("Curtis Green", 110, 545); } });
+drawLap(false);
+const betray = flat(sheet(labelStrip("DPR BELIEVED GREEN HAD BETRAYED HIM", { font: "italic 400 54px PF" }), 3.4), -3.0, 2.1, 0.08, 0.035);
+const thread = yarn([new THREE.Vector3(-4.6, 1.15, 0.0), new THREE.Vector3(-1.2, 2.9, 0.4), new THREE.Vector3(1.55, 1.3, -1.12)], { r: 0.016 }); scene.add(thread);
 
-const cam = rig(camera, [
-  { t: 0.0, p: [5.4, 2.4, 6.2], l: [6.2, 1.1, -0.2], fov: 40 },
-  { t: 2.4, p: [1.2, 2.4, 6.0], l: [0.4, 1.0, 0.6], fov: 42 },
-  { t: 4.6, p: [0.6, 1.8, 4.6], l: [-0.6, 0.8, 0.4], fov: 40 },
-  { t: 7.6, p: [2.2, 3.8, 7.6], l: [2.2, 0.6, 0.6], fov: 46 },
-  { t: 9.4, p: [0.6, 2.6, 8.8], l: [0.6, 1.0, 4.0], fov: 42 },
-  { t: 12.6, p: [-0.2, 2.2, 8.6], l: [0.6, 0.9, 4.1], fov: 40 },
-  { t: 15.0, p: [1.4, 2.6, 9.8], l: [1.4, 0.7, 4.1], fov: 44 },
+const A = (a) => a; const cam = rig(camera, [
+  { t: 0.0, p: [4.2, 2.2, 4.0], l: [4.6, 1.2, -0.9], fov: 40 },
+  { t: 2.4, p: [3.4, 2.0, 3.6], l: [3.2, 1.2, -0.6], fov: 40 },
+  { t: 3.9, p: [2.6, 1.7, 1.9], l: [1.4, 1.25, -1.25], fov: 40 },
+  { t: 5.4, p: [0.2, 2.8, 6.6], l: [0.0, 1.4, -0.8], fov: 44 },
+  { t: 7.8, p: [0.9, 2.6, 6.2], l: [0.6, 1.3, -0.5], fov: 44 },
+  { t: 9.4, p: [-3.2, 1.9, 3.4], l: [-4.6, 0.8, 0.0], fov: 40 },
+  { t: 11.6, p: [-1.4, 3.0, 5.8], l: [-1.4, 1.3, -0.4], fov: 44 },
+  { t: 13.4, p: [2.4, 1.5, 0.9], l: [1.5, 1.25, -1.2], fov: 38 },
+  { t: 15.0, p: [2.1, 1.4, 0.55], l: [1.5, 1.27, -1.2], fov: 36 },
 ], st);
 function update3d(t) {
   cam(t); drift(camera, t, 0.006);
   drop(bridgesG, t, 0.0, { h: 0.4 }); drop(bLab, t, 1.3, { h: 0.3 });
-  // key flies in, turns, door swings
-  const kp = E.cubicInOut(seg(t, 2.4, 3.6)); const wp = new THREE.Vector3(0.05, 0.8, 1.08); key.position.set(lerp(3.2, wp.x, kp), lerp(2.4, wp.y, kp), lerp(2.4, wp.z, kp));
-  key.rotation.set(0, Math.PI / 2 * kp, E.cubicInOut(seg(t, 3.7, 4.2)) * Math.PI / 2); setOpacity(key, 1 - seg(t, 4.3, 4.6)); key.visible = t > 2.3 && t < 4.6;
-  wheel.rotation.z = -E.cubicInOut(seg(t, 4.0, 4.6)) * Math.PI;
-  doorPiv.rotation.y = -E.cubicInOut(seg(t, 4.5, 5.6)) * 1.9;
-  // coins pour out to Bridges' sack
-  for (let i = 0; i < CN; i++) { const u = seg(t, 5.4 + (i / CN) * 2.2, 6.2 + (i / CN) * 2.2); const h = home[i]; if (u <= 0) dm.position.copy(h); else { dm.position.lerpVectors(h, dst, E.sineInOut(u)); dm.position.y += Math.sin(u * Math.PI) * (1.6 + hash(i) * 0.6); }
-    dm.rotation.set(u * 12 + i, u * 7, 0); dm.scale.setScalar(u >= 1 ? 0 : 1); dm.updateMatrix(); coins.setMatrixAt(i, dm.matrix); }
-  coins.instanceMatrix.needsUpdate = true; sack.scale.set(1 + seg(t, 5.8, 8.2) * 0.35, 0.85 + seg(t, 5.8, 8.2) * 0.3, 1 + seg(t, 5.8, 8.2) * 0.35);
-  drop(amt, t, 5.5, { h: 0.3 });
-  // dominoes appear, then topple in a chain
-  dGs.forEach((g, i) => drop(g, t, 8.7 + i * 1.1, { h: 0.6 }));
-  const fa = E.expoIn(seg(t, 13.0, 13.45)), fb = E.expoIn(seg(t, 13.45, 13.95)), fc = E.expoIn(seg(t, 13.95, 14.45));
-  const wob = Math.sin(seg(t, 13.95, 14.9) * Math.PI * 3) * (1 - seg(t, 13.95, 14.9)) * 6; dC.fall(wob); dB.fall(fb * 30 + wob * 0.4); dA.fall(fa * 40 + fb * 6);
-  lamp.setPower(1 - 0.3 * E.smooth(seg(t, 8.4, 9.4))); lamp2.setPower(0.2 + 0.8 * E.smooth(seg(t, 5, 6)));
+  // keycard: appears by Bridges, flies to the reader and slides in
+  const ap = E.cubicOut(seg(t, 2.4, 2.9)), fly = E.cubicInOut(seg(t, 3.0, 3.75)), ins = E.cubicIn(seg(t, 3.75, 4.0));
+  const a = new THREE.Vector3(3.7, 1.5, 0.2), b = new THREE.Vector3(1.55, 1.62, -1.07); cardG.visible = ap > 0; cardG.scale.setScalar(Math.max(0.001, ap));
+  cardG.position.lerpVectors(a, b, fly); cardG.position.y += Math.sin(fly * Math.PI) * 0.4 - ins * 0.12; cardG.rotation.set(lerp(-0.2, -Math.PI / 2 + 0.0, fly) * 0 + lerp(-0.3, 0, fly), lerp(-0.4, 0, fly), lerp(0.1, 0, fly));
+  rd.led(t > 4.05 && t < 12.9 ? 0x40ff70 : 0xff3020);
+  // lockers spring open in a wave from the reader side
+  LW.open((d) => { const t0 = 4.15 + (7 - d.c) * 0.08 + (3 - d.r) * 0.05; const k = seg(t, t0, t0 + 0.35); return k <= 0 ? 0 : 1 - Math.exp(-6 * k) * Math.cos(9 * k); });
+  // stream of coins into the duffel
+  for (let i = 0; i < CN; i++) { const s = src[i % src.length]; const t0 = 4.7 + (i / CN) * 3.2 + ((i % src.length) % 8) * 0.03; const u = seg(t, t0, t0 + 0.9);
+    if (u <= 0 || u >= 1) { dm.scale.setScalar(0); } else { dm.scale.setScalar(1); dm.position.lerpVectors(s, mouth, E.sineInOut(u)); dm.position.y += Math.sin(u * Math.PI) * (0.9 + hash(i) * 0.6); dm.position.z += Math.sin(u * Math.PI) * 0.6; dm.rotation.set(u * 14 + i, u * 9, 0); }
+    dm.updateMatrix(); coins.setMatrixAt(i, dm.matrix); }
+  coins.instanceMatrix.needsUpdate = true;
+  LW.doors.forEach((d, i) => { d.stack.scale.y = Math.max(0.01, 1 - seg(t, 4.7 + (i / LW.doors.length) * 3.2, 5.6 + (i / LW.doors.length) * 3.2)); });
+  const sw = E.sineInOut(seg(t, 5.0, 8.4)); bag.scale.set(1 + sw * 0.25, 1 + sw * 0.4, 1 + sw * 0.3);
+  const n = Math.round(20000 * E.expoOut(seg(t, 5.4, 7.6))); flap.set(t < 5.3 ? "" : n.toLocaleString("en-US") + " BTC", t); drop(accts, t, 7.2, { h: 0.3 });
+  // DPR's screen blames Green; thread runs to his card and snaps tight
+  drawLap(t > 9.0); drop(betray, t, 11.1, { h: 0.3 }); thread.draw(E.cubicInOut(seg(t, 10.9, 11.7)));
+  // the light over Green's card dims
+  lamp2.setPower(0.2 + 0.8 * E.smooth(seg(t, 3.6, 4.2)) - 0.85 * E.smooth(seg(t, 13.0, 14.6)));
+  lamp.setPower(1 - 0.35 * E.smooth(seg(t, 12.8, 14.4)));
 }
 st.start(update3d);
 </script></body></html>

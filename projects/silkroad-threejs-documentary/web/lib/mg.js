@@ -15,6 +15,10 @@ export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const seg = (t, a, b) => clamp((t - a) / (b - a));
 export const lerp = (a, b, k) => a + (b - a) * k;
 export const E = {
+  sineIn: (k) => 1 - Math.cos((k * Math.PI) / 2),
+  cubicIn: (k) => k * k * k,
+  backOut: (k) => { const c = 1.70158; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); },
+  bounceOut: (k) => { const n = 7.5625, d = 2.75; if (k < 1 / d) return n * k * k; if (k < 2 / d) return n * (k -= 1.5 / d) * k + 0.75; if (k < 2.5 / d) return n * (k -= 2.25 / d) * k + 0.9375; return n * (k -= 2.625 / d) * k + 0.984375; },
   expoOut: (k) => (k >= 1 ? 1 : 1 - Math.pow(2, -10 * k)),
   expoIn: (k) => (k <= 0 ? 0 : Math.pow(2, 10 * (k - 1))),
   cubicOut: (k) => 1 - Math.pow(1 - k, 3),

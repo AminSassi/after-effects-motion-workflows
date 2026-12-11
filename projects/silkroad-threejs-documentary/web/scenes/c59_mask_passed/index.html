@@ -7,70 +7,58 @@
 // CHUNK 59 · 14:30–14:45 · "...called Silk Road 2.0 appeared online, run by a new figure using the very same name, the Dread Pirate Roberts. Just like in the movie,
 // the mask had been passed on. As for the Bitcoin seized from Ross, the US government auctioned them off and collected about"
 // 0.01 Silk Road 2.0 · 1.19 online · 3.01 new figure · 5.07 same name DPR · 7.99 like in the movie · 8.61 the mask · 9.95 passed on · 11.35 the Bitcoin · 12.21 seized · 13.51 auctioned
-import { THREE, createStage, seg, E, lerp, clamp, hash, loadFonts, sheet, labelStrip, standee, coin, rig, drift, setOpacity, tungsten } from "../../lib/paper.js";
-import { deskSet, drop, laptop, silhouette } from "../../lib/kit2.js";
-import { M } from "../../lib/kit3.js";
+// REBUILD (owner flagged the laptop + silhouettes): a little theatre — bulbs chase on a SILK ROAD 2.0 marquee, curtains open on the "ROSS" bust wearing the mask;
+// a NEW DPR bust rises through a trapdoor and the mask floats across to it; then an auction lectern, a lot card for the seized coins and the gavel.
+import { THREE, createStage, seg, E, lerp, clamp, hash, loadFonts, sheet, labelStrip, coin, rig, drift, setOpacity, tungsten } from "../../lib/paper.js";
+import { deskSet, drop } from "../../lib/kit2.js";
+import { stage, bust, eyeMask, auction } from "../../lib/kit4.js";
 
 await loadFonts();
-const st = await createStage({ duration: 15, offset: 870, dof: { focus: 6.5, aperture: 0.0015, maxblur: 0.008 }, bloom: { strength: 0.2, radius: 0.5, threshold: 0.88 }, grain: 0.06, envIntensity: 0.14, exposure: 0.9 });
-const { camera } = st; const { scene, lamp, flat, place } = deskSet(st, { seed: 591, w: 44, h: 26, lamp: { pos: [-2.0, 7.5, 4.5], target: [-2.0, 0.8, 0], power: 280, angle: 0.65 } });
-const lamp2 = tungsten(scene, { pos: [4.6, 7.5, 4.5], target: [4.6, 0.8, 0.4], power: 260, angle: 0.6, penumbra: 0.9, fill: 0 });
+const st = await createStage({ duration: 15, offset: 870, dof: { focus: 6.5, aperture: 0.0015, maxblur: 0.008 }, bloom: { strength: 0.24, radius: 0.5, threshold: 0.84 }, grain: 0.06, envIntensity: 0.12, exposure: 0.9 });
+const { camera } = st; const { scene, lamp, flat, place } = deskSet(st, { seed: 591, w: 44, h: 26, lamp: { pos: [-1.0, 8.0, 6.0], target: [-1.0, 1.0, -0.4], power: 240, angle: 0.65 } });
+const spot = tungsten(scene, { pos: [-1.0, 6.5, 5.0], target: [-1.6, 1.2, -0.6], power: 150, angle: 0.3, penumbra: 0.7, fill: 0 });
+const lamp2 = tungsten(scene, { pos: [5.2, 7.5, 4.5], target: [4.8, 0.8, 0.4], power: 260, angle: 0.5, penumbra: 0.9, fill: 0 });
 
-// Silk Road 2.0 goes online
-const lap = laptop({ w: 2.2, d: 1.5 }); place(lap.group, -0.2, 2.2, 0); lap.open(1);
-let key = ""; const paint = (state) => { if (state === key) return; key = state; lap.draw((g, w, h) => { g.fillStyle = "#07090a"; g.fillRect(0, 0, w, h);
-  g.font = "700 96px MONO"; g.fillStyle = "#e9e1cf"; g.fillText("SILK ROAD 2.0", 80, 220); g.font = "500 54px MONO";
-  g.fillStyle = state === "on" ? "#7fd18b" : "#8fa3ad"; g.fillText(state === "on" ? "● online" : "○ connecting…", 80, 330);
-  if (state === "on") { g.fillStyle = "#f0c46a"; g.fillText("admin: Dread Pirate Roberts", 80, 430); } }); };
-const label20 = flat(sheet(labelStrip("NOVEMBER 2013  ·  A COPYCAT", { font: "500 44px MONO" }), 2.6), -0.2, 3.5, 0, 0.035);
-// two silhouettes and the mask that travels between them
-const a = standee(silhouette({ seed: 592 }), 1.5), b = standee(silhouette({ seed: 593 }), 1.5);
-const aG = place(a, -3.4, -0.6, 0.2), bG = place(b, 3.0, -0.6, -0.2);
-const aL = flat(sheet(labelStrip("THE ORIGINAL  ·  ROSS", { font: "500 44px MONO" }), 2.0), -3.4, 0.8, 0.02, 0.035);
-const bL = flat(sheet(labelStrip("A NEW FIGURE  ·  SAME NAME", { font: "500 44px MONO" }), 2.4), 3.0, 0.8, -0.02, 0.035);
-const mask = new THREE.Group(); { const sh = new THREE.Shape(); sh.moveTo(-0.55, 0.05); sh.bezierCurveTo(-0.5, 0.25, -0.15, 0.22, 0, 0.12); sh.bezierCurveTo(0.15, 0.22, 0.5, 0.25, 0.55, 0.05); sh.bezierCurveTo(0.5, -0.2, 0.15, -0.22, 0, -0.08); sh.bezierCurveTo(-0.15, -0.22, -0.5, -0.2, -0.55, 0.05);
-  [-1, 1].forEach((s) => { const h = new THREE.Path(); h.absellipse(s * 0.26, 0.02, 0.11, 0.07, 0, Math.PI * 2, true); sh.holes.push(h); });
-  const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.04, bevelEnabled: true, bevelSize: 0.015, bevelThickness: 0.015, bevelSegments: 3 }), new THREE.MeshStandardMaterial({ color: 0x0c0b0a, roughness: 0.35, metalness: 0.2 })); m.castShadow = true; mask.add(m);
-}
-scene.add(mask);
-const pA = new THREE.Vector3(-3.4, 1.24, -0.5), pB = new THREE.Vector3(3.0, 1.24, -0.5);
-const nameL = flat(sheet(labelStrip("\"THE DREAD PIRATE ROBERTS\"", { font: "italic 400 60px PF" }), 3.0), -0.2, 4.25, 0, 0.035);
-const passed = sheet(labelStrip("THE MASK WAS PASSED ON", { font: "900 58px PF", color: "#9c2a22" }), 2.6); passed.position.set(-0.2, 2.45, -0.9); scene.add(passed);
-// the seized coins on an auction block
-const block = new THREE.Group(); { const w = M.wood(); const bx = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.7, 1.2), w); bx.position.y = 0.35; bx.castShadow = true; block.add(bx);
-  const l = sheet(labelStrip("SEIZED FROM ROSS  ·  ~144,000 BITCOIN", { font: "600 38px MONO" }), 1.65); l.position.set(0, 0.4, 0.606); block.add(l); }
-const blockG = place(block, 6.6, 0.6, -0.1);
-const coins = []; for (let i = 0; i < 26; i++) { const c = coin(0.16); const g = new THREE.Group(); g.add(c); scene.add(g); coins.push(g); }
-const gavel = new THREE.Group(); { const w = M.wood(); const h = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.9, 12), w); h.rotation.z = Math.PI / 2; h.position.x = 0.45; gavel.add(h); const hd = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.42, 20), w); hd.position.x = 0.9; gavel.add(hd); gavel.traverse((o) => o.isMesh && (o.castShadow = true)); }
-const gPiv = new THREE.Group(); gPiv.position.set(8.2, 0.85, 0.9); gPiv.add(gavel); gavel.rotation.y = Math.PI; scene.add(gPiv);
-const sb = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 0.08, 24), M.wood()); sb.position.set(7.3, 0.74, 0.9); scene.add(sb);
-const auc = flat(sheet(labelStrip("AUCTIONED OFF BY THE U.S. GOVERNMENT", { font: "500 42px MONO" }), 3.4), 6.6, 2.2, 0, 0.035);
+const S = stage({ title: "SILK ROAD 2.0" }); const sG = place(S.group, -1.0, -0.8, 0);
+const ross = bust({ name: "ROSS", seed: 1 }); const rossG = new THREE.Group(); rossG.add(ross.group); rossG.position.set(-1.2, S.h, 0); S.group.add(rossG);
+const nb = bust({ name: "NEW DPR", seed: 2 }); const nbG = new THREE.Group(); nbG.add(nb.group); nbG.position.set(S.trapX, S.h, 0); S.group.add(nbG);
+const mask = eyeMask({ w: 0.46 }); scene.add(mask);
+const online = flat(sheet(labelStrip("NOVEMBER 2013  ·  BACK ONLINE", { font: "500 44px MONO" }), 2.6), -1.0, 1.2, 0, 0.035);
+const same = flat(sheet(labelStrip("A NEW FIGURE  ·  THE SAME NAME", { font: "500 44px MONO" }), 2.8), -1.0, 1.0, 0, 0.035);
+const movie = flat(sheet(labelStrip("THE MASK HAD BEEN PASSED ON", { font: "italic 400 60px PF" }), 3.2), -1.0, 1.0, 0, 0.035);
+// auction
+const au = auction({ lot: "144,000 BTC|SEIZED FROM ROSS" }); const auG = place(au.group, 4.8, 0.2, -0.35);
+const pile = new THREE.Group(); for (let i = 0; i < 26; i++) { const c = coin(0.16); c.position.set((hash(i) - 0.5) * 0.9, 0.03 + Math.floor(i / 9) * 0.04, (hash(i + 5) - 0.5) * 0.6); c.rotation.set((hash(i + 2) - 0.5) * 0.3, hash(i) * 6, 0); pile.add(c); } const pileG = place(pile, 3.4, 1.0, 0);
+const auLab = flat(sheet(labelStrip("AUCTIONED OFF BY THE US GOVERNMENT", { font: "500 40px MONO" }), 3.0), 4.6, 1.25, -0.1, 0.035);
 
+const W = (x, y, z) => new THREE.Vector3(-1.0 + x, y, -0.8 + z);
 const cam = rig(camera, [
-  { t: 0.0, p: [-0.2, 2.2, 6.0], l: [-0.2, 1.0, 1.6], fov: 40 },
-  { t: 2.8, p: [-0.2, 3.4, 8.8], l: [-0.2, 1.0, 1.0], fov: 46 },
-  { t: 7.8, p: [-0.2, 3.0, 9.4], l: [-0.2, 1.3, 0.4], fov: 48 },
-  { t: 11.0, p: [0.4, 3.0, 9.0], l: [0.4, 1.4, 0.2], fov: 46 },
-  { t: 12.4, p: [6.4, 2.6, 6.2], l: [6.8, 0.9, 0.6], fov: 40 },
-  { t: 15.0, p: [6.8, 2.4, 5.6], l: [7.0, 0.9, 0.9], fov: 40 },
+  { t: 0.0, p: [-1.0, 2.4, 7.4], l: [-1.0, 2.2, -0.8], fov: 42 },
+  { t: 2.6, p: [-1.4, 2.0, 6.0], l: [-1.0, 1.6, -0.8], fov: 42 },
+  { t: 4.6, p: [-0.2, 2.2, 5.0], l: [-0.2, 0.95, -0.4], fov: 42 },
+  { t: 7.6, p: [-1.0, 2.1, 4.4], l: [-0.9, 1.05, -0.5], fov: 38 },
+  { t: 10.2, p: [-0.4, 2.0, 4.0], l: [-0.2, 1.05, -0.5], fov: 38 },
+  { t: 11.6, p: [3.0, 2.4, 5.0], l: [4.2, 1.0, 0.4], fov: 40 },
+  { t: 15.0, p: [4.2, 2.2, 3.4], l: [4.6, 1.0, 0.2], fov: 40 },
 ], st);
-const home = coins.map((_, i) => new THREE.Vector3(6.6 + ((i % 6) - 2.5) * 0.26, 0.72 + Math.floor(i / 12) * 0.05, 0.6 + (Math.floor(i / 6) % 2 - 0.5) * 0.4));
+const m0 = new THREE.Vector3(), m1 = new THREE.Vector3();
 function update3d(t) {
   cam(t); drift(camera, t, 0.006);
-  paint(t > 1.2 ? "on" : "off"); drop(label20, t, 0.6, { h: 0.3 });
-  drop(aG, t, 2.4, { h: 0.4 }); drop(aL, t, 2.6, { h: 0.3 }); drop(bG, t, 3.0, { h: 0.4 }); drop(bL, t, 3.4, { h: 0.3 });
-  drop(nameL, t, 5.1, { h: 0.3 });
-  // the mask: on the original first, then lifts and floats across in an arc
-  { const ap = E.expoOut(seg(t, 4.6, 5.3)); const go = E.sineInOut(seg(t, 8.5, 10.3)); mask.visible = ap > 0; mask.scale.setScalar(Math.max(0.001, ap));
-    mask.position.lerpVectors(pA, pB, go); mask.position.y += Math.sin(go * Math.PI) * 0.7; mask.position.z += Math.sin(go * Math.PI) * 1.2 + 0.02;
-    mask.rotation.y = Math.sin(go * Math.PI) * 0.5; mask.rotation.z = Math.sin(go * Math.PI * 2) * 0.2; }
-  { const k = E.expoOut(seg(t, 9.9, 10.4)); passed.visible = k > 0; passed.scale.setScalar(Math.max(0.001, k)); }
+  S.marquee(E.smooth(seg(t, 0.0, 0.5)), t); S.curtains(E.cubicInOut(seg(t, 0.4, 1.8))); drop(online, t, 1.2, { h: 0.3 });
+  S.trap(E.cubicOut(seg(t, 3.0, 3.5)) * (1 - E.cubicInOut(seg(t, 5.3, 5.7)) * 0)); const rise = E.cubicOut(seg(t, 3.6, 5.0)); nbG.position.y = S.h - 1.15 * (1 - rise); nbG.visible = rise > 0;
+  drop(same, t, 5.05, { h: 0.3 }); if (t > 9.75) same.visible = false; online.visible = online.visible && t < 4.9;
+  // mask: on Ross, lifts at 8.6, floats across, settles on the new bust at 9.95
+  sG.updateMatrixWorld(true); ross.group.updateMatrixWorld(true); nb.group.updateMatrixWorld(true);
+  ross.group.localToWorld(m0.copy(ross.face)); nb.group.localToWorld(m1.copy(nb.face)); const mv = E.sineInOut(seg(t, 8.6, 9.95));
+  mask.position.lerpVectors(m0, m1, mv); mask.position.y += Math.sin(mv * Math.PI) * 0.9; mask.position.z += Math.sin(mv * Math.PI) * 0.4; mask.rotation.set(0, Math.sin(mv * Math.PI) * 0.6, Math.sin(mv * Math.PI * 2) * 0.25);
+  drop(movie, t, 9.9, { h: 0.3 });
+  spot.spot.target.position.lerpVectors(W(-1.2, 1.0, 0), W(S.trapX, 1.0, 0), E.sineInOut(seg(t, 3.4, 4.6)) * (1 - E.sineInOut(seg(t, 7.8, 8.5))) + E.sineInOut(seg(t, 9.0, 9.9)));
+  spot.setPower(0.2 + 0.8 * E.smooth(seg(t, 1.0, 1.8)) - 0.6 * E.smooth(seg(t, 11.2, 12.0)));
   // auction
-  drop(blockG, t, 11.2, { h: 0.6 });
-  coins.forEach((g, i) => { const k = seg(t, 11.6 + i * 0.03, 12.2 + i * 0.03); g.visible = k > 0; g.position.copy(home[i]); g.position.y += (1 - k) * 2.0 + (k >= 1 && t > 13.65 ? Math.max(0, Math.sin(seg(t, 13.65, 14.0) * Math.PI)) * 0.12 * hash(i) : 0); g.rotation.set((1 - k) * 6, i, 0); });
-  { const up = E.cubicOut(seg(t, 13.1, 13.45)), dn = Math.pow(seg(t, 13.45, 13.6), 2); gPiv.rotation.z = (up - dn) * 0.9; }
-  drop(auc, t, 13.6, { h: 0.3 });
-  lamp2.setPower(0.2 + 0.8 * E.smooth(seg(t, 2.6, 3.4)));
+  drop(auG, t, 11.2, { h: 0.5 }); drop(pileG, t, 12.1, { h: 0.6 }); drop(auLab, t, 13.5, { h: 0.3 });
+  const hit = (t0) => { const k = seg(t, t0 - 0.3, t0); const back = seg(t, t0, t0 + 0.4); return E.cubicIn(k) * (1 - E.cubicOut(back)); };
+  au.strike(Math.max(hit(13.65), hit(14.5)));
+  lamp.setPower(0.6 - 0.2 * E.smooth(seg(t, 11, 12))); lamp2.setPower(0.1 + 0.9 * E.smooth(seg(t, 11.0, 11.8)));
 }
 st.start(update3d);
 </script></body></html>

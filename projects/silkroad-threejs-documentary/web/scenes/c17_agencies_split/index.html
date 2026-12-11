@@ -7,32 +7,39 @@
 // CHUNK 17 · 04:00–04:15 · "The problem was they did not circle together. In Baltimore, a multi-agency task force led by Homeland Security Investigations went after the site.
 // In New York, the FBI ran its own operation. In Chicago, a Homeland Security agent named Jared"
 // 0.63 the problem · 1.89 not circle together · 3.25 In Baltimore · 5.21 task force · 6.59 HSI · 8.45 went after · 9.87 In New York · 10.85 FBI · 12.03 operation · 13.11 In Chicago · 14.37 agent named Jared
+// REBUILD: cut-away miniature offices round the Silk Road laptop; walls rise between them, each lights up when named and runs its own thread to the site.
 import { THREE, createStage, seg, E, lerp, clamp, loadFonts, rig, drift } from "../../lib/paper.js";
-import { buildAgencyMap, drop } from "../../lib/agency_map.js";
+import { buildRooms, W2, CAM, LAP, pop, fade } from "../../lib/agency_rooms.js";
 
 await loadFonts();
-const st = await createStage({ duration: 15, offset: 240, dof: { focus: 10, aperture: 0.0012, maxblur: 0.007 }, bloom: { strength: 0.1, radius: 0.4, threshold: 0.97 }, grain: 0.055, envIntensity: 0.1, exposure: 0.88 });
+const st = await createStage({ duration: 15, offset: 240, dof: { focus: 8, aperture: 0.0013, maxblur: 0.007 }, bloom: { strength: 0.16, radius: 0.45, threshold: 0.85 }, grain: 0.055, envIntensity: 0.1, exposure: 0.9 });
 const { camera } = st;
-const S = await buildAgencyMap(st); const { city } = S;
-const V = (p, dx = 0, dy = 0, dz = 0) => [p.x + dx, p.y + dy, p.z + dz];
+const S = await buildRooms(st); const R = S.rooms; R.irs.group.visible = false;
+const A = (v) => v.toArray();
 const cam = rig(camera, [
-  { t: 0.0, p: [0, 22, 12], l: [0, 0, 0], fov: 40 },
-  { t: 2.8, p: [-2, 13, 11], l: [0, 0.6, 0], fov: 40 },
-  { t: 4.6, p: V(city.bal, 1.5, 5.6, 7.6), l: V(city.bal, 0.6, 0, 1.6), fov: 36 },
-  { t: 8.6, p: V(city.bal, 2.4, 5.0, 7.4), l: V(city.bal, 1.0, 0, 1.4), fov: 36 },
-  { t: 10.4, p: V(city.ny, 3.8, 5.6, 4.6), l: V(city.ny, 3.4, 0, -0.8), fov: 38 },
-  { t: 12.2, p: V(city.ny, 2.6, 5.2, 4.6), l: V(city.ny, 3.2, 0, -0.9), fov: 38 },
-  { t: 14.3, p: V(city.chi, -0.6, 6.6, 5.4), l: V(city.chi, -1.4, 0, -1.6), fov: 38 },
-  { t: 15.0, p: V(city.chi, -0.8, 6.3, 5.1), l: V(city.chi, -1.5, 0, -1.7), fov: 37 },
+  { t: 0.0, p: [0, 9.5, 9.6], l: [0, 0.3, -0.4], fov: 40 },
+  { t: 2.6, p: [-1.2, 8.6, 10.2], l: [-0.6, 0.5, -0.6], fov: 42 },
+  { t: 4.6, p: A(W2("bal", 0.9, 2.5, 4.0)), l: A(W2("bal", 0.1, 0.55, 0.0)), fov: 36 },
+  { t: 7.6, p: A(W2("bal", 1.4, 2.6, 4.3)), l: A(W2("bal", 0.4, 0.5, 0.2)), fov: 37 },
+  { t: 9.2, p: [-3.2, 4.6, 7.4], l: [-2.6, 0.6, 1.0], fov: 42 },
+  { t: 11.0, p: A(W2("ny", 0.6, 2.5, 4.0)), l: A(W2("ny", 0.0, 0.55, 0.0)), fov: 36 },
+  { t: 12.6, p: [-0.6, 4.4, 6.8], l: [-0.8, 0.6, 0.0], fov: 42 },
+  { t: 14.0, p: A(W2("chi", 0.7, 2.7, 4.1)), l: A(W2("chi", 0.05, 0.55, -0.05)), fov: 37 },
+  { t: 15.0, ...CAM.chiEnd },
 ], st);
+const on = { bal: 3.25, ny: 9.87, chi: 13.11 };
 function update3d(t) {
-  cam(t); drift(camera, t, 0.01);
-  for (const k of ["bal", "ny", "chi"]) S.pins[k].visible = true;
-  drop(S.pins.bal, t, 3.2, { h: 1.0 }); drop(S.pins.ny, t, 9.8, { h: 1.0 }); drop(S.pins.chi, t, 13.0, { h: 1.0 });
-  // partitions rise between them at "did not circle together"
-  S.panes.forEach((p, i) => { const k = E.expoOut(seg(t, 1.9 + i * 0.3, 3.0 + i * 0.3)); p.scale.y = Math.max(0.001, k); p.visible = k > 0.001; });
-  drop(S.cards.bal, t, 5.0, { h: 0.7 }); drop(S.cards.ny, t, 10.8, { h: 0.7 }); drop(S.sFBI, t, 11.2, { h: 0.6 }); drop(S.cards.chi, t, 13.8, { h: 0.7 });
-  [S.sIRS, S.irsCard, S.silG, S.jaredG].forEach((g) => (g.visible = false));
+  cam(t); drift(camera, t, 0.006);
+  ["bal", "ny", "chi"].forEach((k, i) => {
+    const r = R[k]; r.walls(E.expoOut(seg(t, 1.85 + i * 0.22, 2.9 + i * 0.22))); r.shutter(0); r.clock(10 + t / 60); r.sky(0.05);
+    r.lamp(E.smooth(seg(t, on[k], on[k] + 0.35)) * (1 + 0.15 * Math.exp(-8 * Math.max(0, t - on[k] - 0.1)) * Math.sin((t - on[k]) * 40)));
+    fade(r.ltG, t, on[k] + 0.05);
+  });
+  R.bal.agents.forEach((a, i) => pop(a, t, 5.15 + i * 0.13)); fade(R.bal.lsG, t, 6.55);
+  R.ny.agents.forEach((a, i) => pop(a, t, 10.2 + i * 0.13)); fade(R.ny.lsG, t, 10.85);
+  R.chi.agents.forEach((a) => pop(a, t, 14.3)); fade(R.chi.lsG, t, 13.6);
+  S.threads.bal(E.cubicInOut(seg(t, 8.45, 9.4))); S.threads.ny(E.cubicInOut(seg(t, 12.0, 12.9))); S.threads.chi(0); S.threads.irs(0);
+  S.lamp.setPower(lerp(1, 0.55, E.smooth(seg(t, 2.2, 3.4))));
 }
 st.start(update3d);
 </script></body></html>
