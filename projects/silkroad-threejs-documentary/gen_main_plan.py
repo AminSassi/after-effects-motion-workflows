@@ -18,7 +18,8 @@ BRK = [  # name, scene, clip, frames, v_cut (chunk boundary), vo_cut (sentence e
  ("F3", "f3_tv_trump_lnc", "F3_trump_lnc", 588, 915.0, 915.0),
  ("F4", "f4_tv_ross_bitcoin2025", "F4_ross_bitcoin2025", 1287, 960.0, 960.88)]
 BEDS = json.load(open(R + "/00_project_files/footage_beds.json")) if os.path.exists(R + "/00_project_files/footage_beds.json") else {}
-MUSIC = (glob.glob(R + "/00_project_files/music.*") or [None])[0]
+# music: the owner's own arrangement (nested sequence of looped Treblo track), -15.4 LUFS -> bed at about -30 LUFS
+MUSIC, MUSIC_GAIN = "SEQ:Nested Sequence 02", -14.5
 SFX = R + "/06_motion_graphics/assets/sfx/"
 chunks = {}
 for f in sorted(glob.glob(MGR + "/chunk_*.mp4")):   # a re-rendered chunk gets a _v2 copy (Premiere caches by path): prefer it
@@ -37,7 +38,7 @@ def video(s, e, base):
         else: gaps.append(dict(chunk=n, at=round(at, 4), dur=15.0))
 def vo(a, b, at):   # narrator segment + matching music segment (music pauses for footage, continues after)
     clips.append(dict(track="A1", file=VO, src_in=round(a, 4), src_out=round(b, 4), at_main=round(at, 4)))
-    if MUSIC: clips.append(dict(track="A4", file=MUSIC.replace("\\", "/"), src_in=round(a, 4), src_out=round(b, 4), at_main=round(at, 4), music=True))
+    if MUSIC: clips.append(dict(track="A4", file=MUSIC, src_in=round(a, 4), src_out=round(b, 4), at_main=round(at, 4), music=True, gain_db=MUSIC_GAIN))
 base, sv, sa, at_a = 0.0, 0.0, 0.0, 0.0     # timeline pos of video, video source pos, VO source pos, VO timeline pos
 for name, scene, clip, fr, cv, cvo in BRK:
     D = round(round((LEAD + fr / 30 + TAIL) * 30) / 30, 4)

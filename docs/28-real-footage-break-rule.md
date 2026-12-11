@@ -44,3 +44,6 @@ Placing a video file on an audio track with `overwriteClip` also drops its pictu
 
 ## Premiere cache gotcha
 Never overwrite a render that the project already uses. Premiere caches frame indexes by path, so a re-render with a different length gives "Frame substitution recursion attempt aborting". Give every re-render a new name (`_v2`, `_v3`); `gen_main_plan.py` prefers the newest `_vN` file.
+
+## Never wipe the owner's tracks
+The rebuild script once cleared EVERY track and deleted the owner's background music (a nested sequence they placed on MAIN). `rebuild_main.jsx` now clears only the tracks the plan fills (plus V2). Music the owner arranges (for example a nested sequence of loops) is used as the source with `SEQ:<sequence name>`. It is cut into the narrator's segments on A4 at a bed level (a -15 LUFS master gets -14.5 dB, to about -30 LUFS), with 0.5 s Constant Power fades at every pause. A nested source also drops an empty video layer on a new track; remove it, or the sequence end jumps out.
