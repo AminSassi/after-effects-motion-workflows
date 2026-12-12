@@ -9,9 +9,9 @@
 // 0.01 Silk Road 2.0 · 1.19 online · 3.01 new figure · 5.07 same name DPR · 7.99 like in the movie · 8.61 the mask · 9.95 passed on · 11.35 the Bitcoin · 12.21 seized · 13.51 auctioned
 // REBUILD (owner flagged the laptop + silhouettes): a little theatre — bulbs chase on a SILK ROAD 2.0 marquee, curtains open on the "ROSS" bust wearing the mask;
 // a NEW DPR bust rises through a trapdoor and the mask floats across to it; then an auction lectern, a lot card for the seized coins and the gavel.
-import { THREE, createStage, seg, E, lerp, clamp, hash, loadFonts, sheet, labelStrip, coin, rig, drift, setOpacity, tungsten } from "../../lib/paper.js";
+import { THREE, createStage, seg, E, lerp, clamp, hash, loadFonts, sheet, labelStrip, coin, rig, drift, setOpacity, tungsten, canvasTex, typedCard } from "../../lib/paper.js";
 import { deskSet, drop } from "../../lib/kit2.js";
-import { stage, bust, eyeMask, auction } from "../../lib/kit4.js";
+import { stage, bust, eyeMask, MAT, shadowAll } from "../../lib/kit4.js";
 
 await loadFonts();
 const st = await createStage({ duration: 15, offset: 870, dof: { focus: 6.5, aperture: 0.0015, maxblur: 0.008 }, bloom: { strength: 0.24, radius: 0.5, threshold: 0.84 }, grain: 0.06, envIntensity: 0.12, exposure: 0.9 });
@@ -26,11 +26,39 @@ const mask = eyeMask({ w: 0.46 }); scene.add(mask);
 const online = flat(sheet(labelStrip("NOVEMBER 2013  ·  BACK ONLINE", { font: "500 44px MONO" }), 2.6), -1.0, 1.2, 0, 0.035);
 const same = flat(sheet(labelStrip("A NEW FIGURE  ·  THE SAME NAME", { font: "500 44px MONO" }), 2.8), -1.0, 1.0, 0, 0.035);
 const movie = flat(sheet(labelStrip("THE MASK HAD BEEN PASSED ON", { font: "italic 400 60px PF" }), 3.2), -1.0, 1.0, 0, 0.035);
-// auction
-const au = auction({ lot: "144,000 BTC|SEIZED FROM ROSS" }); const auG = place(au.group, 4.8, 0.2, -0.35);
-const pile = new THREE.Group(); for (let i = 0; i < 26; i++) { const c = coin(0.16); c.position.set((hash(i) - 0.5) * 0.9, 0.03 + Math.floor(i / 9) * 0.04, (hash(i + 5) - 0.5) * 0.6); c.rotation.set((hash(i + 2) - 0.5) * 0.3, hash(i) * 6, 0); pile.add(c); } const pileG = place(pile, 3.4, 1.0, 0);
-const auLab = flat(sheet(labelStrip("AUCTIONED OFF BY THE US GOVERNMENT", { font: "500 40px MONO" }), 3.0), 4.6, 1.25, -0.1, 0.035);
-
+// auction (REBUILD 2026-12-12, owner: "wtf is that" — box-with-sticker replaced by a readable auction: rostrum + banner, big gavel, coin lot, bidder paddles)
+const AX = 4.8, wood = new THREE.MeshStandardMaterial({ color: 0x4a2c18, roughness: 0.55 }), dark = new THREE.MeshStandardMaterial({ color: 0x1c140e, roughness: 0.5 });
+const ros = new THREE.Group(); { const b = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.15, 0.7), wood); b.position.y = 0.575; ros.add(b);
+  const top = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.07, 0.82), dark); top.position.y = 1.18; ros.add(top);
+  [0.25, 1.0].forEach((y) => { const t = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.03, 0.02), MAT.brass()); t.position.set(0, y, 0.36); ros.add(t); });
+  const sc = document.createElement("canvas"); sc.width = sc.height = 512; const g = sc.getContext("2d"); g.fillStyle = "#c9a25a"; g.beginPath(); g.arc(256, 256, 250, 0, 7); g.fill(); g.fillStyle = "#2a1a0e"; g.beginPath(); g.arc(256, 256, 214, 0, 7); g.fill();
+  g.fillStyle = "#e9d9b0"; g.textAlign = "center"; g.font = "700 54px MONO"; g.fillText("U.S.", 256, 200); g.fillText("MARSHALS", 256, 270); g.font = "500 34px MONO"; g.fillText("SERVICE", 256, 330);
+  const seal = new THREE.Mesh(new THREE.CircleGeometry(0.3, 48), new THREE.MeshStandardMaterial({ map: canvasTex(sc), roughness: 0.5, metalness: 0.2 })); seal.position.set(0, 0.62, 0.352); ros.add(seal);
+  const blk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.17, 0.06, 32), dark); blk.position.set(0.32, 1.245, 0.12); ros.add(blk); }
+const rosG = place(shadowAll(ros), AX, -0.35, 0);
+// big gavel, pivot at the grip, held up then strikes the block
+const gav = new THREE.Group(); gav.position.set(AX - 0.58, 1.36, -0.35 + 0.12); gav.scale.setScalar(1.5); scene.add(gav);
+{ const h = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.036, 0.62, 14), new THREE.MeshStandardMaterial({ color: 0x6a3d1c, roughness: 0.4 })); h.rotation.z = Math.PI / 2; h.position.x = 0.31; gav.add(h);
+  const hd = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.3, 24), new THREE.MeshStandardMaterial({ color: 0x5a3216, roughness: 0.35 })); hd.position.set(0.6, 0, 0); gav.add(hd);
+  [-0.1, 0.1].forEach((y) => { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.093, 0.093, 0.03, 24), MAT.brass()); b.position.set(0.6, y, 0); gav.add(b); }); shadowAll(gav); }
+// banner above the rostrum
+const ban = sheet(labelStrip("U.S. GOVERNMENT AUCTION  ·  SEIZED BITCOIN", { font: "700 60px MONO", padX: 60, base: "#e9dfc6" }), 2.6); ban.position.set(AX, 2.55, -0.75); scene.add(ban);
+[-1.2, 1.2].forEach((x) => { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 1.2, 6), new THREE.MeshStandardMaterial({ color: 0x222222 })); r.position.set(AX + x, 3.2, -0.75); scene.add(r); });
+// the lot: easel card + brass tray heaped with coins on a small table, left of the rostrum
+const LX = AX - 1.75;
+const tbl = new THREE.Group(); { const tp = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.05, 40), dark); tp.position.y = 0.95; tbl.add(tp); const st2 = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.08, 0.95, 16), dark); st2.position.y = 0.47; tbl.add(st2);
+  const tray = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.4, 0.05, 40), MAT.brass()); tray.position.y = 1.0; tbl.add(tray);
+  let n = 0; for (let r = 0; r < 5; r++) { const cnt = [14, 10, 7, 4, 1][r], R = [0.34, 0.25, 0.16, 0.08, 0][r]; for (let i = 0; i < cnt; i++) { const c = coin(0.11); const a = i / cnt * 6.283 + r; c.position.set(Math.cos(a) * R, 1.04 + r * 0.05, Math.sin(a) * R); c.rotation.set((hash(n) - 0.5) * 0.5, hash(n + 3) * 6, (hash(n + 7) - 0.5) * 0.5); tbl.add(c); n++; } } }
+const tblG = place(shadowAll(tbl), LX, 0.15, 0);
+const lotC = typedCard(["LOT 1", "144,000 BTC", "SEIZED FROM ROSS"], { w: 980, h: 560, font: "700 76px MONO", lineH: 1.5, seed: 77, rule: false });
+const lot = sheet(lotC, 1.0); const lotG = new THREE.Group(); lotG.add(lot); lot.position.y = 1.85; lotG.position.set(LX - 0.1, 0, -0.45); lotG.rotation.y = 0.25; scene.add(lotG);
+[-0.3, 0.3].forEach((x) => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.03, 1.7, 0.03), wood); l.position.set(x, 0.85, -0.05); l.rotation.z = -x * 0.25; lotG.add(l); });
+// bidder paddles in the foreground (soft, out of focus), rising one after another
+const pads = [[12, -1.75, 0.35], [7, -0.35, 0.5], [27, 1.5, 0.3], [41, 2.05, 0.05]].map(([num, dx, dz], i) => { const g2 = new THREE.Group();
+  const h = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.5, 10), dark); h.position.y = -0.25; g2.add(h);
+  const pc = document.createElement("canvas"); pc.width = pc.height = 256; const x = pc.getContext("2d"); x.fillStyle = "#f1ead9"; x.beginPath(); x.arc(128, 128, 124, 0, 7); x.fill(); x.fillStyle = "#1b1714"; x.font = "900 120px PF"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(String(num), 128, 136);
+  const d = new THREE.Mesh(new THREE.CircleGeometry(0.17, 40), new THREE.MeshStandardMaterial({ map: canvasTex(pc), roughness: 0.7, side: THREE.DoubleSide })); d.position.y = 0.12; g2.add(d);
+  g2.position.set(AX - 0.6 + dx, 0, 2.0 + dz); scene.add(g2); return { g: g2, i }; });
 const W = (x, y, z) => new THREE.Vector3(-1.0 + x, y, -0.8 + z);
 const cam = rig(camera, [
   { t: 0.0, p: [-1.0, 2.4, 7.4], l: [-1.0, 2.2, -0.8], fov: 42 },
@@ -38,8 +66,9 @@ const cam = rig(camera, [
   { t: 4.6, p: [-0.2, 2.2, 5.0], l: [-0.2, 0.95, -0.4], fov: 42 },
   { t: 7.6, p: [-1.0, 2.1, 4.4], l: [-0.9, 1.05, -0.5], fov: 38 },
   { t: 10.2, p: [-0.4, 2.0, 4.0], l: [-0.2, 1.05, -0.5], fov: 38 },
-  { t: 11.6, p: [3.0, 2.4, 5.0], l: [4.2, 1.0, 0.4], fov: 40 },
-  { t: 15.0, p: [4.2, 2.2, 3.4], l: [4.6, 1.0, 0.2], fov: 40 },
+  { t: 11.6, p: [3.2, 2.5, 6.2], l: [4.0, 1.7, 0.0], fov: 40 },
+  { t: 13.4, p: [3.7, 1.95, 4.5], l: [4.15, 1.25, -0.2], fov: 40 },
+  { t: 15.0, p: [4.0, 1.75, 3.6], l: [4.15, 1.2, -0.3], fov: 40 },
 ], st);
 const m0 = new THREE.Vector3(), m1 = new THREE.Vector3();
 function update3d(t) {
@@ -55,9 +84,12 @@ function update3d(t) {
   spot.spot.target.position.lerpVectors(W(-1.2, 1.0, 0), W(S.trapX, 1.0, 0), E.sineInOut(seg(t, 3.4, 4.6)) * (1 - E.sineInOut(seg(t, 7.8, 8.5))) + E.sineInOut(seg(t, 9.0, 9.9)));
   spot.setPower(0.2 + 0.8 * E.smooth(seg(t, 1.0, 1.8)) - 0.6 * E.smooth(seg(t, 11.2, 12.0)));
   // auction
-  drop(auG, t, 11.2, { h: 0.5 }); drop(pileG, t, 12.1, { h: 0.6 }); drop(auLab, t, 13.5, { h: 0.3 });
-  const hit = (t0) => { const k = seg(t, t0 - 0.3, t0); const back = seg(t, t0, t0 + 0.4); return E.cubicIn(k) * (1 - E.cubicOut(back)); };
-  au.strike(Math.max(hit(13.65), hit(14.5)));
+  // paddles rise 12.2-13.2 (each with a little wave), gavel lifts 12.8, strikes on "auctioned" 13.55 and again 14.45
+  pads.forEach(({ g, i }) => { const u = E.backOut(seg(t, 12.2 + i * 0.25, 12.6 + i * 0.25)); g.position.y = lerp(0.2, 1.15 + (i % 2) * 0.12, u); g.rotation.z = Math.sin(t * 5 + i) * 0.08 * u; g.visible = false; }); // paddles dropped: from this height they read as blank discs in the caption zone
+  const hit = (t0) => { const k = seg(t, t0 - 0.22, t0); const back = seg(t, t0 + 0.05, t0 + 0.45); return E.cubicIn(k) * (1 - E.cubicOut(back)); };
+  const raised = E.cubicOut(seg(t, 12.6, 13.1)); const strike = Math.max(hit(13.55), hit(14.45));
+  gav.rotation.z = 0.06 + raised * 1.0 - strike * 1.0; gav.rotation.y = 0;
+  const jolt = Math.max(t > 13.55 ? Math.exp(-14 * (t - 13.55)) : 0, t > 14.45 ? Math.exp(-14 * (t - 14.45)) : 0); tblG.position.y = jolt * 0.015; lotG.rotation.z = Math.sin(t * 40) * 0.01 * jolt;
   lamp.setPower(0.6 - 0.2 * E.smooth(seg(t, 11, 12))); lamp2.setPower(0.1 + 0.9 * E.smooth(seg(t, 11.0, 11.8)));
 }
 st.start(update3d);

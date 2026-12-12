@@ -41,8 +41,8 @@ function update3d(t) {
   cam(t); drift(camera, t, 0.008); gox.set(t);
   drop(goxG, t, 0.0, { h: 0.3 }); drop(pros, t, 3.1, { h: 0.3 }); drop(lapG, t, 4.1, { h: 0.4 }); drop(tag, t, 4.4, { h: 0.3 });
   drop(fbi, t, 7.3, { h: 0.3 }); drop(txG, t, 9.4, { h: 0.4 }); drop(usdG, t, 12.9, { h: 0.4 });
-  const a = E.expoOut(seg(t, 9.8, 11.6)); tx.set(a < 0.999 ? fmt(1500000 * a) : "1,500,000");
-  const b = E.expoOut(seg(t, 13.3, 14.6)); usd.set("$" + (b < 0.999 ? fmt(213 * b) : "213") + "M");
+  const a = E.expoOut(seg(t, 9.8, 11.6)); tx.set(a < 0.999 ? fmt(Math.max(1000, Math.round(1500000 * a))) : "1,500,000");
+  const b = E.cubicOut(seg(t, 11.8, 13.45)); usd.set("$" + (b < 0.999 ? fmt(Math.max(1, Math.round(213 * b))) : "213") + "M");
   lamp.setPower(1 - 0.6 * E.smooth(seg(t, 4, 5))); lamp2.setPower(0.1 + 0.9 * E.smooth(seg(t, 3.6, 4.6)));
 }
 st.start(update3d);
