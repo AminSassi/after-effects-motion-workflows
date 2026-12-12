@@ -12,7 +12,7 @@ VO = R + "/00_project_files/SilkroadVO.mp3"; VO_END = 1038.17; LEAD, TAIL = 1.0,
 BRK = [  # name, scene, clip, frames, v_cut (chunk boundary), vo_cut (middle of the REAL silence after the sentence), speech_end
  # vo_cut/speech_end come from the actual VO audio (energy + faster-whisper), NOT the word-level SRT (it drifts up to ~1 s)
  ("N1", "n1_tv_dpr_princess_bride", "N1_dpr_princess_bride", 580, 210.0, 210.0, 209.64),
- ("N2", "n2_tv_bbc_senators", "N2_bbc_senators", 1252, 240.0, 240.41, 240.12),
+ ("N2", "n2_tv_bbc_senators", "N2_bbc_senators", 676, 240.0, 240.41, 240.12),
  ("N3", "n3_tv_bbc_alford", "N3_bbc_alford", 1282, 465.0, 466.53, 466.30),
  ("N4", "n4_tv_extradition", "N4_extradition_news", 1102, 690.0, 690.97, 690.74),
  ("F1", "f1_tv_cbs_sentence", "F1_cbs_sentence", 589, 825.0, 825.99, 825.76),
@@ -43,7 +43,7 @@ def video(s, e, base):
         if n in chunks: clips.append(dict(track="V1", file=chunks[n], src_in=0.0, src_out=15.0, at_main=round(at, 4), chunk=n))
         else: gaps.append(dict(chunk=n, at=round(at, 4), dur=15.0))
 def vo(a, b, at):   # narrator segment + matching music segment (music pauses for footage, continues after)
-    clips.append(dict(track="A1", file=VO, src_in=round(a, 4), src_out=round(b, 4), at_main=round(at, 4)))
+    clips.append(dict(track="A5", file=VO, src_in=round(a, 4), src_out=round(b, 4), at_main=round(at, 4)))
     if MUSIC: clips.append(dict(track="A4", file=MUSIC, src_in=round(a, 4), src_out=round(b, 4), at_main=round(at, 4), music=True, gain_db=MUSIC_GAIN))
 base, sv, sa, at_a = 0.0, 0.0, 0.0, 0.0     # timeline pos of video, video source pos, VO source pos, VO timeline pos
 for name, scene, clip, fr, cv, cvo, se in BRK:

@@ -1,58 +1,115 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><title>C14 Armory and DPR</title>
+<html><head><meta charset="utf-8"><title>C14 DPR name</title>
 <link rel="stylesheet" href="../../lib/mg.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"}}</script>
 </head><body><div id="ov"></div>
 <script type="module">
-// CHUNK 14 · 03:15–03:30 · "...to a separate marketplace called The Armory, which shut down that same summer for lack of demand. In his mind, the Silk Road was not
-// a cartel. It was a political statement. He gave himself a new name to match. The Dread Pirate Roberts."
-// 0.27 separate marketplace · 1.31 The Armory · 2.93 shut down · 3.83 lack of demand · 5.81 in his mind · 6.75 not a cartel · 8.69 political statement · 10.63 new name · 12.99 Dread Pirate Roberts
-import { THREE, createStage, seg, E, lerp, clamp, loadFonts, P, photoCanvas, sheet, typer, enableShadows, tungsten, desk, labelStrip, rig, drift, settle, setOpacity } from "../../lib/paper.js";
+// CHUNK 14 · 03:15–03:30 · "...moved to a separate marketplace called The Armory, which shut down that same summer for lack of demand. In his mind, the Silk Road
+// was not a cartel. It was a political statement. He gave himself a new name to match. The Dread Pirate Roberts."
+// 0.55 separate marketplace · 1.95 armory · 2.93 shut down · 3.81 summer · 4.41 lack of demand · 5.75 in his mind · 7.85 cartel · 9.09 political statement
+// 10.65 he gave himself · 11.49 new name · 12.17 to match · 13.11 dread pirate roberts
+// REBUILD 2026-12-12 (owner: "chunk 14 so bad"): working props instead of flat cards —
+// 1) a little storefront "THE ARMORY"; its steel shutter rolls down, a CLOSED tag swings  2) a cartel cash duffel is yanked away and a soapbox rises with
+// a megaphone and a stack of manifesto pages that flutter up  3) a split-flap board flips ROSS ULBRICHT -> DREAD PIRATE ROBERTS as the pirate mask drops
+import { THREE, createStage, seg, E, lerp, clamp, loadFonts, sheet, labelStrip, rig, drift, setOpacity, tungsten, canvasTex, paperCanvas, typedCard } from "../../lib/paper.js";
+import { deskSet, drop, lift } from "../../lib/kit2.js";
+import { splitFlap } from "../../lib/kit3.js";
+import { duffel, eyeMask, MAT, shadowAll } from "../../lib/kit4.js";
 
 await loadFonts();
-const st = await createStage({ duration: 15, offset: 195, dof: { focus: 6, aperture: 0.0016, maxblur: 0.008 }, bloom: { strength: 0.1, radius: 0.4, threshold: 0.97 }, grain: 0.055, envIntensity: 0.1, exposure: 0.88 });
-const { scene, camera } = st; enableShadows(st); scene.background = new THREE.Color(0x0d0a08);
-desk(scene, { base: "#5b4632", seed: 21, w: 24, h: 16 });
-const lamp = tungsten(scene, { pos: [0.5, 8, 4.5], target: [0, 0, 0.5], power: 270, angle: 0.8, penumbra: 0.9, fill: 0.14 });
-const flat = (m, x, z, ry = 0, y = 0.012) => { const g = new THREE.Group(); m.rotation.x = -Math.PI / 2; g.add(m); g.position.set(x, y, z); g.rotation.y = ry; scene.add(g); return g; };
+const st = await createStage({ duration: 15, offset: 195, dof: { focus: 4, aperture: 0.0016, maxblur: 0.008 }, bloom: { strength: 0.18, radius: 0.45, threshold: 0.85 }, grain: 0.055, envIntensity: 0.14, exposure: 0.92 });
+const { camera } = st; const { scene, flat, place } = deskSet(st, { seed: 14, w: 32, h: 20, lamp: { pos: [0.5, 9.0, 5.0], target: [0.5, 0.5, 0], power: 240, angle: 0.95 } });
+const lA = tungsten(scene, { pos: [-3.6, 5.6, 3.0], target: [-3.6, 0.8, 0], power: 160, angle: 0.5, penumbra: 0.85, fill: 0 });
+const lB = tungsten(scene, { pos: [0.9, 5.6, 3.0], target: [0.9, 0.5, 0], power: 150, angle: 0.5, penumbra: 0.85, fill: 0 });
+const lC = tungsten(scene, { pos: [4.6, 5.8, 3.2], target: [4.6, 1.0, 0], power: 160, angle: 0.5, penumbra: 0.85, fill: 0 });
 
-// continues from 13: the weapons card at the right edge; the Armory card lands beside it, then is turned face down
-const wcard = typer(2.0, [{ text: "WEAPONS", t0: -9, font: "900 70px PF" }, { text: "moved off the main site", t0: -9, font: "italic 400 44px PF" }, { text: "early 2012", t0: -9, font: "500 46px MONO", color: "#9c2a22" }], { cw: 900, ch: 520, seed: 91 });
-const wG = flat(wcard.mesh, 4.8, 4.6, 0.28, 0.05);
-const armory = typer(2.4, [{ text: "THE ARMORY", t0: 1.2, cps: 18, font: "900 80px PF" }, { text: "a separate marketplace", t0: 1.9, cps: 34, font: "italic 400 46px PF" }, { text: "closed summer 2012", t0: 3.0, cps: 30, font: "500 44px MONO", color: "#9c2a22" }, { text: "lack of demand", t0: 3.9, cps: 30, font: "500 44px MONO", color: "#9c2a22" }], { cw: 1000, ch: 620, seed: 93 });
-const aPivot = new THREE.Group(); aPivot.position.set(1.3, 0.04, 4.3); scene.add(aPivot); armory.mesh.rotation.x = -Math.PI / 2; armory.mesh.position.x = 1.2; aPivot.add(armory.mesh);
-// back of the Armory card (plain paper) so the flip reads
-// in his mind: the Mises book print and a typed line
-const mises = sheet(await photoCanvas(P("03_documents_and_exhibits/Bitcoin_Tor_and_Economics_Ludwig_von_Mises/Mises_02_Human_Action_-_Mises_jpg.jpg"), { mode: "sepia", px: 900, frame: "print", seed: 12 }), 1.8);
-const misesG = flat(mises, -2.6, 1.2, 0.1, 0.03);
-const mind = typer(3.2, [{ text: "not a cartel.", t0: 6.6, cps: 26, font: "400 64px TW", color: "#5a4c40" }, { text: "a political statement.", t0: 8.6, cps: 26, font: "400 64px TW", mark: true }], { cw: 1200, ch: 380, seed: 95 });
-const mindG = flat(mind.mesh, 0.4, 1.4, -0.03, 0.03);
-// the name card: typed real name, then a new label is pressed over it
-const nameCard = typer(3.4, [{ text: "OWNER", t0: -9, font: "500 40px MONO", color: "#9c2a22" }, { text: "Ross Ulbricht", t0: 10.6, cps: 22, font: "400 84px TW" }], { cw: 1200, ch: 330, seed: 97 });
-const nameG = flat(nameCard.mesh, 0.6, -1.6, 0.02, 0.03);
-const dpr = sheet(labelStrip("THE DREAD PIRATE ROBERTS", { font: "900 86px PF", padX: 50, padY: 26 }), 3.0, { depth: 0.02 });
-const dprG = flat(dpr, 0.4, -1.53, 0.02, 0.07);
+// ---------------- 1 · THE ARMORY storefront ----------------
+const AX = -3.6; const shop = new THREE.Group(); place(shop, AX, -0.3, 0.12);
+{ const wood = new THREE.MeshStandardMaterial({ color: 0x3a2a1f, roughness: 0.7 }); const trim = MAT.brass();
+  const B = (w, h, d, x, y, z, m = wood) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); shop.add(o); return o; };
+  B(2.4, 0.1, 1.2, 0, 0.05, 0); B(2.4, 1.7, 0.1, 0, 0.9, -0.55); B(0.12, 1.7, 1.2, -1.14, 0.9, 0); B(0.12, 1.7, 1.2, 1.14, 0.9, 0); B(2.5, 0.12, 1.3, 0, 1.8, 0);
+  B(0.1, 1.5, 0.1, -0.35, 0.85, 0.55); B(2.3, 0.1, 0.1, 0, 0.12, 0.55); B(2.3, 0.08, 0.1, 0, 1.58, 0.55, trim);
+  // window: lit shelves with rows of small dark cases
+  const win = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 1.25), new THREE.MeshStandardMaterial({ color: 0xffc98a, emissive: 0xffa95a, emissiveIntensity: 0.55, roughness: 0.8 })); win.position.set(0.38, 0.85, -0.49); shop.add(win);
+  for (let r = 0; r < 3; r++) { B(1.3, 0.03, 0.3, 0.38, 0.4 + r * 0.38, -0.36, MAT.wood()); for (let k = 0; k < 6; k++) B(0.15, 0.1, 0.14, -0.15 + k * 0.21, 0.47 + r * 0.38, -0.36, MAT.gunmetal()); }
+  const door = B(0.6, 1.4, 0.04, -0.75, 0.82, 0.5, new THREE.MeshStandardMaterial({ color: 0x2a1d15, roughness: 0.6 }));
+  const sign = sheet(labelStrip("THE ARMORY", { font: "900 110px PF", padX: 70, base: "#e9dfc6" }), 1.7); sign.position.set(0, 2.08, 0.62); shop.add(sign);
+  shadowAll(shop); win.castShadow = false; }
+// the roll-down steel shutter (corrugated)
+const shC = document.createElement("canvas"); shC.width = 256; shC.height = 512; { const g = shC.getContext("2d"); for (let y = 0; y < 512; y += 16) { const gr = g.createLinearGradient(0, y, 0, y + 16); gr.addColorStop(0, "#8b8f94"); gr.addColorStop(0.5, "#c3c6ca"); gr.addColorStop(1, "#5b5f64"); g.fillStyle = gr; g.fillRect(0, y, 256, 16); } }
+const shutterMat = new THREE.MeshStandardMaterial({ map: canvasTex(shC), metalness: 0.6, roughness: 0.45, side: THREE.DoubleSide });
+const shutter = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.45), shutterMat); shutter.geometry.translate(0, -0.725, 0); shutter.position.set(0, 1.57, 0.6); shutter.castShadow = true; shop.add(shutter);
+const roll = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 2.3, 24), MAT.gunmetal()); roll.rotation.z = Math.PI / 2; roll.position.set(0, 1.62, 0.62); shop.add(roll);
+// swinging CLOSED tag
+const tagP = new THREE.Group(); tagP.position.set(0.3, 1.25, 0.64); shop.add(tagP);
+const closed = sheet(labelStrip("CLOSED", { font: "900 90px PF", color: "#9c2a22", padX: 50 }), 0.6); closed.position.y = -0.2; tagP.add(closed);
+const twA = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.22, 6), new THREE.MeshStandardMaterial({ color: 0xcdb98a })); twA.position.y = -0.05; tagP.add(twA);
+const sepLbl = flat(sheet(labelStrip("A SEPARATE MARKET  ·  WEAPONS", { font: "500 46px MONO" }), 2.1), AX, 1.0, 0.04);
+const demLbl = flat(sheet(labelStrip("SHUT DOWN  ·  SUMMER 2012  ·  NO DEMAND", { font: "500 44px MONO", color: "#9c2a22" }), 2.3), AX, 1.55, 0.04);
 
+// ---------------- 2 · NOT A CARTEL / A POLITICAL STATEMENT ----------------
+const MX = 0.9;
+const bag = duffel(); const bagG = place(bag, MX - 0.1, -0.1, 0.3);
+const cash = new THREE.Group(); { const cm = new THREE.MeshStandardMaterial({ color: 0x6d7f5a, roughness: 0.8 }), band = new THREE.MeshStandardMaterial({ color: 0xd9cfa8 });
+  for (let i = 0; i < 7; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.07, 0.16), cm); b.position.set(-0.35 + (i % 4) * 0.22, 0.75 + Math.floor(i / 4) * 0.07, (i % 2) * 0.05 - 0.02); b.rotation.y = (i * 0.37) % 0.4 - 0.2; const bd = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.075, 0.165), band); b.add(bd); cash.add(b); } shadowAll(cash); }
+bag.add(cash);
+const cartelLbl = flat(sheet(labelStrip("A CARTEL?", { font: "900 84px PF", padX: 50 }), 1.0), MX - 0.9, 0.55, 0.05);
+const notLbl = flat(sheet(labelStrip("NOT IN HIS MIND", { font: "500 46px MONO", color: "#9c2a22" }), 1.3), MX - 0.9, 0.95, 0.05);
+// soapbox with megaphone + manifesto stack
+const box = new THREE.Group(); { const w = MAT.wood(); const b = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.7, 0.8), w); b.position.y = 0.35; box.add(b);
+  const lbl = sheet(labelStrip("SOAP", { font: "900 80px PF", padX: 40, base: "#d8c49a" }), 0.5); lbl.position.set(0, 0.36, 0.41); box.add(lbl);
+  const meg = new THREE.Group(); const cone = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.06, 0.5, 28, 1, true), new THREE.MeshStandardMaterial({ color: 0xd9d4c8, roughness: 0.4, side: THREE.DoubleSide })); cone.rotation.z = Math.PI / 2; meg.add(cone);
+  const hd = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.18, 0.06), MAT.rubber()); hd.position.set(0.12, -0.12, 0); meg.add(hd); meg.position.set(-0.22, 0.86, 0.05); meg.rotation.y = 0.5; box.add(meg);
+  shadowAll(box); }
+const boxG = place(box, MX + 0.15, -0.05, -0.15);
+const pageCanvas = () => typedCard(["A FREE MARKET.", "NO STATE.", "NO DRUG WAR."], { w: 700, h: 900, font: "400 70px TW", lineH: 1.6, seed: 31 });
+const pages = []; for (let i = 0; i < 6; i++) { const s = sheet(pageCanvas(), 0.42); s.rotation.x = -Math.PI / 2; const g = new THREE.Group(); g.add(s); scene.add(g); pages.push({ g, i }); }
+const polLbl = flat(sheet(labelStrip("A POLITICAL STATEMENT", { font: "italic 400 64px PF" }), 2.0), MX + 0.15, 1.15, 0.02);
+
+// ---------------- 3 · THE NEW NAME ----------------
+const NX = 4.7;
+const board = splitFlap(20, { cw: 0.2, ch: 0.34, seed: 4 }); board.group.scale.setScalar(0.72); const boardG = place(board.group, NX, -0.6, 0, 0.6);
+const legs = new THREE.Group(); [-1, 1].forEach((s) => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.6, 0.06), MAT.gunmetal()); l.position.set(s * 1.75, 0.3, -0.72); legs.add(l); }); place(shadowAll(legs), NX, 0.1, 0);
+const mask = eyeMask({ w: 0.6 }); const maskG = new THREE.Group(); maskG.add(mask); mask.scale.setScalar(2.3); scene.add(maskG);
+const nameLbl = flat(sheet(labelStrip("A NEW NAME TO MATCH", { font: "500 46px MONO" }), 1.5), NX - 1.0, 0.95, 0.04);
+
+// ---------------- camera ----------------
 const cam = rig(camera, [
-  { t: 0.0, p: [4.4, 2.6, 7.0], l: [4.2, 0.2, 4.8], fov: 32 },
-  { t: 2.4, p: [3.0, 3.6, 7.6], l: [2.6, 0, 4.4], fov: 36 },
-  { t: 4.8, p: [2.0, 4.6, 7.4], l: [1.2, 0, 3.6], fov: 38 },
-  { t: 7.0, p: [-0.9, 3.4, 4.8], l: [-0.9, 0, 1.3], fov: 36 },
-  { t: 10.0, p: [-0.4, 3.0, 4.2], l: [-0.2, 0, 1.3], fov: 34 },
-  { t: 11.8, p: [0.4, 3.2, 1.6], l: [0.4, 0, -1.5], fov: 34 },
-  { t: 13.4, p: [0.4, 2.5, 1.0], l: [0.4, 0, -1.55], fov: 33 },
-  { t: 15.0, p: [0.4, 4.6, 0.6], l: [0.4, 0, -1.6], fov: 34 },
+  { t: 0.0, p: [AX + 1.6, 1.6, 3.6], l: [AX, 0.95, 0], fov: 38 },
+  { t: 2.0, p: [AX + 0.4, 1.3, 3.0], l: [AX, 1.0, -0.2], fov: 38 },
+  { t: 3.6, p: [AX - 0.6, 1.0, 2.6], l: [AX + 0.1, 0.9, -0.2], fov: 36 },
+  { t: 5.4, p: [MX - 1.6, 2.2, 3.6], l: [MX - 0.4, 0.6, 0], fov: 40 },
+  { t: 7.6, p: [MX - 0.4, 1.4, 2.6], l: [MX - 0.1, 0.55, -0.1], fov: 38 },
+  { t: 9.4, p: [MX + 0.9, 1.1, 2.8], l: [MX + 0.2, 1.0, -0.1], fov: 40 },
+  { t: 11.0, p: [NX - 1.6, 1.8, 4.2], l: [NX, 0.75, -0.4], fov: 40 },
+  { t: 13.0, p: [NX - 0.2, 1.4, 3.6], l: [NX, 0.65, -0.3], fov: 40 },
+  { t: 15.0, p: [NX + 0.1, 1.25, 3.3], l: [NX, 0.6, -0.3], fov: 40 },
 ], st);
-function drop(g, t, t0, { dur = 0.6, h = 0.6 } = {}) { const s = settle(t, t0, dur); setOpacity(g, clamp(s.k * 4)); g.position.y = (g.userData.y0 ??= g.position.y) + s.lift * h; }
+
+const ROSS = "   ROSS ULBRICHT    ", DPR = "DREAD PIRATE ROBERTS", BL = "                    ";
 function update3d(t) {
-  cam(t); drift(camera, t, 0.008); armory.set(t); mind.set(t); nameCard.set(t);
-  { const s = settle(t, 1.0, 0.6); setOpacity(aPivot, clamp(s.k * 4)); aPivot.position.y = 0.04 + s.lift * 0.6; }
-  // flip face-down at 4.6–5.4 (rotates about its left edge, lands face down)
-  aPivot.rotation.z = Math.PI * E.cubicInOut(seg(t, 4.3, 5.2)); aPivot.position.y += Math.sin(seg(t, 4.3, 5.2) * Math.PI) * 0.4;
-  drop(misesG, t, 5.6); drop(mindG, t, 6.3, { h: 0.5 });
-  drop(nameG, t, 10.2, { h: 0.6 });
-  // the new label is pressed down over the name at 12.9
-  const s = settle(t, 12.7, 0.5); setOpacity(dprG, clamp(s.k * 4)); dprG.position.y = 0.07 + s.lift * 1.0; dprG.rotation.y = 0.06 * s.lift;
+  cam(t); drift(camera, t, 0.006);
+  drop(sepLbl, t, 0.6, { h: 0.3 });
+  // shutter rolls down, slams, a little bounce; CLOSED tag swings
+  const sd = seg(t, 2.85, 3.45); const k = E.expoIn(sd) + (sd >= 1 ? Math.exp(-10 * (t - 3.45)) * Math.sin((t - 3.45) * 30) * 0.03 : 0);
+  shutter.scale.y = Math.max(0.02, clamp(k, 0, 1.05)); roll.rotation.x = -k * 12;
+  tagP.visible = t > 3.5; tagP.rotation.z = Math.exp(-1.6 * Math.max(0, t - 3.5)) * Math.sin((t - 3.5) * 5) * 0.5;
+  drop(demLbl, t, 4.2, { h: 0.3 }); lA.setPower(1 - 0.65 * E.smooth(seg(t, 3.4, 4.6)));
+  // cartel duffel: shown, then yanked up and out; soapbox rises from below the desk into its place
+  drop(cartelLbl, t, 6.6, { h: 0.3 }); drop(notLbl, t, 7.85, { h: 0.25 });
+  const yank = E.cubicIn(seg(t, 8.2, 8.75)); bagG.position.y = yank * 3.2; bagG.rotation.z = -yank * 0.5; setOpacity(bagG, 1 - E.smooth(seg(t, 8.5, 8.8)));
+  if (t > 8.75) { lift(cartelLbl, t, 8.75, { dur: 0.3 }); lift(notLbl, t, 8.75, { dur: 0.3 }); }
+  const rise = E.backOut ? E.cubicOut(seg(t, 8.6, 9.15)) : 0; boxG.position.y = lerp(-0.75, 0, rise); boxG.visible = t > 8.6;
+  pages.forEach(({ g, i }) => { const t0 = 9.15 + i * 0.12, u = seg(t, t0, t0 + 2.2); const base = new THREE.Vector3(MX + 0.3, 0.72 + i * 0.008, -0.05);
+    g.position.set(base.x + Math.sin(i * 2.1) * 0.9 * u, base.y + E.cubicOut(u) * (1.0 + i * 0.12) - u * u * 0.5, base.z + Math.cos(i * 1.7) * 0.5 * u);
+    g.rotation.set(Math.sin(t * 3 + i) * 0.6 * u, i * 0.7 + u * 2, Math.cos(t * 2.4 + i) * 0.5 * u); g.visible = t > 8.9; });
+  drop(polLbl, t, 9.1, { h: 0.3 });
+  // split-flap: blank -> ROSS ULBRICHT -> DREAD PIRATE ROBERTS (staggered per cell)
+  const flip = (a, b, t0) => a.split("").map((c, i) => (t > t0 + i * 0.035 ? b[i] : c)).join("");
+  board.set(t < 10.7 ? BL : (t < 13.05 ? flip(BL, ROSS, 10.7) : flip(ROSS, DPR, 13.05)), t);
+  drop(nameLbl, t, 11.5, { h: 0.3 });
+  const md = seg(t, 12.1, 12.6); maskG.position.set(NX + 0.05, 0.2 + (1 - E.expoOut(md)) * 1.6, 0.35); maskG.rotation.set(-0.45 - 0.6 * (1 - E.expoOut(md)), 0, (1 - E.expoOut(md)) * 0.8); maskG.visible = t > 12.05;
+  lC.setPower(0.25 + 0.75 * E.smooth(seg(t, 10.2, 11.2)));
 }
 st.start(update3d);
 </script></body></html>

@@ -5,11 +5,11 @@
 import json, subprocess, glob, os
 R = "C:/Users/ma267/Desktop/SilkRoad"; FF = "C:/Users/ma267/tools/ffmpeg/bin/ffmpeg"; B = R + "/04_videos_broll"
 W = json.load(open("C:/Users/ma267/AppData/Local/Temp/claude/s/987187034510/scratchpad/vo_words.json"))
-SRC = {"N1": ("01_*/01_Silk*", 24.45, 43.75), "N2": ("01_*/04_BBC*", 11.95, 62.1), "N3": ("01_*/04_BBC*", 109.2, 151.9),
+SRC = {"N1": ("01_*/01_Silk*", 24.45, 43.75), "N2": ("01_*/04_BBC*", 11.95, 34.45), "N3": ("01_*/04_BBC*", 109.2, 151.9),
        "N4": ("01_*/02_Ross*", 2.6, 39.3), "F1": ("01_*/03_CBS*", 0.0, 74.4), "F2": ("02_*/02_Curtis*", 45.80, 84.36),
        "F3": ("03_*/01_Trump*", 16.5, 53.6), "F4": ("03_*/03_Ross*", 33.8, 76.7)}  # first window start, last window end (cut_footage.sh)
 POST_FROM = {"F4": 14.0}   # source pauses after the last line: use the crowd applause from earlier in the same video
-BED_VERSION = 3   # bump on every re-run
+BED_VERSION = 4   # bump on every re-run
 LEAD, TAIL, START = 1.0, 0.8, 0.15   # bed starts 0.15 s after the VO cut (narrator already silent)
 import numpy as np
 _x = np.frombuffer(subprocess.run([FF, "-v", "error", "-i", R + "/00_project_files/SilkroadVO.mp3", "-ac", "1", "-ar", "16000", "-f", "f32le", "-"], capture_output=True).stdout, np.float32)

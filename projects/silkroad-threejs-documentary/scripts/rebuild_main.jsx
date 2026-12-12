@@ -13,7 +13,7 @@ function rebuild(plan){var p=app.project,log=[],seq=null;
  function search(b,nm){for(var k=0;k<b.children.numItems;k++){var c=b.children[k];if(c.type==2){var r=search(c,nm);if(r)return r;}else if(c.name==nm)return c;}return null;}
  var seen={};
  function find(path){if(path.indexOf("SEQ:")==0){var sn=path.substr(4);for(var i=0;i<p.sequences.numSequences;i++)if(p.sequences[i].name==sn)return p.sequences[i].projectItem;return null;}
-  var nm=path.split("/").pop();var it=search(p.rootItem,nm);if(it){if(!seen[nm]){try{it.refreshMedia();}catch(e){} seen[nm]=1;}return it;}p.importFiles([new File(path).fsName],true,bin,false);return search(bin,nm);}
+  var nm=path.split("/").pop();var it=search(p.rootItem,nm);if(it){if(!seen[nm]){try{it.refreshMedia();}catch(e){} try{it.clearInPoint();it.clearOutPoint();}catch(e){} seen[nm]=1;}return it;}p.importFiles([new File(path).fsName],true,bin,false);return search(bin,nm);}
  for(var c=0;c<plan.clips.length;c++){var cl=plan.clips[c];var it=find(cl.file);if(!it){log.push("noimport "+cl.file);continue;}
    var ti=parseInt(cl.track.substr(1))-1;var trk=cl.track.charAt(0)=="V"?seq.videoTracks[ti]:seq.audioTracks[ti];
    trk.overwriteClip(it,cl.at_main);
