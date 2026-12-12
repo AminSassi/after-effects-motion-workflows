@@ -1,5 +1,8 @@
 # After Effects Motion Design Workflows 🎬✨
 
+> **Before any work:** read the mistakes ledger in the AI director repo — https://github.com/AminSassi/ai-director-pipeline/blob/main/knowledge/mistakes-ledger.md — every correction the owner already made. Add new ones there in the same session.
+
+
 Production-grade motion design workflows, After Effects automation patterns, ExtendScript recipes, sound design architectures, and 9:16 vertical video guidelines crafted by [Amin Sassi](https://github.com/AminSassi).
 
 This repository serves as a **living, evolving knowledge base** that is updated and expanded with every video project, client brief, motion experiment, and automation script.
