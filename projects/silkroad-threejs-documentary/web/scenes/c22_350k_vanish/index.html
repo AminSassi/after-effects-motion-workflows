@@ -1,5 +1,5 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><title>C22 350k vanish</title>
+<html><head><meta charset="utf-8"><title>C22 350k vanish (v4)</title>
 <link rel="stylesheet" href="../../lib/mg.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"}}</script>
 </head><body><div id="ov"></div>
@@ -8,80 +8,137 @@
 // administrator access. The Dread Pirate Roberts was furious. He was convinced his..."
 // 1.29 shortly after · 2.17 arrest · 3.15 roughly $350,000 · 5.99 bitcoin · 6.41 vanished · 7.79 accounts · 9.05 taken · 9.75 green's administrator access
 // 11.67 dread pirate roberts · 13.01 furious · 14.29 convinced
-// REBUILD 2026-12-12 (owner: "chunk 22 so bad"): a glass vault full of Bitcoin stacks ("SILK ROAD ACCOUNTS"), a counter rolls to $350,000, the stacks drop
-// through a trapdoor in the floor and vanish; the camera finds Green's admin keycard sitting in the vault's reader, LED green; the pirate mask slams down,
-// the light turns red and the empty vault rattles.
-import { THREE, createStage, seg, E, lerp, clamp, loadFonts, sheet, coin, labelStrip, rig, drift, setOpacity, tungsten, typedCard, canvasTex } from "../../lib/paper.js";
-import { deskSet, drop, lift, counterStandee, fmt } from "../../lib/kit2.js";
-import { cardReader, eyeMask, MAT, shadowAll } from "../../lib/kit4.js";
+// v4 REBUILD 2026-12-12 (owner: "the chunks I told you to correct, you didn't", M-024) — real objects only:
+// A) Green's photo; steel handcuffs drop and snap onto it  B) a heavy steel safe "SILK ROAD ACCOUNTS" swings open on stacks of Bitcoin; stacks vanish one by one,
+// a split-flap board rolls  -$350,000  C) Green's ADMIN keycard slides into the reader, LED turns green  D) DPR = black silhouette (Jake GLB, Talk clip) in the pirate
+// tricorn from chunk 14, red light rising, papers blasting off the desk
+import * as THREE0 from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { THREE, createStage, seg, E, lerp, clamp, loadFonts, P, sheet, coin, labelStrip, rig, drift, setOpacity, tungsten, canvasTex, paperCanvas, photoCanvas, typedCard } from "../../lib/paper.js";
+import { deskSet, drop } from "../../lib/kit2.js";
+import { splitFlap } from "../../lib/kit3.js";
+import { MAT, shadowAll, cardReader } from "../../lib/kit4.js";
 
 await loadFonts();
-const st = await createStage({ duration: 15, offset: 315, dof: { focus: 4, aperture: 0.0016, maxblur: 0.008 }, bloom: { strength: 0.2, radius: 0.45, threshold: 0.84 }, grain: 0.055, envIntensity: 0.14, exposure: 0.92 });
-const { camera } = st; const { scene, lamp, flat, place } = deskSet(st, { seed: 22, w: 30, h: 20, lamp: { pos: [0.0, 8.5, 4.5], target: [0, 0.6, 0], power: 260, angle: 0.85 } });
-const key = tungsten(scene, { pos: [-1.2, 5.2, 2.6], target: [-0.2, 0.8, 0], power: 170, angle: 0.55, penumbra: 0.85, fill: 0 });
-const red = new THREE.PointLight(0xff2a1a, 0, 9, 1.6); red.position.set(0.6, 2.6, 1.6); scene.add(red);
+const st = await createStage({ duration: 15, offset: 315, dof: { focus: 4, aperture: 0.0014, maxblur: 0.007 }, bloom: { strength: 0.18, radius: 0.45, threshold: 0.85 }, grain: 0.05, envIntensity: 0.15, exposure: 0.95 });
+const { camera } = st; const { scene, flat, place } = deskSet(st, { seed: 22, w: 36, h: 22, lamp: { pos: [0.0, 9.0, 5.0], target: [0.0, 0.5, 0], power: 200, angle: 1.0 } });
+const AX = -4.4, BX = 0.0, DX = 4.6;
+const lA = tungsten(scene, { pos: [AX, 5.5, 2.6], target: [AX, 0.3, 0.2], power: 55, angle: 0.5, penumbra: 0.8, fill: 0 });
+const lB = tungsten(scene, { pos: [BX + 0.4, 5.6, 3.2], target: [BX, 0.7, 0], power: 160, angle: 0.6, penumbra: 0.8, fill: 0 });
+const red = new THREE.SpotLight(0xff2a14, 0, 12, 0.7, 0.7, 1.4); red.position.set(DX + 1.4, 4.0, 2.4); red.target.position.set(DX, 0.8, 0); scene.add(red, red.target);
 
-// ---- the vault: brass base with trapdoor, glass case, coin stacks ----
-const V = new THREE.Group(); place(V, 0, 0, 0);
-const brass = MAT.brass(), dark = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.6 });
-{ const base = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.16, 1.3), MAT.gunmetal()); base.position.y = 0.08; V.add(base);
-  [[0, 0.17, 0.66, 2.04, 0.04, 0.04], [0, 0.17, -0.66, 2.04, 0.04, 0.04], [1.01, 0.17, 0, 0.04, 0.04, 1.3], [-1.01, 0.17, 0, 0.04, 0.04, 1.3]].forEach(([x, y, z, a, b, c]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(a, b, c), brass); m.position.set(x, y, z); V.add(m); });
-  [[-0.99, -0.64], [0.99, -0.64], [-0.99, 0.64], [0.99, 0.64]].forEach(([x, z]) => { const p = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.25, 0.05), brass); p.position.set(x, 0.78, z); V.add(p); });
-  const top = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.06, 1.34), brass); top.position.y = 1.42; V.add(top);
-  const gl = new THREE.Mesh(new THREE.BoxGeometry(1.98, 1.24, 1.28), MAT.glass()); gl.position.y = 0.79; V.add(gl);
-  const plate = sheet(labelStrip("SILK ROAD  ·  ACCOUNTS", { font: "600 56px MONO", padX: 50 }), 1.2); plate.position.set(0, 0.09, 0.66); V.add(plate);
-  shadowAll(V); gl.castShadow = false; }
-const hole = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.9), new THREE.MeshBasicMaterial({ color: 0x020202 })); hole.rotation.x = -Math.PI / 2; hole.position.y = 0.162; hole.scale.set(0.001, 1, 1); V.add(hole);
-// two trapdoor leaves
-const leaves = [-1, 1].map((s) => { const piv = new THREE.Group(); piv.position.set(s * 0.8, 0.165, 0); V.add(piv); const l = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.02, 0.9), MAT.gunmetal()); l.position.x = -s * 0.4; l.castShadow = true; piv.add(l); return { piv, s }; });
-const stacks = []; for (let i = 0; i < 8; i++) { const g = new THREE.Group(); const n = 7 + (i % 3) * 2; for (let k = 0; k < n; k++) { const c = coin(0.13); c.position.y = 0.012 + k * 0.022; c.rotation.y = k * 0.7; g.add(c); }
-  g.position.set(-0.6 + (i % 4) * 0.4, 0.18, i < 4 ? -0.18 : 0.2); V.add(g); stacks.push({ g, i, n }); }
-// counter + "shortly after the arrest" card
-const ctr = counterStandee(1.6, { sub: "" }); place(ctr.group, 2.05, -0.35, -0.35);
-const when = flat(sheet(labelStrip("JANUARY 2013  ·  DAYS AFTER GREEN'S ARREST", { font: "500 44px MONO" }), 2.4), -0.5, 1.25, 0.02);
-const gone = flat(sheet(labelStrip("VANISHED FROM SILK ROAD ACCOUNTS", { font: "500 46px MONO", color: "#9c2a22" }), 2.3), 0.1, 1.55, 0.0);
+// ======================= A · GREEN, ARRESTED =======================
+const green = await photoCanvas(P("01_characters/Curtis_Green_Admin/Curtis_Green_with_Lyn_Ulbricht_FreeRoss_01.jpg"), { crop: [0.2, 0.12, 0.23, 0.52], mode: "bw", px: 900, frame: "print", seed: 22, contrast: 1.1 });
+const gPhoto = sheet(green, 1.25, { depth: 0.015 }); gPhoto.rotation.x = -Math.PI / 2 + 0.55; const gPhotoG = place(gPhoto, AX, 0.0, 0.0, 0.62);
+const easel = new THREE.Group(); { const w = MAT.wood(); const ledge = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.05, 0.12), w); ledge.position.set(0, 0.07, 0.12); easel.add(ledge); shadowAll(easel); } place(easel, AX, 0.0);
+const nameT = sheet(labelStrip("CURTIS GREEN  ·  SILK ROAD ADMIN", { font: "600 50px MONO", padX: 40 }), 1.45); const nameG = place(nameT, AX, -0.55, 0, 1.55);
+// handcuffs: two steel rings with bars + a short chain
+function cuffs() { const g = new THREE.Group(); const stl = new THREE.MeshStandardMaterial({ color: 0xc9ccd2, metalness: 0.95, roughness: 0.22 });
+  const ring = (x) => { const r = new THREE.Group(); const t = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.022, 14, 48), stl); r.add(t); const bar = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.07, 0.05), stl); bar.position.set(x > 0 ? -0.17 : 0.17, 0, 0); r.add(bar);
+    const ratchet = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.012, 8, 32, Math.PI * 0.9), stl); ratchet.rotation.z = 0.6; r.add(ratchet); r.position.x = x; return r; };
+  g.add(ring(-0.3), ring(0.3)); for (let i = 0; i < 3; i++) { const l = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.009, 8, 16), stl); l.position.set(-0.09 + i * 0.09, 0, 0); l.rotation.y = i % 2 ? Math.PI / 2 : 0; g.add(l); } return shadowAll(g); }
+const cf = cuffs(); cf.scale.setScalar(1.7); const cfG = new THREE.Group(); cfG.add(cf); scene.add(cfG);
+const arrT = sheet(labelStrip("ARRESTED", { font: "900 86px PF", color: "#9c2a22", padX: 50 }), 0.8); const arrG = place(arrT, AX + 0.95, -0.4, -0.25, 1.25);
 
-// ---- the card reader on a post beside the vault, Green's admin card in it ----
-const rd = cardReader(); const post = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.0, 0.08), MAT.gunmetal()); post.position.y = 0.5; post.castShadow = true;
-const rdG = new THREE.Group(); rdG.add(post); rd.group.position.set(0, 1.18, 0.02); rdG.add(rd.group); place(rdG, -1.55, 0.25, 0.35);
-const cardC = typedCard(["ADMIN ACCESS", "user: FLUSH", "C. GREEN"], { w: 860, h: 540, font: "700 78px MONO", lineH: 1.5, seed: 61, rule: false, base: "#bdb6a6", color: "#0d0b09" });
-const kc = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.215, 0.01), [MAT.gunmetal(), MAT.gunmetal(), MAT.gunmetal(), MAT.gunmetal(), new THREE.MeshStandardMaterial({ map: canvasTex(cardC), roughness: 0.5 }), MAT.gunmetal()]);
-kc.castShadow = true; const kcG = new THREE.Group(); kcG.add(kc); rd.group.add(kcG);
-const accLbl = flat(sheet(labelStrip("TAKEN WITH GREEN'S ADMIN ACCESS", { font: "500 44px MONO" }), 2.1), -1.4, 1.2, 0.08);
-// ---- the pirate's mask + furious ----
-const mask = eyeMask({ w: 0.6 }); mask.scale.setScalar(2.2); const maskG = new THREE.Group(); maskG.add(mask); scene.add(maskG);
-const furLbl = flat(sheet(labelStrip("THE DREAD PIRATE ROBERTS WAS FURIOUS", { font: "italic 400 58px PF" }), 2.5), 0.3, 1.75, -0.02);
+// ======================= B · THE SAFE + THE COUNTER =======================
+const steel = new THREE.MeshStandardMaterial({ color: 0x2c3138, metalness: 0.75, roughness: 0.32 });
+const safe = new THREE.Group(); const S2 = 1.5; let door;
+{ const back = new THREE.Mesh(new THREE.BoxGeometry(S2, S2, 0.08), steel); back.position.set(0, S2 / 2 + 0.12, -0.6); safe.add(back);
+  [-1, 1].forEach((sx) => { const sd = new THREE.Mesh(new THREE.BoxGeometry(0.08, S2, 1.25), steel); sd.position.set(sx * (S2 / 2 - 0.04), S2 / 2 + 0.12, 0); safe.add(sd); });
+  [0.12, S2 + 0.12].forEach((y) => { const tb = new THREE.Mesh(new THREE.BoxGeometry(S2, 0.08, 1.25), steel); tb.position.set(0, y, 0); safe.add(tb); });
+  const feet = new THREE.Mesh(new THREE.BoxGeometry(S2 * 0.9, 0.08, 1.1), MAT.gunmetal()); feet.position.y = 0.04; safe.add(feet);
+  const inner = new THREE.Mesh(new THREE.BoxGeometry(S2 - 0.16, S2 - 0.12, 1.15), new THREE.MeshStandardMaterial({ color: 0x0b0c0f, side: THREE.BackSide, roughness: 0.9 })); inner.position.set(0, S2 / 2 + 0.12, 0); safe.add(inner);
+  const shelf = new THREE.Mesh(new THREE.BoxGeometry(S2 - 0.16, 0.035, 1.05), steel); shelf.position.set(0, 0.86, 0); safe.add(shelf);
+  const hinge = new THREE.Group(); hinge.position.set(-S2 / 2, S2 / 2 + 0.12, 0.63); safe.add(hinge); door = hinge;
+  const dr = new THREE.Mesh(new THREE.BoxGeometry(S2, S2, 0.12), steel); dr.position.set(S2 / 2, 0, 0.06); hinge.add(dr);
+  const ring2 = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.025, 12, 40), MAT.brass()); ring2.position.set(S2 / 2 + 0.25, 0.0, 0.135); hinge.add(ring2);
+  const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.05, 40), MAT.brass()); dial.rotation.x = Math.PI / 2; dial.position.set(S2 / 2 + 0.25, 0.0, 0.14); hinge.add(dial);
+  [0, 1, 2, 3].forEach((i) => { const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.36, 8), new THREE.MeshStandardMaterial({ color: 0xb8bcc2, metalness: 0.9, roughness: 0.25 })); sp.position.set(S2 / 2 + 0.25, 0.0, 0.17); sp.rotation.z = i * Math.PI / 4; hinge.add(sp); });
+  const plate = sheet(labelStrip("SILK ROAD ACCOUNTS", { font: "700 56px MONO", padX: 40, base: "#d8c48a" }), 0.95); plate.position.set(S2 / 2 - 0.05, 0.5, 0.125); hinge.add(plate);
+  [-0.55, 0.55].forEach((y) => { const hg = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.16, 12), MAT.gunmetal()); hg.position.set(0, y, 0.06); hinge.add(hg); }); }
+const stacks = []; for (let i = 0; i < 8; i++) { const sg = new THREE.Group(); const n = 7 + (i % 3); for (let k = 0; k < n; k++) { const c = coin(0.13); c.position.y = k * 0.026; c.rotation.y = k * 0.7; sg.add(c); }
+  sg.position.set(-0.42 + (i % 4) * 0.28, i < 4 ? 0.17 : 0.89, -0.05 + (i % 2) * 0.12); safe.add(sg); stacks.push(sg); }
+shadowAll(safe); const safeG = place(safe, BX - 0.35, -0.2, 0.18);
+const flap = splitFlap(9, { cw: 0.24, ch: 0.4, seed: 7 }); flap.group.scale.setScalar(0.9); const flapG = place(flap.group, BX + 1.55, -0.6, -0.25, 1.0);
+const flapLegs = new THREE.Group(); [-1, 1].forEach((s) => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.0, 0.05), MAT.gunmetal()); l.position.set(s * 0.95, 0.5, 0); flapLegs.add(l); }); place(shadowAll(flapLegs), BX + 1.55, -0.62, -0.25);
+const goneT = sheet(labelStrip("IN BITCOIN  ·  VANISHED", { font: "700 52px MONO", color: "#9c2a22", padX: 40 }), 1.3); const goneG = place(goneT, BX + 1.55, -0.6, -0.25, 1.62);
+const puffs = []; for (let i = 0; i < 40; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), new THREE.MeshStandardMaterial({ color: 0xd8b060, emissive: 0x7a5010, emissiveIntensity: 0.5, transparent: true, depthWrite: false })); safe.add(m); puffs.push(m); }
 
+// ======================= C · GREEN'S ADMIN KEYCARD =======================
+const rd = cardReader(); rd.group.scale.setScalar(1.6); const rdG = place(rd.group, BX + 0.75, 0.25, -0.2, 0.62);
+const rdPost = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.6, 0.08), MAT.gunmetal()); rdPost.position.set(BX + 0.75, 0.3, 0.25); rdPost.castShadow = true; scene.add(rdPost);
+const kcC = paperCanvas(860, 540, { base: "#f2efe8", seed: 41, fibers: 40 }); { const g = kcC.getContext("2d"); g.fillStyle = "#9c2a22"; g.fillRect(0, 0, 860, 110); g.fillStyle = "#f2efe8"; g.font = "800 70px MONO"; g.fillText("ADMIN", 40, 82);
+  g.drawImage(green, 0, 0, green.width, green.height, 40, 150, 240, 330); g.fillStyle = "#1b1714"; g.font = "700 64px MONO"; g.fillText("C. GREEN", 320, 230); g.font = "500 44px MONO"; g.fillStyle = "#4a3c30"; g.fillText("full access", 320, 300); g.fillText("all accounts", 320, 360);
+  g.fillStyle = "#c9a441"; g.fillRect(320, 410, 120, 80); }
+const kc = sheet(kcC, 0.5, { depth: 0.012 }); const kcG = new THREE.Group(); kcG.add(kc); scene.add(kcG); shadowAll(kcG);
+const accT = sheet(labelStrip("USING GREEN'S ADMIN ACCESS", { font: "700 52px MONO", padX: 40 }), 1.4); const accG = place(accT, BX + 1.1, 0.0, -0.2, 1.3);
+
+// ======================= D · DPR, FURIOUS =======================
+const gl = await new GLTFLoader().loadAsync(P("06_motion_graphics/assets/glb/Jake.glb"));
+const dpr = gl.scene; { const bb = new THREE.Box3().setFromObject(dpr); const h = bb.max.y - bb.min.y; dpr.scale.setScalar(1.25 / h); dpr.position.y = -bb.min.y * (1.25 / h); }
+const ink = new THREE.MeshStandardMaterial({ color: 0x050405, roughness: 0.95 }); dpr.traverse((o) => { if (o.isMesh) { o.material = ink; o.castShadow = true; o.frustumCulled = false; } });
+const mixer = new THREE0.AnimationMixer(dpr); const talk = gl.animations.find((a) => /talk/i.test(a.name)) || gl.animations[0]; if (talk) { const ac = mixer.clipAction(talk); ac.timeScale = 1.6; ac.play(); }
+const dprG = place(dpr, DX, 0.1, -0.2);
+let headBone = null; dpr.traverse((o) => { if (o.isBone && /head/i.test(o.name) && !headBone) headBone = o; });
+// the pirate tricorn (same hat as chunk 14)
+const hat = new THREE.Group(); { const felt = new THREE.MeshStandardMaterial({ color: 0x15120f, roughness: 0.85 });
+  const crown = new THREE.Mesh(new THREE.LatheGeometry([[0, 0.22], [0.16, 0.21], [0.2, 0.16], [0.21, 0.0]].map(([x, y]) => new THREE.Vector2(x, y)), 40), felt); hat.add(crown);
+  const brim = new THREE.RingGeometry(0.19, 0.46, 72, 4); brim.rotateX(-Math.PI / 2); const bp = brim.attributes.position; for (let i = 0; i < bp.count; i++) { const x = bp.getX(i), z = bp.getZ(i); const r = Math.hypot(x, z), a = Math.atan2(z, x); const curl = Math.pow(Math.max(0, Math.cos(3 * (a + Math.PI / 2))), 0.6); bp.setY(i, Math.max(0, r - 0.2) * (0.25 + curl * 0.45)); } brim.computeVertexNormals();
+  hat.add(new THREE.Mesh(brim, new THREE.MeshStandardMaterial({ color: 0x15120f, roughness: 0.85, side: THREE.DoubleSide })));
+  const trim = new THREE.Mesh(new THREE.TorusGeometry(0.205, 0.008, 6, 48), MAT.brass()); trim.rotation.x = Math.PI / 2; trim.position.y = 0.02; hat.add(trim);
+  const sk = document.createElement("canvas"); sk.width = sk.height = 256; const g = sk.getContext("2d"); g.fillStyle = "#efe8d8"; g.beginPath(); g.arc(128, 105, 58, 0, 6.3); g.fill(); g.fillRect(95, 140, 66, 40); g.fillStyle = "#15120f"; g.beginPath(); g.arc(106, 100, 15, 0, 6.3); g.arc(150, 100, 15, 0, 6.3); g.fill(); g.fillRect(124, 120, 8, 16);
+  g.strokeStyle = "#efe8d8"; g.lineWidth = 20; g.lineCap = "round"; g.beginPath(); g.moveTo(45, 175); g.lineTo(211, 240); g.moveTo(211, 175); g.lineTo(45, 240); g.stroke();
+  const skull = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 0.15), new THREE.MeshStandardMaterial({ map: canvasTex(sk), transparent: true, roughness: 0.6 })); skull.position.set(0, 0.11, 0.214); skull.rotation.x = -0.12; hat.add(skull);
+  shadowAll(hat); }
+scene.add(hat); const hatScale = 0.5;
+const glowC = document.createElement("canvas"); glowC.width = glowC.height = 512; { const g = glowC.getContext("2d"); const gr = g.createRadialGradient(256, 256, 10, 256, 256, 256); gr.addColorStop(0, "rgba(255,120,60,1)"); gr.addColorStop(0.45, "rgba(200,40,20,0.85)"); gr.addColorStop(1, "rgba(60,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, 512, 512); }
+const glow = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3.4), new THREE.MeshBasicMaterial({ map: canvasTex(glowC), transparent: true, depthWrite: false, toneMapped: false })); glow.position.set(DX, 1.0, -1.4); scene.add(glow);
+// his desk + papers that blast off it
+const dk = new THREE.Group(); { const w = MAT.wood(); const top = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.05, 0.6), w); top.position.y = 0.5; dk.add(top); [[-0.6, -0.25], [0.6, -0.25], [-0.6, 0.25], [0.6, 0.25]].forEach(([x, z]) => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.5, 0.05), w); l.position.set(x, 0.25, z); dk.add(l); }); shadowAll(dk); }
+const dkG = place(dk, DX + 0.05, 0.75, 0);
+const papers = []; for (let i = 0; i < 6; i++) { const s = sheet(typedCard(["SILK ROAD", "ACCOUNTS", "— 350,000"], { w: 600, h: 780, font: "400 58px TW", lineH: 1.5, seed: 50 + i }), 0.22); s.rotation.x = -Math.PI / 2; const g = new THREE.Group(); g.add(s); scene.add(g); papers.push(g); }
+const furT = sheet(labelStrip("THE DREAD PIRATE ROBERTS  ·  FURIOUS", { font: "700 54px MONO", color: "#9c2a22", padX: 40 }), 1.8); const furG = place(furT, DX - 0.1, -0.8, 0, 1.75);
+
+// ======================= camera =======================
 const cam = rig(camera, [
-  { t: 0.0, p: [1.8, 2.6, 4.4], l: [0.2, 0.7, 0], fov: 38 },
-  { t: 2.6, p: [2.6, 1.9, 3.6], l: [1.2, 0.8, -0.2], fov: 40 },
-  { t: 4.6, p: [0.9, 2.2, 3.4], l: [0.2, 0.55, 0], fov: 40 },
-  { t: 6.6, p: [0.0, 3.0, 2.4], l: [0.0, 0.2, 0.0], fov: 42 },
-  { t: 8.4, p: [-0.5, 2.0, 3.0], l: [-0.8, 0.7, 0.1], fov: 40 },
-  { t: 10.0, p: [-1.0, 1.5, 1.9], l: [-1.5, 1.15, 0.3], fov: 34 },
-  { t: 11.6, p: [-0.2, 2.2, 3.6], l: [0.0, 0.6, 0.3], fov: 40 },
-  { t: 13.2, p: [0.6, 2.0, 3.2], l: [0.0, 1.0, 0.2], fov: 38 },
-  { t: 15.0, p: [-0.6, 1.5, 2.4], l: [-1.4, 1.05, 0.4], fov: 34 },
+  { t: 0.0, p: [AX + 0.9, 1.35, 2.9], l: [AX, 0.75, -0.05], fov: 38 },
+  { t: 3.0, p: [AX + 0.4, 1.3, 2.7], l: [AX + 0.1, 0.75, -0.05], fov: 37 },
+  { t: 4.0, p: [BX + 0.3, 1.8, 5.0], l: [BX + 0.55, 0.95, -0.2], fov: 42 },
+  { t: 6.4, p: [BX + 0.1, 1.6, 4.6], l: [BX + 0.5, 0.9, -0.2], fov: 41 },
+  { t: 8.4, p: [BX + 0.5, 1.6, 4.4], l: [BX + 0.6, 0.95, -0.3], fov: 41 },
+  { t: 9.6, p: [BX + 0.55, 1.15, 2.0], l: [BX + 0.75, 0.92, 0.3], fov: 38 },
+  { t: 11.2, p: [BX + 0.7, 1.15, 2.1], l: [BX + 0.78, 0.92, 0.3], fov: 38 },
+  { t: 12.2, p: [DX - 0.5, 1.2, 3.6], l: [DX, 0.95, 0.0], fov: 40 },
+  { t: 15.0, p: [DX + 0.15, 1.1, 3.0], l: [DX, 0.95, 0.0], fov: 38 },
 ], st);
-
+const hv = new THREE.Vector3(), hq = new THREE.Quaternion();
+const fmtK = (n) => "-$" + Math.round(n).toLocaleString("en-US");
 function update3d(t) {
-  cam(t); drift(camera, t, 0.006);
-  drop(when, t, 1.3, { h: 0.3 });
-  // counter rolls to $350,000, then turns into MISSING
-  const cnt = E.cubicOut(seg(t, 3.15, 4.6)); ctr.set(t < 3.1 ? "" : "$" + fmt(Math.round(cnt * 350) * 1000), t > 6.4 ? "MISSING" : (t > 3.15 ? "IN BITCOIN" : ""));
-  ctr.group.visible = t > 3.0;
-  // trapdoor opens, stacks drop one by one through the floor and vanish below the desk
-  const td = E.cubicInOut(seg(t, 6.2, 6.6)); leaves.forEach(({ piv, s }) => { piv.rotation.z = s * td * 1.5; }); hole.scale.x = Math.max(0.001, td);
-  stacks.forEach(({ g, i }) => { const t0 = 6.4 + i * 0.12, f = clamp((t - t0) / 0.5); g.position.y = 0.18 - f * f * 1.6; g.rotation.z = f * (i % 2 ? 0.6 : -0.6); g.visible = g.position.y > -0.5; });
-  drop(gone, t, 7.6, { h: 0.3 }); if (t > 7.3) lift(when, t, 7.3, { dur: 0.3 }); if (t > 9.3) lift(gone, t, 9.3, { dur: 0.3 });
-  // keycard sits in the reader; LED flips green when the camera arrives
-  kcG.position.set(0, 0.12 + 0.1, 0.07); kcG.rotation.x = -0.15; rd.led(t > 9.3 && t < 12.6 ? 0x2bd84a : 0xff3020);
-  drop(accLbl, t, 9.6, { h: 0.3 });
-  // mask slams down in front of the empty vault; red light + vault rattle
-  const md = seg(t, 12.6, 12.95); maskG.position.set(0.0, 1.62 + (1 - E.expoOut(md)) * 1.6, 0.1); maskG.rotation.set(-1.1 - 0.4 * (1 - E.expoOut(md)), 0, (1 - md) * 0.6); maskG.visible = t > 12.55;
-  const hit = t > 12.95 ? Math.exp(-6 * (t - 12.95)) : 0; V.position.x = Math.sin(t * 70) * 0.02 * hit; V.rotation.z = Math.sin(t * 55) * 0.01 * hit;
-  red.intensity = 26 * E.smooth(seg(t, 12.9, 13.4)); lamp.setPower ? lamp.setPower(1 - 0.55 * E.smooth(seg(t, 12.9, 13.4))) : 0; key.setPower(1 - 0.6 * E.smooth(seg(t, 12.9, 13.4)));
-  drop(furLbl, t, 13.0, { h: 0.3 }); if (t > 12.5) lift(accLbl, t, 12.5, { dur: 0.3 });
+  cam(t); drift(camera, t, 0.005);
+  // A: cuffs fall and clack onto the photo ledge
+  const cd = seg(t, 1.95, 2.45); cfG.position.set(AX + 0.05, lerp(2.4, 0.78, E.expoIn(cd)) + (cd >= 1 ? Math.abs(Math.sin((t - 2.45) * 18)) * 0.05 * Math.exp(-6 * (t - 2.45)) : 0), 0.35); cfG.rotation.set(-1.0 + (1 - cd) * 1.2, (1 - cd) * 2, 0.15); cfG.visible = t > 1.9;
+  drop(nameG, t, 0.6, { h: 0.2 }); drop(arrG, t, 2.4, { h: 0.2 });
+  lA.setPower(1 - 0.8 * E.smooth(seg(t, 3.2, 4.4)));
+  // B: door swings open on the stacks; counter rolls; stacks vanish one by one (sink + gold puff)
+  door.rotation.y = -1.85 * E.cubicInOut(seg(t, 3.3, 4.2));
+  const ck = E.cubicOut(seg(t, 3.4, 6.2)); flap.set(t < 3.35 ? "         " : (fmtK(350000 * ck)).padStart(9, " "), t);
+  stacks.forEach((sg, i) => { const t0 = 6.4 + i * 0.22; const k = E.cubicIn(seg(t, t0, t0 + 0.35)); sg.scale.setScalar(Math.max(0.001, 1 - k)); sg.position.y = (sg.userData.y0 ??= sg.position.y) + k * 0.15; });
+  puffs.forEach((m, i) => { const si = i % 8, s0 = stacks[si]; const t0 = 6.4 + si * 0.22; const u = seg(t, t0 + 0.1, t0 + 1.0); m.visible = u > 0 && u < 1; const a = i * 2.4; m.position.set((s0.userData.x0 ??= s0.position.x) + Math.cos(a) * 0.25 * u, (s0.userData.y0 ?? s0.position.y) + 0.1 + u * 0.5, s0.position.z + Math.sin(a) * 0.2 * u); m.material.opacity = 0.9 * (1 - u); });
+  drop(goneG, t, 6.4, { h: 0.2 }); if (t > 9.2) setOpacity(goneG, 1 - E.smooth(seg(t, 9.2, 9.6)));
+  // C: keycard slides into the reader slot; LED red -> green
+  const kin = E.cubicInOut(seg(t, 9.15, 9.75)); kcG.position.set(BX + 0.75, lerp(1.4, 0.9, kin), 0.345); kcG.rotation.set(0, -0.2, 0); kc.rotation.set(0, 0, 0); kcG.visible = t > 9.05;
+  rd.led(t > 9.8 ? 0x2bd45a : 0xff3020);
+  drop(accG, t, 9.8, { h: 0.2 });
+  lB.setPower(1 - 0.6 * E.smooth(seg(t, 11.4, 12.4)));
+  // D: the silhouette gestures; red rises at "furious"; papers blast off the desk
+  mixer.setTime(t);
+  if (headBone) { dpr.updateMatrixWorld(true); headBone.getWorldPosition(hv); headBone.getWorldQuaternion(hq); hat.position.copy(hv).add(new THREE.Vector3(0, 0.07, 0.0)); hat.rotation.set(-0.08, -0.2 + Math.sin(t * 3) * 0.05, Math.sin(t * 2.3) * 0.04); }
+  hat.scale.setScalar(hatScale); hat.visible = true;
+  red.intensity = 26 * E.smooth(seg(t, 12.7, 13.6)); glow.material.opacity = 0.45 * E.smooth(seg(t, 11.5, 12.2)) + 0.55 * E.smooth(seg(t, 12.6, 13.5)); glow.visible = t > 11.4;
+  papers.forEach((g, i) => { const t0 = 13.0 + i * 0.05, u = seg(t, t0, t0 + 1.8); const a = i * 0.7 - 0.6;
+    const side = i % 2 ? 1 : -1; g.position.set(DX + 0.05 + side * (0.25 + 1.3 * E.cubicOut(u)), 0.53 + i * 0.004 + E.cubicOut(u) * (0.7 + (i % 3) * 0.2) - u * u * 0.8, 0.75 - 0.6 * E.cubicOut(u));
+    g.rotation.set(u * (2 + i % 3), u * (i - 4) * 0.8, u * 1.5); });
+  drop(furG, t, 12.9, { h: 0.2 });
 }
 st.start(update3d);
 </script></body></html>

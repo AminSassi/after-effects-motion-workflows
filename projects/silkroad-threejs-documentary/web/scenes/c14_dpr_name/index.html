@@ -9,12 +9,16 @@
 // 0.55 separate marketplace · 1.95 armory · 2.93 shut down · 3.81 summer · 4.41 lack of demand · 5.75 in his mind · 7.85 cartel · 9.09 political statement
 // 10.65 he gave himself · 11.49 new name · 12.17 to match · 13.11 dread pirate roberts
 // REBUILD 2026-12-12 (owner: "chunk 14 so bad"): working props instead of flat cards —
-// 1) a little storefront "THE ARMORY"; its steel shutter rolls down, a CLOSED tag swings  2) a cartel cash duffel is yanked away and a soapbox rises with
+// v4 REBUILD 2026-12-12 (owner: chunks not fixed, M-024): real rifles in the Armory window; cartel cash table sinks -> 3 real people (GLB) with protest placards + flag;
+// the split-flap name change gets a real pirate tricorn hat on a hat stand (no more red blob mask).
+// (v3 notes) 1) a little storefront "THE ARMORY"; its steel shutter rolls down, a CLOSED tag swings  2) a cartel cash duffel is yanked away and a soapbox rises with
 // a megaphone and a stack of manifesto pages that flutter up  3) a split-flap board flips ROSS ULBRICHT -> DREAD PIRATE ROBERTS as the pirate mask drops
-import { THREE, createStage, seg, E, lerp, clamp, loadFonts, sheet, labelStrip, rig, drift, setOpacity, tungsten, canvasTex, paperCanvas, typedCard } from "../../lib/paper.js";
+import * as THREE0 from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { P, THREE, createStage, seg, E, lerp, clamp, loadFonts, sheet, labelStrip, rig, drift, setOpacity, tungsten, canvasTex, paperCanvas, typedCard } from "../../lib/paper.js";
 import { deskSet, drop, lift } from "../../lib/kit2.js";
 import { splitFlap } from "../../lib/kit3.js";
-import { duffel, eyeMask, MAT, shadowAll } from "../../lib/kit4.js";
+import { MAT, shadowAll } from "../../lib/kit4.js";
 
 await loadFonts();
 const st = await createStage({ duration: 15, offset: 195, dof: { focus: 4, aperture: 0.0016, maxblur: 0.008 }, bloom: { strength: 0.18, radius: 0.45, threshold: 0.85 }, grain: 0.055, envIntensity: 0.14, exposure: 0.92 });
@@ -31,7 +35,14 @@ const AX = -3.6; const shop = new THREE.Group(); place(shop, AX, -0.3, 0.12);
   B(0.1, 1.5, 0.1, -0.35, 0.85, 0.55); B(2.3, 0.1, 0.1, 0, 0.12, 0.55); B(2.3, 0.08, 0.1, 0, 1.58, 0.55, trim);
   // window: lit shelves with rows of small dark cases
   const win = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 1.25), new THREE.MeshStandardMaterial({ color: 0xffc98a, emissive: 0xffa95a, emissiveIntensity: 0.55, roughness: 0.8 })); win.position.set(0.38, 0.85, -0.49); shop.add(win);
-  for (let r = 0; r < 3; r++) { B(1.3, 0.03, 0.3, 0.38, 0.4 + r * 0.38, -0.36, MAT.wood()); for (let k = 0; k < 6; k++) B(0.15, 0.1, 0.14, -0.15 + k * 0.21, 0.47 + r * 0.38, -0.36, MAT.gunmetal()); }
+  const rifle = () => { const r = new THREE.Group(); const blk = MAT.gunmetal(), stk = new THREE.MeshStandardMaterial({ color: 0x5a3a22, roughness: 0.55 });
+    const P0 = (w, h, d, x, y, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, 0); r.add(o); return o; };
+    const st0 = P0(0.07, 0.3, 0.035, 0, -0.42, stk); st0.rotation.z = 0.05; P0(0.06, 0.26, 0.04, 0.0, -0.17, blk); P0(0.05, 0.1, 0.03, 0.045, -0.12, blk);
+    const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.42, 10), blk); bar.position.set(0, 0.17, 0); r.add(bar);
+    const scp = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.2, 12), blk); scp.position.set(-0.045, -0.1, 0); r.add(scp); return r; };
+  const rackB = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.05, 0.12), MAT.wood()); rackB.position.set(0.38, 0.32, -0.4); shop.add(rackB);
+  for (let k = 0; k < 6; k++) { const rf = rifle(); rf.position.set(-0.15 + k * 0.21, 0.88, -0.43); rf.rotation.z = 0.06 * Math.sin(k * 3); shop.add(rf); }
+  const ammo = sheet(labelStrip("GUNS  ·  AMMO", { font: "900 70px PF", color: "#9c2a22", padX: 40, base: "#efe6cf" }), 0.7); ammo.position.set(0.38, 1.35, -0.45); shop.add(ammo);
   const door = B(0.6, 1.4, 0.04, -0.75, 0.82, 0.5, new THREE.MeshStandardMaterial({ color: 0x2a1d15, roughness: 0.6 }));
   const sign = sheet(labelStrip("THE ARMORY", { font: "900 110px PF", padX: 70, base: "#e9dfc6" }), 1.7); sign.position.set(0, 2.08, 0.62); shop.add(sign);
   shadowAll(shop); win.castShadow = false; }
@@ -44,46 +55,75 @@ const roll = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 2.3, 24), MAT
 const tagP = new THREE.Group(); tagP.position.set(0.3, 1.25, 0.64); shop.add(tagP);
 const closed = sheet(labelStrip("CLOSED", { font: "900 90px PF", color: "#9c2a22", padX: 50 }), 0.6); closed.position.y = -0.2; tagP.add(closed);
 const twA = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.22, 6), new THREE.MeshStandardMaterial({ color: 0xcdb98a })); twA.position.y = -0.05; tagP.add(twA);
-const sepLbl = flat(sheet(labelStrip("A SEPARATE MARKET  ·  WEAPONS", { font: "500 46px MONO" }), 2.1), AX, 1.0, 0.04);
-const demLbl = flat(sheet(labelStrip("SHUT DOWN  ·  SUMMER 2012  ·  NO DEMAND", { font: "500 44px MONO", color: "#9c2a22" }), 2.3), AX, 1.55, 0.04);
+const sepLbl = place(sheet(labelStrip("A SEPARATE MARKET  ·  WEAPONS", { font: "500 46px MONO" }), 1.7), AX + 1.75, -0.4, -0.3, 1.3);
+const demLbl = place(sheet(labelStrip("SHUT DOWN  ·  SUMMER 2012  ·  NO DEMAND", { font: "500 44px MONO", color: "#9c2a22" }), 1.8), AX + 1.75, -0.4, -0.3, 1.0);
 
 // ---------------- 2 · NOT A CARTEL / A POLITICAL STATEMENT ----------------
 const MX = 0.9;
-const bag = duffel(); const bagG = place(bag, MX - 0.1, -0.1, 0.3);
-const cash = new THREE.Group(); { const cm = new THREE.MeshStandardMaterial({ color: 0x6d7f5a, roughness: 0.8 }), band = new THREE.MeshStandardMaterial({ color: 0xd9cfa8 });
-  for (let i = 0; i < 7; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.07, 0.16), cm); b.position.set(-0.35 + (i % 4) * 0.22, 0.75 + Math.floor(i / 4) * 0.07, (i % 2) * 0.05 - 0.02); b.rotation.y = (i * 0.37) % 0.4 - 0.2; const bd = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.075, 0.165), band); b.add(bd); cash.add(b); } shadowAll(cash); }
-bag.add(cash);
-const cartelLbl = flat(sheet(labelStrip("A CARTEL?", { font: "900 84px PF", padX: 50 }), 1.0), MX - 0.9, 0.55, 0.05);
-const notLbl = flat(sheet(labelStrip("NOT IN HIS MIND", { font: "500 46px MONO", color: "#9c2a22" }), 1.3), MX - 0.9, 0.95, 0.05);
-// soapbox with megaphone + manifesto stack
-const box = new THREE.Group(); { const w = MAT.wood(); const b = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.7, 0.8), w); b.position.y = 0.35; box.add(b);
-  const lbl = sheet(labelStrip("SOAP", { font: "900 80px PF", padX: 40, base: "#d8c49a" }), 0.5); lbl.position.set(0, 0.36, 0.41); box.add(lbl);
-  const meg = new THREE.Group(); const cone = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.06, 0.5, 28, 1, true), new THREE.MeshStandardMaterial({ color: 0xd9d4c8, roughness: 0.4, side: THREE.DoubleSide })); cone.rotation.z = Math.PI / 2; meg.add(cone);
-  const hd = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.18, 0.06), MAT.rubber()); hd.position.set(0.12, -0.12, 0); meg.add(hd); meg.position.set(-0.22, 0.86, 0.05); meg.rotation.y = 0.5; box.add(meg);
-  shadowAll(box); }
-const boxG = place(box, MX + 0.15, -0.05, -0.15);
-const pageCanvas = () => typedCard(["A FREE MARKET.", "NO STATE.", "NO DRUG WAR."], { w: 700, h: 900, font: "400 70px TW", lineH: 1.6, seed: 31 });
-const pages = []; for (let i = 0; i < 6; i++) { const s = sheet(pageCanvas(), 0.42); s.rotation.x = -Math.PI / 2; const g = new THREE.Group(); g.add(s); scene.add(g); pages.push({ g, i }); }
-const polLbl = flat(sheet(labelStrip("A POLITICAL STATEMENT", { font: "italic 400 64px PF" }), 2.0), MX + 0.15, 1.15, 0.02);
+// the cartel picture: a table heaped with cash bricks and a pistol under a bare bulb
+const ctab = new THREE.Group(); { const w = MAT.wood(); const top = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.06, 0.9), w); top.position.y = 0.62; ctab.add(top);
+  [[-0.68, -0.38], [0.68, -0.38], [-0.68, 0.38], [0.68, 0.38]].forEach(([x, z]) => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.6, 0.06), w); l.position.set(x, 0.3, z); ctab.add(l); });
+  const cm = new THREE.MeshStandardMaterial({ color: 0x7d8f63, roughness: 0.8 }), band = new THREE.MeshStandardMaterial({ color: 0xe0d6b0, roughness: 0.7 });
+  let n = 0; for (let ly = 0; ly < 4; ly++) for (let i = 0; i < 9 - ly * 2; i++) { const b2 = new THREE.Group(); const br = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.07, 0.11), cm); b2.add(br); const bd = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.072, 0.112), band); b2.add(bd);
+    b2.position.set(-0.45 + ((i % 3) + ly * 0.5) * 0.24 + (Math.floor(i / 3)) * 0.05, 0.69 + ly * 0.072, -0.22 + Math.floor(i / 3) * 0.14); b2.rotation.y = Math.sin(n++ * 2.7) * 0.25; ctab.add(b2); }
+  const gun = new THREE.Group(); const gm = MAT.gunmetal(); const sl = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.05, 0.035), gm); gun.add(sl); const gr = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.13, 0.035), gm); gr.position.set(-0.08, -0.06, 0); gr.rotation.z = 0.25; gun.add(gr);
+  gun.rotation.set(-Math.PI / 2, 0, 0.6); gun.position.set(0.45, 0.67, 0.25); ctab.add(gun);
+  const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 1.2, 6), MAT.rubber()); cord.position.set(0, 1.9, 0); ctab.add(cord);
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 12), new THREE.MeshStandardMaterial({ color: 0xffd9a0, emissive: 0xffb060, emissiveIntensity: 2.2 })); bulb.position.set(0, 1.28, 0); ctab.add(bulb);
+  shadowAll(ctab); }
+const ctabG = place(ctab, MX - 0.1, -0.2, 0.15);
+const bulbL = new THREE.PointLight(0xffb36a, 2.2, 3.5, 2); bulbL.position.set(MX - 0.1, 1.2, -0.2); scene.add(bulbL);
+const cartelLbl = sheet(labelStrip("A CARTEL?", { font: "900 84px PF", padX: 50 }), 0.95); cartelLbl.rotation.x = -0.5; const cartelG = place(cartelLbl, MX - 1.1, -0.9, 0, 1.25);
+const notLbl = sheet(labelStrip("NOT IN HIS MIND", { font: "600 52px MONO", color: "#9c2a22", padX: 40 }), 1.1); notLbl.rotation.x = -0.5; const notG = place(notLbl, MX - 1.1, -0.9, 0, 1.02);
+// the political statement: three real people behind protest placards, a flag
+const people = []; const loader = new GLTFLoader();
+const cast = [["Frank", MX - 0.75, 0.0, 0.25, "END THE\nDRUG WAR"], ["Marina", MX + 0.15, -0.25, -0.05, "FREE\nMARKET"], ["Jake", MX + 1.0, 0.0, -0.3, "NO STATE\nIN MY CART"]];
+for (const [nm, x, z, ry, txt] of cast) { const gl = await loader.loadAsync(P(`06_motion_graphics/assets/glb/${nm}.glb`)); const o = gl.scene; const bb = new THREE.Box3().setFromObject(o); const h = bb.max.y - bb.min.y; const sc = 1.2 / h; o.scale.setScalar(sc); o.position.y = -bb.min.y * sc;
+  o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; } });
+  const mx = new THREE0.AnimationMixer(o); const clip = gl.animations.find((a) => /idle/i.test(a.name)) || gl.animations[0]; if (clip) mx.clipAction(clip).play();
+  const g = new THREE.Group(); g.add(o); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g);
+  const c = paperCanvas(520, 360, { base: "#d9cfba", seed: x * 10 | 0, fibers: 60 }); const cg = c.getContext("2d"); cg.fillStyle = "#1b1714"; cg.font = "900 92px PF"; cg.textAlign = "center"; txt.split("\n").forEach((L, i) => cg.fillText(L, 260, 150 + i * 110));
+  const sign = sheet(c, 0.5, { depth: 0.012 }); const sg = new THREE.Group(); const stick = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.95, 0.02), MAT.wood()); stick.position.y = 0.48; sg.add(stick); sign.position.set(0, 0.78, 0.02); sg.add(sign); sg.position.set(0.36, 0, 0.18); sg.rotation.y = 0.0; g.add(sg); shadowAll(sg);
+  people.push({ g, mx, sg, ph: x * 3 }); }
+const flagC = document.createElement("canvas"); flagC.width = 900; flagC.height = 560; { const g = flagC.getContext("2d"); g.fillStyle = "#e3b33a"; g.fillRect(0, 0, 900, 560); g.fillStyle = "#1b1714"; g.font = "900 96px PF"; g.textAlign = "center"; g.fillText("LIBERTY", 450, 300); g.font = "italic 400 54px PF"; g.fillText("not a crime", 450, 390); }
+const flagGeo = new THREE.PlaneGeometry(0.75, 0.47, 24, 8); const flag = new THREE.Mesh(flagGeo, new THREE.MeshStandardMaterial({ map: canvasTex(flagC), roughness: 0.8, side: THREE.DoubleSide })); flag.castShadow = true;
+const flagG = new THREE.Group(); const fpole = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.9, 8), MAT.brass()); fpole.position.y = 0.95; flagG.add(fpole); flag.position.set(0.39, 1.62, 0); flagG.add(flag); flagG.position.set(MX + 0.55, 0, -0.75); scene.add(flagG);
+const fp0 = flagGeo.attributes.position.array.slice();
+const polLbl = sheet(labelStrip("A POLITICAL STATEMENT", { font: "italic 400 70px PF", padX: 50 }), 1.6); polLbl.rotation.x = -0.4; const polG = place(polLbl, MX - 0.55, -1.25, 0, 1.75);
+const protest = [...people.map((p) => p.g), flagG];
 
 // ---------------- 3 · THE NEW NAME ----------------
 const NX = 4.7;
 const board = splitFlap(20, { cw: 0.2, ch: 0.34, seed: 4 }); board.group.scale.setScalar(0.72); const boardG = place(board.group, NX, -0.6, 0, 0.6);
 const legs = new THREE.Group(); [-1, 1].forEach((s) => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.6, 0.06), MAT.gunmetal()); l.position.set(s * 1.75, 0.3, -0.72); legs.add(l); }); place(shadowAll(legs), NX, 0.1, 0);
-const mask = eyeMask({ w: 0.6 }); const maskG = new THREE.Group(); maskG.add(mask); mask.scale.setScalar(2.3); scene.add(maskG);
-const nameLbl = flat(sheet(labelStrip("A NEW NAME TO MATCH", { font: "500 46px MONO" }), 1.5), NX - 1.0, 0.95, 0.04);
+const hat = new THREE.Group(); { const felt = new THREE.MeshStandardMaterial({ color: 0x15120f, roughness: 0.85 });
+  const crown = new THREE.Mesh(new THREE.LatheGeometry([[0, 0.22], [0.16, 0.21], [0.2, 0.16], [0.21, 0.0]].map(([x, y]) => new THREE.Vector2(x, y)), 40), felt); hat.add(crown);
+  const brim = new THREE.RingGeometry(0.19, 0.46, 72, 4); brim.rotateX(-Math.PI / 2); const bp = brim.attributes.position; for (let i = 0; i < bp.count; i++) { const x = bp.getX(i), z = bp.getZ(i); const r = Math.hypot(x, z), a = Math.atan2(z, x); const curl = Math.pow(Math.max(0, Math.cos(3 * (a + Math.PI / 2))), 0.6); bp.setY(i, Math.max(0, r - 0.2) * (0.25 + curl * 0.45)); } brim.computeVertexNormals();
+  const bm = new THREE.Mesh(brim, new THREE.MeshStandardMaterial({ color: 0x15120f, roughness: 0.85, side: THREE.DoubleSide })); hat.add(bm);
+  const trim = new THREE.Mesh(new THREE.TorusGeometry(0.205, 0.008, 6, 48), MAT.brass()); trim.rotation.x = Math.PI / 2; trim.position.y = 0.02; hat.add(trim);
+  const sk = document.createElement("canvas"); sk.width = sk.height = 256; const g = sk.getContext("2d"); g.fillStyle = "#efe8d8"; g.beginPath(); g.arc(128, 105, 58, 0, 6.3); g.fill(); g.fillRect(95, 140, 66, 40); g.fillStyle = "#15120f"; g.beginPath(); g.arc(106, 100, 15, 0, 6.3); g.arc(150, 100, 15, 0, 6.3); g.fill(); g.fillRect(124, 120, 8, 16);
+  g.strokeStyle = "#efe8d8"; g.lineWidth = 20; g.lineCap = "round"; g.beginPath(); g.moveTo(45, 175); g.lineTo(211, 240); g.moveTo(211, 175); g.lineTo(45, 240); g.stroke();
+  const skull = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 0.15), new THREE.MeshStandardMaterial({ map: canvasTex(sk), transparent: true, roughness: 0.6 })); skull.position.set(0, 0.11, 0.214); skull.rotation.x = -0.12; hat.add(skull);
+  shadowAll(hat); }
+const stand = new THREE.Group(); { const pm = MAT.wood(); const base = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.24, 0.05, 32), pm); base.position.y = 0.025; stand.add(base); const pl = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.9, 10), pm); pl.position.y = 0.48; stand.add(pl);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 24, 18), new THREE.MeshStandardMaterial({ color: 0xd9cfbd, roughness: 0.7 })); head.scale.set(0.85, 1.05, 0.95); head.position.y = 1.0; stand.add(head); const nk = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.14, 16), head.material); nk.position.y = 0.8; stand.add(nk); shadowAll(stand); }
+const standG = place(stand, NX + 1.85, 0.35, -0.2);
+const maskG = new THREE.Group(); maskG.add(hat); hat.scale.setScalar(1.55); scene.add(maskG);
+const hatL = tungsten(scene, { pos: [NX + 1.4, 3.2, 2.4], target: [NX + 1.85, 1.1, 0.35], power: 170, angle: 0.35, penumbra: 0.7, fill: 0 });
+const nameLblS = sheet(labelStrip("A NEW NAME TO MATCH", { font: "600 52px MONO", padX: 40 }), 1.3); const nameLbl = place(nameLblS, NX - 0.6, -0.75, 0, 1.25);
 
 // ---------------- camera ----------------
 const cam = rig(camera, [
-  { t: 0.0, p: [AX + 1.6, 1.6, 3.6], l: [AX, 0.95, 0], fov: 38 },
-  { t: 2.0, p: [AX + 0.4, 1.3, 3.0], l: [AX, 1.0, -0.2], fov: 38 },
+  { t: 0.0, p: [AX + 1.3, 1.55, 4.7], l: [AX, 1.1, 0], fov: 40 },
+  { t: 2.0, p: [AX + 0.5, 1.45, 4.1], l: [AX, 1.05, -0.1], fov: 39 },
   { t: 3.6, p: [AX - 0.6, 1.0, 2.6], l: [AX + 0.1, 0.9, -0.2], fov: 36 },
   { t: 5.4, p: [MX - 1.6, 2.2, 3.6], l: [MX - 0.4, 0.6, 0], fov: 40 },
   { t: 7.6, p: [MX - 0.4, 1.4, 2.6], l: [MX - 0.1, 0.55, -0.1], fov: 38 },
-  { t: 9.4, p: [MX + 0.9, 1.1, 2.8], l: [MX + 0.2, 1.0, -0.1], fov: 40 },
+  { t: 9.6, p: [MX + 0.15, 1.2, 2.9], l: [MX + 0.15, 0.82, -0.15], fov: 42 },
+  { t: 10.4, p: [MX + 0.45, 1.15, 2.7], l: [MX + 0.25, 0.84, -0.15], fov: 41 },
   { t: 11.0, p: [NX - 1.6, 1.8, 4.2], l: [NX, 0.75, -0.4], fov: 40 },
-  { t: 13.0, p: [NX - 0.2, 1.4, 3.6], l: [NX, 0.65, -0.3], fov: 40 },
-  { t: 15.0, p: [NX + 0.1, 1.25, 3.3], l: [NX, 0.6, -0.3], fov: 40 },
+  { t: 13.0, p: [NX + 0.5, 1.45, 4.3], l: [NX + 0.5, 0.75, -0.3], fov: 42 },
+  { t: 15.0, p: [NX + 0.85, 1.35, 4.0], l: [NX + 0.75, 0.78, -0.2], fov: 41 },
 ], st);
 
 const ROSS = "   ROSS ULBRICHT    ", DPR = "DREAD PIRATE ROBERTS", BL = "                    ";
@@ -95,20 +135,20 @@ function update3d(t) {
   shutter.scale.y = Math.max(0.02, clamp(k, 0, 1.05)); roll.rotation.x = -k * 12;
   tagP.visible = t > 3.5; tagP.rotation.z = Math.exp(-1.6 * Math.max(0, t - 3.5)) * Math.sin((t - 3.5) * 5) * 0.5;
   drop(demLbl, t, 4.2, { h: 0.3 }); lA.setPower(1 - 0.65 * E.smooth(seg(t, 3.4, 4.6)));
-  // cartel duffel: shown, then yanked up and out; soapbox rises from below the desk into its place
-  drop(cartelLbl, t, 6.6, { h: 0.3 }); drop(notLbl, t, 7.85, { h: 0.25 });
-  const yank = E.cubicIn(seg(t, 8.2, 8.75)); bagG.position.y = yank * 3.2; bagG.rotation.z = -yank * 0.5; setOpacity(bagG, 1 - E.smooth(seg(t, 8.5, 8.8)));
-  if (t > 8.75) { lift(cartelLbl, t, 8.75, { dur: 0.3 }); lift(notLbl, t, 8.75, { dur: 0.3 }); }
-  const rise = E.backOut ? E.cubicOut(seg(t, 8.6, 9.15)) : 0; boxG.position.y = lerp(-0.75, 0, rise); boxG.visible = t > 8.6;
-  pages.forEach(({ g, i }) => { const t0 = 9.15 + i * 0.12, u = seg(t, t0, t0 + 2.2); const base = new THREE.Vector3(MX + 0.3, 0.72 + i * 0.008, -0.05);
-    g.position.set(base.x + Math.sin(i * 2.1) * 0.9 * u, base.y + E.cubicOut(u) * (1.0 + i * 0.12) - u * u * 0.5, base.z + Math.cos(i * 1.7) * 0.5 * u);
-    g.rotation.set(Math.sin(t * 3 + i) * 0.6 * u, i * 0.7 + u * 2, Math.cos(t * 2.4 + i) * 0.5 * u); g.visible = t > 8.9; });
-  drop(polLbl, t, 9.1, { h: 0.3 });
+  // cartel table under the bulb; it sinks away and the protesters rise into the light
+  drop(cartelG, t, 6.6, { h: 0.25 }); drop(notG, t, 7.85, { h: 0.2 });
+  const sink = E.cubicIn(seg(t, 8.3, 9.0)); ctabG.position.y = -sink * 1.6; ctabG.visible = sink < 1; bulbL.intensity = 2.2 * (1 - sink);
+  if (t > 8.9) { lift(cartelG, t, 8.9, { dur: 0.3 }); lift(notG, t, 8.9, { dur: 0.3 }); }
+  const rise = E.cubicOut(seg(t, 8.85, 9.5)); protest.forEach((g, i) => { const r2 = E.cubicOut(seg(t, 8.85 + i * 0.1, 9.5 + i * 0.1)); g.position.y = lerp(-1.6, 0, r2); g.visible = t > 8.85; });
+  people.forEach(({ mx, sg, ph }) => { mx.setTime(t); sg.rotation.z = Math.sin(t * 2.2 + ph) * 0.06; sg.position.y = Math.max(0, Math.sin(t * 3.1 + ph)) * 0.05; });
+  { const a2 = flagGeo.attributes.position; for (let i = 0; i < a2.count; i++) { const x = fp0[i * 3]; a2.setZ(i, Math.sin(x * 9 - t * 6) * 0.035 * (x + 0.375)); } a2.needsUpdate = true; flagGeo.computeVertexNormals(); }
+  drop(polG, t, 9.2, { h: 0.25 });
+  lB.setPower(0.3 + 0.4 * E.smooth(seg(t, 8.9, 9.6)));
   // split-flap: blank -> ROSS ULBRICHT -> DREAD PIRATE ROBERTS (staggered per cell)
   const flip = (a, b, t0) => a.split("").map((c, i) => (t > t0 + i * 0.035 ? b[i] : c)).join("");
   board.set(t < 10.7 ? BL : (t < 13.05 ? flip(BL, ROSS, 10.7) : flip(ROSS, DPR, 13.05)), t);
   drop(nameLbl, t, 11.5, { h: 0.3 });
-  const md = seg(t, 12.1, 12.6); maskG.position.set(NX + 0.05, 0.2 + (1 - E.expoOut(md)) * 1.6, 0.35); maskG.rotation.set(-0.45 - 0.6 * (1 - E.expoOut(md)), 0, (1 - E.expoOut(md)) * 0.8); maskG.visible = t > 12.05;
+  const md = seg(t, 12.75, 13.3); const ek = E.expoOut(md); maskG.position.set(NX + 1.85, 1.03 + (1 - ek) * 1.5, 0.35); maskG.rotation.set(0.12 * (1 - ek), (1 - ek) * 2.5 - 0.35, 0.05 * Math.sin(md * 12) * (1 - md)); maskG.visible = t > 12.7;
   lC.setPower(0.25 + 0.75 * E.smooth(seg(t, 10.2, 11.2)));
 }
 st.start(update3d);

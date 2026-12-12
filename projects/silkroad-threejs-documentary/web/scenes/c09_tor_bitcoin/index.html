@@ -1,5 +1,5 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><title>C09 Tor and Bitcoin</title>
+<html><head><meta charset="utf-8"><title>C09 Tor + Bitcoin + Cabin (v4)</title>
 <link rel="stylesheet" href="../../lib/mg.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"}}</script>
 </head><body><div id="ov"></div>
@@ -8,117 +8,177 @@
 // could move money without a bank in the middle. Ross just needed something to sell on day one. So he rented a rundown cabin outside..."
 // 0.09 tor · 0.89 hide · 1.75 location · 2.77 identity · 3.43 visitors · 4.61 strange new · 6.53 bitcoin · 7.45 move money · 8.03 without a bank · 9.03 middle
 // 9.89 ross needed · 11.03 sell · 11.59 day one · 13.27 rented · 13.73 rundown cabin · 14.51 outside
-// REBUILD 2026-12-12 (owner: "whole scene sucks, bad concept"): working props instead of abstract dots —
-// 1) a real onion (Tor = onion routing) closes three skins over a tiny laptop showing the site; a visitor's name tag gets swallowed and comes back blank
-// 2) a Bitcoin coin rolls from one wallet to another; the bank teller window standing in its path is lifted clean out of the way
-// 3) an empty stock crate ("day one stock: ?") then a rental key on a tag drops onto a print of Austin
-import { THREE, createStage, seg, E, lerp, clamp, loadFonts, P, photoCanvas, sheet, coin, labelStrip, rig, drift, setOpacity, tungsten, canvasTex, paperCanvas, standee } from "../../lib/paper.js";
-import { deskSet, drop, lift, laptop, silhouette } from "../../lib/kit2.js";
+// v4 REBUILD 2026-12-12 (owner: onion = "WHAT THE HELL IS THIS"; ledger M-024). Every beat = a real, readable object:
+// A) US map: a red route bounces relay to relay; the site's pin is swallowed by ink -> LOCATION HIDDEN. A real person (Jake GLB) turns into a black silhouette -> IDENTITY HIDDEN
+// B) two open leather wallets; a bank building sinks into the desk and the Bitcoin rolls straight across
+// C) an empty market stall ("DAY ONE · FOR SALE: ?"), then a rundown log-cabin diorama in the pines with a FOR RENT sign
+import * as THREE0 from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { THREE, createStage, seg, E, lerp, clamp, loadFonts, P, sheet, coin, labelStrip, rig, drift, setOpacity, tungsten, canvasTex, paperCanvas, pushPin, yarn, usMap, CITY } from "../../lib/paper.js";
+import { deskSet, drop } from "../../lib/kit2.js";
 import { MAT, shadowAll } from "../../lib/kit4.js";
 import { courthouse } from "../../lib/kit3.js";
 
 await loadFonts();
-const st = await createStage({ duration: 15, offset: 120, dof: { focus: 4, aperture: 0.0016, maxblur: 0.008 }, bloom: { strength: 0.16, radius: 0.45, threshold: 0.86 }, grain: 0.055, envIntensity: 0.14, exposure: 0.92 });
-const { camera } = st; const { scene, lamp, flat, place } = deskSet(st, { seed: 9, w: 34, h: 20, lamp: { pos: [1.0, 9.0, 5.0], target: [1.0, 0.5, 0], power: 260, angle: 0.95 } });
-const lA = tungsten(scene, { pos: [-4.6, 5.5, 2.6], target: [-4.6, 0.6, 0], power: 150, angle: 0.5, penumbra: 0.85, fill: 0 });
-const lC = tungsten(scene, { pos: [6.2, 5.5, 2.8], target: [6.2, 0.2, 0.3], power: 150, angle: 0.5, penumbra: 0.85, fill: 0 });
+const st = await createStage({ duration: 15, offset: 120, dof: { focus: 4, aperture: 0.0014, maxblur: 0.007 }, bloom: { strength: 0.16, radius: 0.45, threshold: 0.86 }, grain: 0.05, envIntensity: 0.16, exposure: 0.95 });
+const { camera } = st; const { scene, lamp, flat, place } = deskSet(st, { seed: 9, w: 40, h: 22, lamp: { pos: [1.0, 9.0, 5.0], target: [1.0, 0.5, 0], power: 230, angle: 1.0 } });
+const AX = -5.2, BX = 1.2, CX = 7.0;
+const lA = tungsten(scene, { pos: [AX, 6.0, 3.0], target: [AX, 0.2, 0], power: 80, angle: 0.62, penumbra: 0.8, fill: 0 });
+const lC = tungsten(scene, { pos: [CX, 6.0, 3.2], target: [CX, 0.2, 0.2], power: 170, angle: 0.62, penumbra: 0.8, fill: 0 });
 
-// ---------------- 1 · THE ONION ----------------
-const OX = -4.6, OY = 0.95;
-const site = laptop({ w: 0.62, d: 0.42, screen: (g, w, h) => { g.fillStyle = "#0c0f0c"; g.fillRect(0, 0, w, h); g.fillStyle = "#e9e1cf"; g.font = "900 150px PF"; g.textAlign = "center"; g.fillText("SILK ROAD", w / 2, h / 2 + 20); g.font = "500 54px MONO"; g.fillStyle = "#8fbf8f"; g.fillText("anonymous market", w / 2, h / 2 + 110); } });
-site.open(1); place(site.group, OX, 0.12, 0.25, 0.62);
-const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.5, 0.12, 40), MAT.wood()); stand.position.set(OX, 0.06, 0.12); stand.castShadow = stand.receiveShadow = true; scene.add(stand);
-function skinTex(base, vein, seed) { const c = paperCanvas(1024, 512, { base, seed, fibers: 300, blotch: 0.08 }); const g = c.getContext("2d");
-  for (let i = 0; i < 70; i++) { const x = (i / 70) * 1024 + Math.sin(i * 7.3) * 6; g.strokeStyle = vein; g.globalAlpha = 0.18 + 0.2 * Math.abs(Math.sin(i * 3.1)); g.lineWidth = 2 + (i % 3); g.beginPath(); g.moveTo(x, 0); g.bezierCurveTo(x + 8, 170, x - 8, 340, x, 512); g.stroke(); }
-  g.globalAlpha = 1; return canvasTex(c); }
-const layers = [];
-[[0.62, "#e9dccb", "#b9a58c", 0.92], [0.74, "#d9c1a0", "#9c7a52", 0.95], [0.87, "#9c5a2e", "#4a2810", 1.0]].forEach(([r, base, vein, op], i) => {
-  const mat = new THREE.MeshStandardMaterial({ map: skinTex(base, vein, 30 + i), roughness: 0.72, side: THREE.DoubleSide, transparent: op < 1, opacity: op });
-  const L = new THREE.Group(); L.position.set(OX, OY, 0.12); scene.add(L); const halves = [];
-  [0, 1].forEach((h) => { const piv = new THREE.Group(); piv.position.z = -r; L.add(piv);
-    const geo = new THREE.SphereGeometry(r, 64, 40, h * Math.PI, Math.PI); geo.scale(1, 1.08, 1);
-    const m = new THREE.Mesh(geo, mat); m.position.z = r; m.castShadow = true; m.receiveShadow = true; piv.add(m);
-    if (i === 2) { const tip = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.32, 16, 1, true), mat); tip.position.set(0, r * 1.08 + 0.12, 0); if (h === 0) m.add(tip); }
-    halves.push({ piv, s: h === 0 ? 1 : -1 }); });
-  layers.push({ L, halves, set: (k) => halves.forEach(({ piv, s }) => { piv.rotation.y = s * (1 - k) * 1.35; }) });
-});
-const torLbl = flat(sheet(labelStrip("TOR  ·  HIDES WHERE THE SITE LIVES", { font: "500 46px MONO" }), 2.0), OX + 0.5, 1.05, 0.03);
-// visitor + name tag
-const vis = place(standee(silhouette({ seed: 19 }), 0.75), OX - 1.9, 0.75, 0.25);
-const tagA = sheet(labelStrip("VISITOR:  J. SMITH", { font: "500 52px MONO" }), 0.95), tagB = sheet(labelStrip("VISITOR:  ????????", { font: "500 52px MONO", color: "#9c2a22" }), 0.95);
-const tag = new THREE.Group(); tag.add(tagA, tagB); tag.position.set(0, 0.45, 0.04); vis.add(tag);
-const visLbl = flat(sheet(labelStrip("...AND WHO VISITS IT", { font: "italic 400 56px PF" }), 1.8), OX - 1.6, 1.75, 0.04);
+// ======================= A · THE MAP + THE VISITOR =======================
+const MW = 3.6; const map = await usMap({ seed: 31 }); const MH = MW * map.canvas.height / map.canvas.width;
+const mapS = sheet(map.canvas, MW, { depth: 0.01 }); flat(mapS, AX - 0.4, -0.15, 0, 0.012);
+const toW = ([lon, lat]) => { const a = map.at(lon, lat); return new THREE.Vector3(AX - 0.4 + (a.x - 0.5) * MW, 0.02, -0.15 + (a.y - 0.5) * MH); };
+// visitor pin (San Francisco) -> relays -> the site pin (location unknown)
+const relays = [CITY.sanFrancisco, CITY.chicago, CITY.dallas, CITY.newYork, [-104.99, 39.74]].map(toW);
+const pins = relays.map((p, i) => { const pin = pushPin(i === 0 ? 0x2a4d8f : i === 4 ? 0x1b1714 : 0xb3121c, 1.25); pin.rotation.x = -Math.PI / 2; const g = place(pin, p.x, p.z, 0, 0.02); return g; });
+const routePts = []; relays.forEach((p, i) => { if (i === 0) return; const a = relays[i - 1]; for (let k = 0; k <= 12; k++) { const u = k / 12; const q = a.clone().lerp(p, u); q.y = 0.05 + Math.sin(u * Math.PI) * 0.14; routePts.push(q); } });
+const route = yarn(routePts, { r: 0.017, color: 0xc0201c, segs: 400 }); scene.add(route); const routeN = route.geometry.index ? route.geometry.index.count : route.geometry.attributes.position.count;
+// relay tags
+const relayTags = [1, 2, 3].map((i) => { const s = sheet(labelStrip(`RELAY ${i}`, { font: "600 54px MONO", padX: 30 }), 0.42); s.rotation.x = -1.0; const g = place(s, relays[i].x, relays[i].z - 0.16, 0, 0.18); return g; });
+// the site flag on the last pin, then ink swallows it
+const flagC = paperCanvas(640, 260, { base: "#f2ead8", seed: 4 }); { const g = flagC.getContext("2d"); g.fillStyle = "#1b1714"; g.font = "900 96px PF"; g.textAlign = "center"; g.fillText("SILK ROAD", 320, 140); g.font = "500 44px MONO"; g.fillStyle = "#6b5a48"; g.fillText("server", 320, 210); }
+const flag = sheet(flagC, 0.62, { depth: 0.006 }); const flagG = new THREE.Group(); const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.55, 8), MAT.gunmetal()); pole.position.y = 0.275; flagG.add(pole); flag.position.set(0.33, 0.43, 0); flagG.add(flag);
+flagG.position.copy(relays[4]); scene.add(flagG); shadowAll(flagG);
+const inkC = document.createElement("canvas"); inkC.width = inkC.height = 512; { const g = inkC.getContext("2d"); for (let i = 0; i < 40; i++) { const a = i * 2.4, r = 60 + (i % 7) * 22; const x = 256 + Math.cos(a) * r * 0.9, y = 256 + Math.sin(a) * r * 0.9; const gr = g.createRadialGradient(x, y, 0, x, y, 90 + (i % 5) * 18); gr.addColorStop(0, "rgba(14,10,8,0.95)"); gr.addColorStop(0.7, "rgba(14,10,8,0.75)"); gr.addColorStop(1, "rgba(14,10,8,0)"); g.fillStyle = gr; g.beginPath(); g.arc(x, y, 130, 0, 6.3); g.fill(); } }
+const ink = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.3), new THREE.MeshStandardMaterial({ map: canvasTex(inkC), transparent: true, roughness: 0.4, depthWrite: false })); ink.rotation.x = -Math.PI / 2; ink.position.set(relays[4].x, 0.025, relays[4].z); scene.add(ink);
+const hidLbl = sheet(labelStrip("LOCATION:  HIDDEN", { font: "700 64px MONO", color: "#9c2a22", padX: 40 }), 1.35); hidLbl.rotation.x = -0.9; const hidG = place(hidLbl, relays[4].x + 0.1, relays[4].z - 0.5, 0, 0.32);
+const torLbl = sheet(labelStrip("THE TOR NETWORK", { font: "900 80px PF", padX: 50 }), 1.35); torLbl.rotation.x = -0.75; const torG = place(torLbl, AX - 0.4, -1.55, 0, 0.42);
 
-// ---------------- 2 · COIN PAST THE BANK ----------------
-const BX = 1.2;
-function wallet(name) { const g = new THREE.Group(); const lth = new THREE.MeshStandardMaterial({ color: 0x4a2c1c, roughness: 0.55 });
-  const b = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.09, 0.62), lth); b.position.y = 0.045; g.add(b);
-  const flap = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.02, 0.3), lth); flap.position.set(0, 0.1, -0.16); g.add(flap);
-  const st2 = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.01, 0.015), new THREE.MeshStandardMaterial({ color: 0xc9a86a, roughness: 0.5 })); st2.position.set(0, 0.092, 0.29); g.add(st2);
-  const l = sheet(labelStrip(name, { font: "900 70px PF", padX: 50 }), 0.75); l.rotation.x = -Math.PI / 2; l.position.set(0, 0.012, 0.62); g.add(l);
+// the visitor: a real person, then only a silhouette
+const VX = AX + 2.15, VZ = 0.55;
+const gl = await new GLTFLoader().loadAsync(P("06_motion_graphics/assets/glb/Jake.glb"));
+const jake = gl.scene; const bb = new THREE.Box3().setFromObject(jake); const hgt = bb.max.y - bb.min.y; jake.scale.setScalar(1.15 / hgt); jake.position.y = -bb.min.y * (1.15 / hgt);
+const jakeG = place(jake, VX, VZ, -0.35); const jMats = [];
+jake.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach((m) => { if (!jMats.includes(m)) { jMats.push(m); m.userData.c0 = m.color ? m.color.clone() : null; } }); } });
+const mixer = new THREE0.AnimationMixer(jake); const clip = gl.animations.find((a) => /idle/i.test(a.name)) || gl.animations[0]; if (clip) mixer.clipAction(clip).play();
+const plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.46, 0.05, 48), MAT.wood()); plinth.position.set(VX, 0.025, VZ); plinth.receiveShadow = true; scene.add(plinth); jakeG.position.y = 0.05;
+const tagA = sheet(labelStrip("VISITOR:  J. SMITH", { font: "600 58px MONO", padX: 36 }), 0.95), tagB = sheet(labelStrip("VISITOR:  UNKNOWN", { font: "700 58px MONO", color: "#9c2a22", padX: 36 }), 0.95);
+const tagG = new THREE.Group(); tagG.add(tagA, tagB); tagG.position.set(VX, 1.42, VZ); scene.add(tagG);
+const black = new THREE.Color(0x060506);
+
+// ======================= B · WALLET TO WALLET, NO BANK =======================
+function leatherTex(seed) { const c = paperCanvas(512, 512, { base: "#4b2a18", seed, fibers: 120, blotch: 0.18 }); const g = c.getContext("2d"); g.strokeStyle = "rgba(220,180,120,0.55)"; g.setLineDash([10, 8]); g.lineWidth = 4; g.strokeRect(22, 22, 468, 468); return canvasTex(c); }
+function wallet(name, seed) {
+  const g = new THREE.Group(); const lth = new THREE.MeshStandardMaterial({ map: leatherTex(seed), roughness: 0.55 });
+  const half = (sx) => { const h = new THREE.Group(); const pad = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.035, 0.5), lth); pad.position.set(sx * 0.31, 0.018, 0); h.add(pad);
+    // card slots: three cards peeking out in a stair
+    [["#2c5f9e", 0.0], ["#b8862e", 0.06], ["#e8e2d4", 0.12]].forEach(([col, dz], i) => { const cd = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.008, 0.3), new THREE.MeshStandardMaterial({ color: col, roughness: 0.4 })); cd.position.set(sx * 0.31, 0.04 + i * 0.006, -0.08 + dz); h.add(cd);
+      const pocket = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.01, 0.22), lth); pocket.position.set(sx * 0.31, 0.05 + i * 0.006, 0.06 + dz); h.add(pocket); });
+    return h; };
+  const L = half(-1), R = half(1); L.rotation.z = -0.08; R.rotation.z = 0.08; g.add(L, R);
+  const bills = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.02, 0.4), new THREE.MeshStandardMaterial({ color: 0x8fa879, roughness: 0.8 })); bills.position.set(0, 0.03, -0.12); bills.rotation.y = 0.04; g.add(bills);
+  const tag = sheet(labelStrip(name, { font: "900 74px PF", padX: 44 }), 0.7); tag.rotation.x = -0.5; tag.position.set(0, 0.32, -0.42); g.add(tag);
   return shadowAll(g); }
-const wL = place(wallet("SENDER"), BX - 1.9, 0.35), wR = place(wallet("RECEIVER"), BX + 1.9, 0.35);
-const bank = courthouse({ w: 1.5, cols: 4, seed: 9, name: "FIRST NATIONAL BANK" }); bank.group.scale.setScalar(0.62); const bankG = place(bank.group, BX, 0.05);
-const btc = coin(0.2); const btcG = new THREE.Group(); btcG.add(btc); scene.add(btcG);
-const btcLbl = flat(sheet(labelStrip("BITCOIN  ·  A NEW DIGITAL CURRENCY", { font: "500 46px MONO" }), 2.3), BX - 0.9, 1.45, 0.02);
-const noBank = flat(sheet(labelStrip("NO BANK IN THE MIDDLE", { font: "900 72px PF", color: "#9c2a22", padX: 50 }), 2.0), BX + 0.5, 1.5, -0.02);
+const wL = place(wallet("SENDER", 5), BX - 2.0, 0.3, 0.12), wR = place(wallet("RECEIVER", 6), BX + 2.0, 0.3, -0.12);
+const bank = courthouse({ w: 1.7, cols: 5, seed: 9, name: "BANK" }); bank.group.scale.setScalar(0.7); const bankG = place(bank.group, BX, -0.35); shadowAll(bank.group);
+const btc = coin(0.22); const btcG = new THREE.Group(); btcG.add(btc); scene.add(btcG);
+const btcLbl = sheet(labelStrip("BITCOIN  ·  A NEW DIGITAL CURRENCY", { font: "600 50px MONO", padX: 40 }), 1.9); btcLbl.rotation.x = -0.6; const btcG2 = place(btcLbl, BX - 1.2, -1.1, 0, 0.5);
+const noBank = sheet(labelStrip("NO BANK IN THE MIDDLE", { font: "900 76px PF", color: "#9c2a22", padX: 50 }), 1.7); noBank.rotation.x = -0.55; const noBankG = place(noBank, BX + 0.6, -1.1, 0, 0.62);
+const dust = []; for (let i = 0; i < 26; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.04 + (i % 4) * 0.015, 8, 6), new THREE.MeshStandardMaterial({ color: 0x8a7458, roughness: 1, transparent: true })); scene.add(m); dust.push({ m, a: i * 0.9, r: 0.6 + (i % 5) * 0.12 }); }
+const track = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.012, 0.08), new THREE.MeshStandardMaterial({ color: 0xd8a640, emissive: 0xd8a640, emissiveIntensity: 0.0, metalness: 0.6, roughness: 0.35 })); track.position.set(BX, 0.006, 0.3); scene.add(track);
 
-// ---------------- 3 · DAY ONE STOCK + THE CABIN KEY ----------------
-const CX = 6.2;
-const crate = new THREE.Group(); { const w = MAT.wood(); const B = (a, b, c, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(a, b, c), w); m.position.set(x, y, z); crate.add(m); };
-  B(1.5, 0.06, 1.0, 0, 0.03, 0); [[-0.72, 0], [0.72, 0]].forEach(([x]) => { for (let k = 0; k < 3; k++) B(0.06, 0.13, 1.0, x, 0.1 + k * 0.17, 0); });
-  [-0.47, 0.47].forEach((z) => { for (let k = 0; k < 3; k++) B(1.5, 0.13, 0.06, 0, 0.1 + k * 0.17, z); }); shadowAll(crate); }
-place(crate, CX - 0.6, -1.05, 0.12);
-const stockCard = flat(sheet(labelStrip("DAY ONE STOCK:   — EMPTY —", { font: "500 50px MONO" }), 1.7), CX - 0.6, -0.25, 0.04);
-const austin = await photoCanvas(P("02_locations/Austin_Texas_UTD_Penn_State/Austin_Texas_lead.jpg"), { px: 900, aspect: 1.5, mode: "bw", caption: "AUSTIN, TEXAS" });
-const print = flat(sheet(austin, 1.5), CX + 0.55, 0.55, -0.1, 0.02);
-const key = new THREE.Group(); { const br = MAT.brass(); const ring = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.022, 12, 32), br); ring.rotation.x = Math.PI / 2; key.add(ring);
-  const sh = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.02, 0.035), br); sh.position.x = 0.22; key.add(sh);
-  [0.27, 0.32, 0.36].forEach((x, i) => { const t = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.02, 0.05 + i * 0.015), br); t.position.set(x, 0, 0.035); key.add(t); });
-  const keyTag = sheet(labelStrip("CABIN  ·  RENTED", { font: "500 60px MONO" }), 0.5); keyTag.rotation.x = -Math.PI / 2; keyTag.position.set(-0.33, 0.012, 0.02); keyTag.rotation.z = 0.25; key.add(keyTag);
-  const twine = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.18, 6), new THREE.MeshStandardMaterial({ color: 0xc9b48a })); twine.rotation.z = Math.PI / 2; twine.position.set(-0.13, 0.01, 0.01); key.add(twine);
-  shadowAll(key); key.scale.setScalar(1.5); }
-const keyG = new THREE.Group(); keyG.add(key); scene.add(keyG);
-const outLbl = flat(sheet(labelStrip("A RUNDOWN CABIN OUTSIDE AUSTIN", { font: "italic 400 58px PF" }), 2.0), CX + 0.6, 1.55, -0.06);
+// ======================= C · DAY ONE STALL + THE CABIN =======================
+function stripeTex() { const c = document.createElement("canvas"); c.width = 512; c.height = 128; const g = c.getContext("2d"); for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? "#e8e0cc" : "#8e2a22"; g.fillRect(i * 64, 0, 64, 128); } return canvasTex(c); }
+const stall = new THREE.Group(); { const w = MAT.wood();
+  const B = (a, b, c, x, y, z, m = w) => { const k = new THREE.Mesh(new THREE.BoxGeometry(a, b, c), m); k.position.set(x, y, z); stall.add(k); return k; };
+  B(1.6, 0.06, 0.7, 0, 0.62, 0); B(1.6, 0.6, 0.05, 0, 0.3, 0.33); [-0.78, 0.78].forEach((x) => { B(0.06, 1.55, 0.06, x, 0.78, -0.3); B(0.06, 0.62, 0.06, x, 0.31, 0.3); });
+  B(1.5, 0.04, 0.4, 0, 1.0, -0.22); B(1.5, 0.04, 0.4, 0, 1.3, -0.22);
+  const aw = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.02, 0.8), new THREE.MeshStandardMaterial({ map: stripeTex(), roughness: 0.8 })); aw.position.set(0, 1.62, 0.02); aw.rotation.x = 0.28; stall.add(aw);
+  for (let i = 0; i < 9; i++) { const sc = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.02, 3, 1, false, 0, Math.PI), new THREE.MeshStandardMaterial({ color: i % 2 ? 0xe8e0cc : 0x8e2a22, roughness: 0.8 })); sc.rotation.set(0, 0, Math.PI / 2); sc.position.set(-0.8 + i * 0.2, 1.48, 0.43); stall.add(sc); }
+  // empty price tags dangling on the shelves
+  [-0.5, 0.0, 0.5].forEach((x, i) => { const t2 = sheet(labelStrip("$ —", { font: "600 60px MONO", padX: 26 }), 0.22); t2.position.set(x, 0.94, -0.01); stall.add(t2); const t3 = sheet(labelStrip("$ —", { font: "600 60px MONO", padX: 26 }), 0.22); t3.position.set(x + 0.15, 1.24, -0.01); stall.add(t3); }); }
+const board = paperCanvas(700, 500, { base: "#1f2620", seed: 12, fibers: 80 }); { const g = board.getContext("2d"); g.fillStyle = "#e9e4d6"; g.font = "700 92px PF"; g.textAlign = "center"; g.fillText("DAY ONE", 350, 170); g.font = "italic 400 78px PF"; g.fillText("for sale:", 350, 290); g.font = "900 150px PF"; g.fillStyle = "#e0b04a"; g.fillText("?", 350, 450); }
+const boardM = sheet(board, 0.7, { depth: 0.03 }); boardM.position.set(0.95, 0.42, 0.42); boardM.rotation.set(-0.12, -0.25, 0); stall.add(boardM);
+shadowAll(stall); const stallG = place(stall, CX - 1.25, -0.2, 0.15);
 
-// ---------------- camera ----------------
+// cabin diorama
+function grassTex() { const c = paperCanvas(512, 512, { base: "#3c4a2a", seed: 18, fibers: 600, blotch: 0.25 }); return canvasTex(c); }
+const dio = new THREE.Group();
+const grass = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.62, 0.08, 64), new THREE.MeshStandardMaterial({ map: grassTex(), roughness: 1 })); grass.position.y = 0.04; dio.add(grass);
+const logM = new THREE.MeshStandardMaterial({ color: 0x6a4a30, roughness: 0.85 }), logEnd = new THREE.MeshStandardMaterial({ color: 0xb08a5c, roughness: 0.9 });
+const cab = new THREE.Group(); const CW = 1.3, CD = 0.95, R0 = 0.048, N = 7;
+for (let k = 0; k < N; k++) { const y = 0.1 + R0 + k * R0 * 1.85; const off = (k % 2) * 0.03;
+  [[-CD / 2, CW], [CD / 2, CW]].forEach(([z, len]) => { const l = new THREE.Mesh(new THREE.CylinderGeometry(R0, R0, len + 0.16, 12), [logM, logEnd, logEnd]); l.rotation.z = Math.PI / 2; l.position.set(off, y, z); cab.add(l); });
+  [[-CW / 2, CD], [CW / 2, CD]].forEach(([x, len]) => { const l = new THREE.Mesh(new THREE.CylinderGeometry(R0, R0, len + 0.16, 12), [logM, logEnd, logEnd]); l.rotation.x = Math.PI / 2; l.position.set(x, y + R0 * 0.9, off); cab.add(l); }); }
+const wallTop = 0.1 + R0 + N * R0 * 1.85;
+// gables (shrinking logs) on the short walls
+for (let k = 0; k < 5; k++) { const y = wallTop + k * R0 * 1.85, len = CD * (1 - k / 5.2); [-CW / 2, CW / 2].forEach((x) => { const l = new THREE.Mesh(new THREE.CylinderGeometry(R0 * 0.95, R0 * 0.95, len, 12), logM); l.rotation.x = Math.PI / 2; l.position.set(x, y, 0); cab.add(l); }); }
+// sagging, patchy shingle roof
+const shC = paperCanvas(512, 512, { base: "#3b3530", seed: 22, fibers: 100 }); { const g = shC.getContext("2d"); for (let r = 0; r < 16; r++) for (let c = 0; c < 12; c++) { const miss = ((r * 7 + c * 13) % 23) === 0; g.fillStyle = miss ? "#15110e" : `rgb(${46 + ((r * 3 + c) % 6)},${40 + ((r + c) % 5)},${35 + (c % 4)})`; g.fillRect(c * 44 + (r % 2) * 22, r * 32, 42, 30); } }
+const roofM = new THREE.MeshStandardMaterial({ map: canvasTex(shC), roughness: 0.95, side: THREE.DoubleSide });
+const roofH = 5 * R0 * 1.85, half = Math.hypot(CD / 2 + 0.12, roofH), ang = Math.atan2(roofH, CD / 2 + 0.12);
+[-1, 1].forEach((s) => { const geo = new THREE.BoxGeometry(CW + 0.36, 0.035, half + 0.05, 12, 1, 6); const p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i); p.setY(i, p.getY(i) - 0.035 * Math.cos((x / (CW + 0.36)) * Math.PI) * (s > 0 ? 1.4 : 0.8)); } geo.computeVertexNormals();
+  const r = new THREE.Mesh(geo, roofM); r.rotation.x = s * ang; r.position.set(0, wallTop + roofH / 2 + 0.03, s * (CD / 4 + 0.03)); cab.add(r); });
+// door + boarded window + crooked porch + chimney
+const plank = new THREE.MeshStandardMaterial({ color: 0x4a3626, roughness: 0.9 });
+const door = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.46, 0.03), plank); door.position.set(-0.22, 0.33, CD / 2 + R0 + 0.01); door.rotation.y = 0.0; cab.add(door);
+const win = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.2, 0.02), new THREE.MeshStandardMaterial({ color: 0x0c0b0a })); win.position.set(0.3, 0.42, CD / 2 + R0 + 0.01); cab.add(win);
+[[0.6], [-0.55]].forEach(([a]) => { const b = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.04, 0.015), plank); b.position.set(0.3, 0.42, CD / 2 + R0 + 0.03); b.rotation.z = a; cab.add(b); });
+const porch = new THREE.Group(); for (let i = 0; i < 7; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(CW + 0.1, 0.02, 0.06), plank); b.position.set(0, 0.11, CD / 2 + 0.1 + i * 0.065); b.rotation.z = (i === 4 ? 0.06 : 0) + Math.sin(i * 2.3) * 0.01; porch.add(b); }
+const post1 = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.5, 8), plank); post1.position.set(-CW / 2 + 0.05, 0.36, CD / 2 + 0.5); porch.add(post1);
+const post2 = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.5, 8), plank); post2.position.set(CW / 2 - 0.05, 0.34, CD / 2 + 0.5); post2.rotation.z = 0.22; porch.add(post2);
+const prRoof = new THREE.Mesh(new THREE.BoxGeometry(CW + 0.2, 0.025, 0.5), roofM); prRoof.position.set(0, 0.6, CD / 2 + 0.3); prRoof.rotation.set(0.25, 0, -0.05); porch.add(prRoof); cab.add(porch);
+const stoneM = new THREE.MeshStandardMaterial({ color: 0x77706a, roughness: 0.95 }); const chim = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.6, 0.16), stoneM); chim.position.set(CW / 2 - 0.2, wallTop + 0.22, -0.18); cab.add(chim);
+cab.position.set(-0.15, 0, -0.15); cab.rotation.y = 0.12; dio.add(cab);
+const smoke = []; for (let i = 0; i < 8; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), new THREE.MeshStandardMaterial({ color: 0x9a948c, roughness: 1, transparent: true, depthWrite: false })); dio.add(m); smoke.push(m); }
+// pines
+const pineM = new THREE.MeshStandardMaterial({ color: 0x23361f, roughness: 0.9 }), trunkM = new THREE.MeshStandardMaterial({ color: 0x3b2a1c, roughness: 0.9 });
+[[-1.15, -0.65, 1.0], [-0.95, 0.55, 0.8], [1.05, -0.75, 1.15], [1.25, 0.25, 0.85], [0.55, -1.15, 0.9], [-0.35, -1.2, 1.05]].forEach(([x, z, s]) => { const p = new THREE.Group(); const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.045, 0.3, 8), trunkM); tr.position.y = 0.23; p.add(tr);
+  for (let k = 0; k < 4; k++) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.32 - k * 0.06, 0.38, 10), pineM); c.position.y = 0.42 + k * 0.2; c.rotation.y = k; p.add(c); } p.scale.setScalar(s); p.position.set(x, 0, z); dio.add(p); });
+// FOR RENT sign on a stake
+const rentC = paperCanvas(600, 300, { base: "#e9dfc6", seed: 33 }); { const g = rentC.getContext("2d"); g.fillStyle = "#9c2a22"; g.font = "900 120px PF"; g.textAlign = "center"; g.fillText("FOR RENT", 300, 175); g.fillStyle = "#3a2c20"; g.font = "500 40px MONO"; g.fillText("cash · no questions", 300, 245); }
+const rent = sheet(rentC, 0.55, { depth: 0.02 }); const rentG = new THREE.Group(); const stake = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.55, 0.03), plank); stake.position.y = 0.3; rentG.add(stake); rent.position.set(0, 0.55, 0.02); rentG.add(rent); rentG.position.set(0.85, 0.08, 0.95); rentG.rotation.set(0, -0.35, 0.08); dio.add(rentG);
+shadowAll(dio); const dioG = place(dio, CX + 1.35, 0.15, -0.1);
+const cabLbl = sheet(labelStrip("A RUNDOWN CABIN, OUTSIDE AUSTIN", { font: "italic 400 62px PF", padX: 50 }), 1.9); cabLbl.rotation.x = -0.45; const cabLblG = place(cabLbl, CX + 1.4, -1.65, 0, 0.75);
+
+// ======================= camera =======================
 const cam = rig(camera, [
-  { t: 0.0, p: [OX + 0.9, 1.7, 3.0], l: [OX, 0.85, 0.1], fov: 38 },
-  { t: 2.0, p: [OX + 0.2, 2.2, 3.3], l: [OX - 0.3, 0.8, 0.2], fov: 40 },
-  { t: 3.6, p: [OX - 1.4, 1.6, 2.6], l: [OX - 1.4, 0.75, 0.5], fov: 38 },
-  { t: 4.8, p: [BX - 2.2, 2.0, 3.4], l: [BX - 1.2, 0.5, 0.3], fov: 40 },
-  { t: 6.6, p: [BX - 1.3, 1.1, 2.4], l: [BX - 1.5, 0.35, 0.35], fov: 36 },
-  { t: 8.2, p: [BX + 0.2, 2.4, 3.9], l: [BX, 0.7, 0.3], fov: 42 },
-  { t: 9.6, p: [BX + 1.4, 1.2, 2.4], l: [BX + 1.8, 0.3, 0.35], fov: 38 },
-  { t: 11.2, p: [CX - 0.4, 2.6, 2.6], l: [CX - 0.5, 0.2, -0.6], fov: 40 },
-  { t: 13.0, p: [CX + 0.3, 2.4, 2.4], l: [CX + 0.4, 0.1, 0.4], fov: 40 },
-  { t: 15.0, p: [CX + 0.6, 1.5, 1.6], l: [CX + 0.55, 0.0, 0.5], fov: 36 },
+  { t: 0.0, p: [AX - 0.4, 3.9, 2.6], l: [AX - 0.4, 0.0, -0.25], fov: 40 },
+  { t: 1.6, p: [AX - 0.1, 3.5, 2.7], l: [AX - 0.1, 0.0, -0.3], fov: 40 },
+  { t: 2.3, p: [AX + 0.9, 2.5, 3.0], l: [AX + 1.0, 0.3, 0.0], fov: 39 },
+  { t: 3.1, p: [VX - 0.5, 1.45, 2.7], l: [VX, 0.9, VZ], fov: 38 },
+  { t: 4.4, p: [VX + 0.2, 1.4, 2.45], l: [VX, 0.92, VZ], fov: 37 },
+  { t: 5.4, p: [BX - 2.7, 1.9, 3.4], l: [BX - 1.9, 0.3, 0.2], fov: 38 },
+  { t: 7.3, p: [BX - 0.6, 2.4, 4.6], l: [BX - 0.4, 0.4, 0.0], fov: 40 },
+  { t: 8.6, p: [BX + 0.2, 2.5, 4.1], l: [BX, 0.4, 0.0], fov: 42 },
+  { t: 9.8, p: [BX + 1.6, 1.4, 2.6], l: [BX + 1.9, 0.25, 0.3], fov: 38 },
+  { t: 10.8, p: [CX - 1.3, 1.5, 3.0], l: [CX - 1.25, 0.95, -0.2], fov: 38 },
+  { t: 12.9, p: [CX - 0.7, 1.55, 3.1], l: [CX - 0.9, 0.9, -0.2], fov: 38 },
+  { t: 14.0, p: [CX + 0.8, 1.05, 3.3], l: [CX + 1.3, 0.5, 0.05], fov: 40 },
+  { t: 15.0, p: [CX + 2.0, 0.95, 2.8], l: [CX + 1.3, 0.5, 0.0], fov: 38 },
 ], st);
 
-const pL = new THREE.Vector3(BX - 1.9, 0.29, 0.35), pR = new THREE.Vector3(BX + 1.9, 0.29, 0.35); // coin rolls along z=0.35, in front of the bank steps
+const pL = new THREE.Vector3(BX - 2.0, 0.07, 0.3), pR = new THREE.Vector3(BX + 2.0, 0.07, 0.3);
 function update3d(t) {
-  cam(t); drift(camera, t, 0.006);
-  // onion skins close one by one over the site (hide), then hold
-  layers[0].set(E.cubicInOut(seg(t, 0.55, 1.05))); layers[1].set(E.cubicInOut(seg(t, 0.95, 1.45))); layers[2].set(E.cubicInOut(seg(t, 1.35, 1.9)));
-  drop(torLbl, t, 1.0, { h: 0.3 });
-  // visitor slides in toward the onion; a skin flap sweeps across the tag and it comes back blank
-  const walk = E.sineInOut(seg(t, 2.4, 3.6)); vis.position.x = OX - 2.4 + walk * 0.6;
-  const sw = seg(t, 3.25, 3.6); tagA.visible = sw < 0.5; tagB.visible = sw >= 0.5; tag.scale.y = Math.abs(Math.cos(sw * Math.PI)) * 0.85 + 0.15;
-  drop(visLbl, t, 2.75, { h: 0.3 });
-  // coin: flips up out of the sender wallet, spins, rolls on edge toward the bank; bank lifts away; coin rolls straight through into the receiver
-  const up = E.cubicOut(seg(t, 5.3, 5.8)), roll = E.sineInOut(seg(t, 7.3, 9.7)), drop2 = E.bounceOut ? E.cubicOut(seg(t, 9.7, 10.0)) : 0;
-  if (t < 7.3) { btcG.position.copy(pL).add(new THREE.Vector3(0, up * 0.22, 0)); btc.rotation.set(lerp(0, Math.PI / 2, up), (t - 5.3) * 5 * up, 0); }
-  else { const x = lerp(pL.x, pR.x, roll); const hop = E.cubicIn(seg(t, 7.3, 7.6)); btcG.position.set(x, lerp(0.51, 0.2, hop) + (t > 9.7 ? 0.1 * drop2 - 0.1 * drop2 : 0), pL.z); btc.rotation.set(Math.PI / 2, 0, -(x - pL.x) / 0.2); if (t > 9.7) { btc.rotation.x = lerp(Math.PI / 2, 0, drop2); btcG.position.y = lerp(0.2, 0.13, drop2); } }
-  btcG.visible = t > 5.25;
-  // the bank: lifted straight up and out of frame as the coin arrives
-  const bk = E.cubicInOut(seg(t, 7.9, 8.7)); bankG.position.y = bk * 3.2; bankG.rotation.z = bk * 0.12; setOpacity(bankG, 1 - E.smooth(seg(t, 8.4, 8.9)));
-  drop(btcLbl, t, 6.5, { h: 0.3 }); drop(noBank, t, 8.6, { h: 0.3 });
-  // day one stock card, the crate is empty; then the key drops onto Austin
-  drop(stockCard, t, 11.3, { h: 0.35 });
-  const kd = seg(t, 13.1, 13.75), kp = new THREE.Vector3(CX + 0.4, 0.05, 0.55);
-  keyG.position.set(kp.x, kp.y + (1 - E.expoOut(kd)) * 1.8 + Math.abs(Math.sin(kd * 9)) * 0.05 * (1 - kd), kp.z); keyG.rotation.set(0, 0.4 + (1 - kd) * 1.2, (1 - E.expoOut(kd)) * 0.4); keyG.visible = t > 13.05;
-  drop(outLbl, t, 13.7, { h: 0.3 });
-  lA.setPower(1 - 0.75 * E.smooth(seg(t, 4.6, 6.0))); lC.setPower(0.2 + 0.8 * E.smooth(seg(t, 9.8, 11.0)));
+  cam(t); drift(camera, t, 0.005);
+  // A: route draws relay to relay; pins pop as it reaches them
+  const rk = E.sineInOut(seg(t, 0.15, 1.5)); route.draw(rk);
+  pins.forEach((g, i) => { const k = E.expoOut(seg(t, 0.05 + i * 0.3, 0.35 + i * 0.3)); g.scale.setScalar(Math.max(0.001, k)); });
+  relayTags.forEach((g, i) => drop(g, t, 0.45 + i * 0.3, { h: 0.15 }));
+  drop(torG, t, 0.2, { h: 0.2 });
+  const ik = E.cubicOut(seg(t, 0.95, 1.8)); ink.scale.setScalar(0.05 + ik); ink.material.opacity = ik; const fk = E.cubicIn(seg(t, 1.2, 1.75)); flagG.scale.setScalar(Math.max(0.001, 1 - fk)); pins[4].visible = fk < 0.9;
+  drop(hidG, t, 1.75, { h: 0.2 });
+  // the visitor: idle animation; at "identity" he turns into a black silhouette and the tag flips
+  mixer.setTime(t);
+  const bk = E.cubicInOut(seg(t, 2.85, 3.5)); jMats.forEach((m) => { if (m.userData.c0) m.color.copy(m.userData.c0).lerp(black, bk); if ("roughness" in m) m.roughness = lerp(m.roughness, 0.95, bk * 0.05); if (m.map) m.map.needsUpdate = false; });
+  const sw = seg(t, 3.3, 3.65); tagA.visible = sw < 0.5; tagB.visible = sw >= 0.5; tagG.scale.y = Math.max(0.05, Math.abs(Math.cos(sw * Math.PI))); tagG.lookAt(camera.position.x, tagG.position.y, camera.position.z);
+  lA.setPower(1 - 0.8 * E.smooth(seg(t, 4.6, 6.0)));
+  // B: coin pops out of the sender wallet, rolls on edge; the bank sinks into the desk before it arrives
+  btcG.visible = t > 6.3;
+  const up = E.expoOut(seg(t, 6.35, 6.9)), roll = E.sineInOut(seg(t, 7.45, 9.6)), lay = E.cubicOut(seg(t, 9.6, 9.95));
+  if (t < 7.45) { btcG.position.set(pL.x, 0.07 + up * 0.22, pL.z); btc.rotation.set(Math.PI / 2, 0, (t - 6.35) * 6); }
+  else { const x = lerp(pL.x, pR.x, roll); btcG.position.set(x, lerp(0.29, 0.07, Math.min(1, roll * 6)) + 0.0, pL.z); btc.rotation.set(Math.PI / 2, 0, -(x - pL.x) / 0.22); if (t > 9.6) { btc.rotation.x = lerp(Math.PI / 2, 0.06, lay); btcG.position.y = lerp(0.24, 0.08, lay); } }
+  const sink = E.cubicIn(seg(t, 7.75, 8.6)); bankG.position.y = -sink * 1.6; bankG.rotation.z = Math.sin(t * 40) * 0.01 * (sink > 0 && sink < 1 ? 1 : 0); bankG.visible = sink < 1;
+  dust.forEach(({ m, a, r }) => { const k = seg(t, 7.85, 9.2); m.visible = k > 0 && k < 1; const rr = r * E.cubicOut(k); m.position.set(BX + Math.cos(a) * rr, 0.05 + Math.sin(k * Math.PI) * 0.18 * (0.5 + (a % 1)), -0.35 + Math.sin(a) * rr * 0.6); m.material.opacity = 0.7 * (1 - k); });
+  track.material.emissiveIntensity = 0.9 * E.smooth(seg(t, 8.5, 9.0)) * (1 - 0.5 * E.smooth(seg(t, 9.6, 10.5)));
+  drop(btcG2, t, 6.5, { h: 0.25 }); drop(noBankG, t, 8.6, { h: 0.25 });
+  // C: the empty stall, then the cabin
+  lC.setPower(0.15 + 0.85 * E.smooth(seg(t, 9.7, 10.6)));
+  smoke.forEach((m, i) => { const u = ((t * 0.35 + i / smoke.length) % 1); m.position.set(CX * 0 + (-0.15 + 0.65 - 0.2) + Math.sin(u * 5 + i) * 0.05, 1.3 + u * 0.9, -0.33 + u * 0.1); m.scale.setScalar(0.6 + u * 1.6); m.material.opacity = 0.45 * Math.sin(u * Math.PI); });
+  drop(dioG, t, 12.95, { h: 0.0 }); dioG.scale.setScalar(Math.max(0.001, E.expoOut(seg(t, 12.95, 13.6))));
+  drop(cabLblG, t, 13.75, { h: 0.25 });
 }
 st.start(update3d);
 </script></body></html>
