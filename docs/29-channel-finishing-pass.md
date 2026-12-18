@@ -15,7 +15,9 @@ The master spec came from the FTX edit (INSOLVENT_VIDEO_TEMPLATE.md in the clien
 | Channel | Logo (scale) | Subscribe |
 |---|---|---|
 | INSOLVENT | Untitled - July 07, 2026 at 17.16.28.png (24) | INSOLVENT SUB.mp4 |
-| VERION STORY | logo.png (40) | Verion NEWSUB.mp4 |
+| VERION STORY | **red logo** `Verion_Subscribe_Glass/verion_logo_red.png` (40) | **red** `Verion_Subscribe_Glass/Verion_Subscribe_Glass_GreenScreen_RedLogo.mp4` (8.4 s, no audio: use `sub_audio.wav` on A3; Key Color RGB 0,178,61; Position default 0.5,0.5) |
+
+**Verion's old white logo (`logo.png`, `Verion NEWSUB.mp4`, any white-circle badge) is retired since 2026-12-19. Never use it, including inside 3D scenes or motion graphics (textures, end badges).**
 
 Which channel? Check the video's YOUTUBE_PUBLISH_PACK / metadata (SilkRoad = VERION).
 
